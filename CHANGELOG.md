@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.0 — 2026-12-13
+- Pentatônicas: chave "Progressão da escala" no backing track, com três modos que o aluno alterna enquanto a base toca
+  - Notas do acorde: acende no braço as notas do acorde atual (notas-alvo), inclusive as que estão fora da escala
+  - Escala de cada acorde: mostra a pentatônica maior ou menor de cada acorde da progressão
+  - Tocar a escala: a guitarra toca o desenho escolhido subindo e descendo no ritmo da base
+
 ## v1.5.0 — 2026-12-13
 - Novas progressões com o 6º grau nos backing tracks
   - Ritmos: Anos 50 I–vi–ii–V, Pop vi–IV–I–V, Louvor I–IV–vi–V, Deceptiva I–IV–V–vi, Hino I–IV–I–vi–ii–V7, Menor i–VI–iv–V7, Menor i–iv–VI–V7
