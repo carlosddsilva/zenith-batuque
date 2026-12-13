@@ -435,14 +435,14 @@ const R=[
   t:'Maracas constantes, bongô com o desenho "ta . ta-ta ta . ta" e baixo no 1 e no 3.',
   p:{A:'x.x. x.x. x.x. x.x.',T:'x.xx x.x. x.xx x.x.',R:'.... x... .... x...',K:'x... .... x... ....'},b:'r... ..f. r... ....',c:'x..x x.x. x..x x.x.'},
  {id:'chacha',n:'Cha-cha-chá',f:'Latinos & Caribe',bpm:120,div:4,pr:'classica',k:'F',i:'piano',nm:{T:'Conga'},
-  t:'Campana nos tempos e o famoso "cha-cha-chá" nas congas no 4 e 1.',
-  p:{A:'x.xx x.xx x.xx x.xx',B:'X... X... X... X...',T:'.... .... ..x. x.x.',K:'x... .... x... ....'},b:'r... ..f. r... ....',c:'x... x... x.x. x...'},
+  t:'Campana nos tempos e o famoso "cha-cha-chá" no 4, no "e" do 4 e no 1 seguinte (congas e acordes).',
+  p:{A:'x.xx x.xx x.xx x.xx',B:'X... X... X... X...',T:'x... .... .... x.x.',K:'x... .... x... ....'},b:'r... ..f. r... ....',c:'x... x... x... x.x.'},
 
  {id:'louvor',n:'Louvor (pop gospel)',f:'Gospel',bpm:74,div:4,pr:'pop',k:'D',i:'piano',
   t:'A levada do louvor congregacional: bumbo no 1 e antecipando o 3, caixa no 2 e 4, piano conduzindo. Toque leve e constante.',
   p:{H:'x.x. x.x. x.x. x.x.',S:'.... x... .... x...',K:'x... ..x. x... ....'},b:'r... ..r. r... ..f.',c:'x... x... x... x...'},
  {id:'hino44',n:'Hino — marcha 4/4',f:'Gospel',bpm:96,div:4,pr:'classica',k:'G',i:'piano',
-  t:'Base para os hinos em 4/4 da Harpa Cristã: bumbo no 1 e no 3, caixa no 2 e no 4. O violão faz baixo e batida alternados.',
+  t:'Base para os hinos em 4/4 da Harpa Cristã: bumbo no 1 e no 3, caixa no 2 e no 4. O violão faz baixo no 1 e no 3 e o acorde no 2 e no 4.',
   p:{H:'x.x. x.x. x.x. x.x.',S:'.... x... .... x...',K:'x... .... x... ....'},b:'r... f... r... f...',c:'x... x... x... x...'},
  {id:'hino34',n:'Hino — valsa 3/4',f:'Gospel',bpm:100,div:4,ts:'3/4',pr:'valsa',k:'F',i:'piano',
   t:'Para hinos em 3/4: baixo no 1 e acordes no 2 e no 3.',
@@ -475,10 +475,10 @@ const HS={
  pop:{cs:'D... d.u. ..u. d.u.',ck:'b..x ..x. b..x ..x.',cl:'l... .... l... ....'},
  balada:{cs:'b.a. a.a. B.a. a.a.',ck:'b.x. ..x. b.x. ..x.',cl:'l... .... .... ....'},
  motown:{cs:'.... D... .... D...',ck:'b... x... B... x...',cl:'.... x... .... x...'},
- country:{cs:'b.d. B.d. b.d. B.d.',ck:'b.x. B.x. b.x. B.x.',cl:'l... .... l... ....'},
- samba:{cs:'b.ud .ud. B.ud .udu',ck:'b..x .x.x B..x .x.x',cl:'l... .... l... ....'},
- bossa:{cs:'c..p B.p. b.p. B..p',ck:'b..x ..x. B.x. .x..',cl:'l... .... l... ....'},
- baiao:{cs:'b..d .ud. B..d .ud.',ck:'b..x ..x. B..x ..x.',cl:'x..x ..x. x..x ..x.'},
+ country:{cs:'b... d... B... d...',ck:'b... x... B... x...',cl:'l... .... l... ....'},
+ samba:{cs:'c.pp Bp.p bpp. c.p.',ck:'b..x .x.x B..x .x.x',cl:'l... .... l... ....'},
+ bossa:{cs:'c..p B.p. b.p. Bp..',ck:'b..x ..x. B.x. .x..',cl:'l... .... l... ....'},
+ baiao:{cs:'b..d ..d. B..d ..d.',ck:'b..x ..x. B..x ..x.',cl:'x..x ..x. x..x ..x.'},
  xote:{cs:'b... d.u. B... d.u.',ck:'b... x.x. B... x.x.',cl:'x... x.x. x... x.x.'},
  sertanejo:{cs:'D.d. .udu D.d. .udu',ck:'b..x ..x. b..x ..x.',cl:'l... .... l... ....'},
  arrocha:{cs:'b.U. b.U. B.U. b.U.',ck:'b.x. ..x. b.x. ..x.',cl:'..x. ..x. ..x. ..x.'},
@@ -498,9 +498,9 @@ const HS={
  reggaeton:{cs:'...D ..D. ...D ..D.',ck:'...x ..x. ...x ..x.',cl:'l... .... .... ....'},
  cumbia:{cs:'b.u. B.u. b.u. B.u.',ck:'b.x. B.x. b.x. B.x.',cl:'..x. ..x. ..x. ..x.'},
  bolero:{cs:'b..d d.d. B..d d.d.',ck:'b..x x.x. B..x x.x.',cl:'l... .... l... ....'},
- chacha:{cs:'d... d... d.d. d...',ck:'b... x... x.x. x...',cl:'l... .... l... ....'},
+ chacha:{cs:'d... d... d... d.d.',ck:'b... x... x... x.x.',cl:'l... .... l... ....'},
  salsa:{cs:'d.ud.u.d .ud.u.ud',ck:'x.xx.x.x .xx.x.xx',cl:'x.....x. ..x.x...'},
- hino:{cs:'b.d. B.d. b.d. B.d.',ck:'b... x... B... x...',cl:'l... .... l... ....'},
+ hino:{cs:'b... d... B... d...',ck:'b... x... B... x...',cl:'l... .... l... ....'},
  gsw:{cs:'..D ..D ..D ..D',ck:'..x ..x ..x ..x',cl:'l.. ... l.. ...'},
  shuffle:{cs:'D.d D.d D.d D.d',ck:'x.x x.x x.x x.x',cl:'l.. ... l.. ...'},
  swing:{cs:'d.. d.. d.. d..',ck:'x.. ..x ... ...',cl:'l.. ... ... ...'},
@@ -821,7 +821,7 @@ function renderGrid(){
     row.append(lab,cells);g.append(row);
   }
   const nb=cur.steps/cur.div,b=$('#beats');b.innerHTML='';beatEls=[];
-  for(let i=0;i<nb;i++){const e=document.createElement('i');e.textContent=i+1;if(!i)e.className='one';beatEls.push(e);b.append(e)}
+  const per=/^(2\/4|6\/8)$/.test(cur.ts)?2:nb;for(let i=0;i<nb;i++){const e=document.createElement('i');e.textContent=i%per+1;if(i%per===0)e.className='one';beatEls.push(e);b.append(e)}
   const cn=document.createElement('em');cn.id='cnt';b.append(cn);
 }
 function renderProg(){

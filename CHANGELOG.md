@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.1.2 — 2026-12-13
+Revisão das levadas e ritmos:
+- Hino marcha 4/4 e Country: violão no "tum-tá" em semínimas — baixo no 1 e 3, acorde no 2 e 4 (antes estava em colcheias, o dobro)
+- Samba: violão no estilo tradicional — polegar no baixo em todo tempo e os dedos (pinça) fazendo o teleco-teco do tamborim
+- Bossa nova: dedos na batida da bossa (mesma clave do aro: 3+3+4+3+3)
+- Baião e forró: violão no 3+3+2 do baião (baixo, acorde no "a" do 1 e no "e" do 2)
+- Cha-cha-chá: o "cha-cha-chá" agora cai no 4, no "e" do 4 e no 1, como no ritmo original (conga, violão e teclado)
+- Ritmos em 2/4 e 6/8 contam "1 2 · 1 2" nas bolinhas de tempo, em vez de 1 2 3 4
+
 ## v3.1.1 — 2026-12-13
 - Valsa e hino em 3/4: a levada de violão e guitarra agora é baixo – acorde para baixo – acorde para baixo (B ↓ ↓), sem a batida para cima no 2º tempo
 
