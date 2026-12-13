@@ -1,0 +1,289 @@
+'use strict';
+/* Zenith Batuque — servidor do app com cadastro de alunos e controle de acesso.
+   Sem dependências externas: Node 22 (http, crypto, fs). Dados em DATA_DIR/db.json. */
+const http = require('http');
+const fs = require('fs');
+const fsp = fs.promises;
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = +process.env.PORT || 8080;
+const PUBLIC = path.resolve(process.env.PUBLIC_DIR || path.join(__dirname, '..'));
+const DATA = path.resolve(process.env.DATA_DIR || path.join(__dirname, '..', 'data'));
+const DBF = path.join(DATA, 'db.json');
+const SESSION_DAYS = 30;
+const HERE = __dirname;
+
+/* ---------------- banco (arquivo JSON com gravação atômica) ---------------- */
+fs.mkdirSync(DATA, { recursive: true });
+let db = { users: [], sessions: [] };
+try { db = { ...db, ...JSON.parse(fs.readFileSync(DBF, 'utf8')) }; } catch (e) { /* primeiro uso */ }
+let saveTimer = null;
+function save() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(async () => {
+    saveTimer = null;
+    const tmp = DBF + '.tmp';
+    await fsp.writeFile(tmp, JSON.stringify(db));
+    await fsp.rename(tmp, DBF);
+  }, 150);
+}
+function flushSync() { try { fs.writeFileSync(DBF + '.tmp', JSON.stringify(db)); fs.renameSync(DBF + '.tmp', DBF); } catch (e) {} }
+process.on('SIGTERM', () => { flushSync(); process.exit(0); });
+process.on('SIGINT', () => { flushSync(); process.exit(0); });
+
+const admins = () => db.users.filter(u => u.papel === 'admin');
+let SETUP_CODE = null;
+function ensureSetupCode() {
+  if (admins().length) { SETUP_CODE = null; return; }
+  if (!SETUP_CODE) SETUP_CODE = String(crypto.randomInt(100000, 999999));
+  console.log('================================================');
+  console.log(' Nenhum administrador cadastrado.');
+  console.log(' Abra /login e use o código de configuração: ' + SETUP_CODE);
+  console.log('================================================');
+}
+
+/* ---------------- senhas e sessões ---------------- */
+function hashPass(p) {
+  const salt = crypto.randomBytes(16);
+  return 's1$' + salt.toString('hex') + '$' + crypto.scryptSync(p, salt, 64).toString('hex');
+}
+function checkPass(p, stored) {
+  try {
+    const [, s, h] = stored.split('$');
+    const a = crypto.scryptSync(String(p), Buffer.from(s, 'hex'), 64), b = Buffer.from(h, 'hex');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch (e) { return false; }
+}
+const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+function tempPass() {
+  const A = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = ''; for (let i = 0; i < 8; i++) s += A[crypto.randomInt(A.length)];
+  return s;
+}
+const today = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10); // horário de Cuiabá
+function expired(u) { return u.papel !== 'admin' && u.validade && u.validade < today(); }
+
+function parseCookies(req) {
+  const o = {};
+  (req.headers.cookie || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) o[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
+  return o;
+}
+function isHttps(req) { return (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https'; }
+function setCookie(req, res, val, maxAge) {
+  res.setHeader('Set-Cookie', 'zb=' + val + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + (isHttps(req) ? '; Secure' : ''));
+}
+function currentUser(req) {
+  const tok = parseCookies(req).zb;
+  if (!tok) return null;
+  const h = sha(tok), s = db.sessions.find(x => x.h === h);
+  if (!s || s.exp < Date.now()) return null;
+  const u = db.users.find(x => x.id === s.uid);
+  if (!u || !u.ativo || expired(u)) return null;
+  if (Date.now() - (s.seen || 0) > 5 * 60e3) { s.seen = Date.now(); u.ultimoAcesso = new Date().toISOString(); save(); }
+  req.session = s;
+  return u;
+}
+function newSession(req, res, u) {
+  const mine = db.sessions.filter(s => s.uid === u.id).sort((a, b) => a.seen - b.seen);
+  const max = u.papel === 'admin' ? 10 : Math.max(1, u.maxAparelhos || 2);
+  while (mine.length >= max) { const old = mine.shift(); db.sessions = db.sessions.filter(s => s !== old); }
+  const tok = crypto.randomBytes(32).toString('base64url');
+  db.sessions.push({ h: sha(tok), uid: u.id, criado: Date.now(), seen: Date.now(), exp: Date.now() + SESSION_DAYS * 864e5, ua: String(req.headers['user-agent'] || '').slice(0, 160) });
+  u.ultimoAcesso = new Date().toISOString(); u.acessos = (u.acessos || 0) + 1;
+  save();
+  setCookie(req, res, tok, SESSION_DAYS * 86400);
+}
+function killSessions(uid) { db.sessions = db.sessions.filter(s => s.uid !== uid); save(); }
+const pub = u => ({ id: u.id, nome: u.nome, login: u.login, tel: u.tel || '', papel: u.papel, ativo: u.ativo, validade: u.validade || '', maxAparelhos: u.maxAparelhos || 2, obs: u.obs || '', trocarSenha: !!u.trocarSenha, criado: u.criado, ultimoAcesso: u.ultimoAcesso || null, acessos: u.acessos || 0, aparelhos: db.sessions.filter(s => s.uid === u.id && s.exp > Date.now()).length, expirado: expired(u) });
+
+/* ---------------- limite de tentativas de login ---------------- */
+const tries = new Map();
+function ip(req) { return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); }
+function limited(req) {
+  const k = ip(req), now = Date.now(), t = tries.get(k) || { n: 0, t: now };
+  if (now - t.t > 10 * 60e3) { t.n = 0; t.t = now; }
+  t.n++; tries.set(k, t);
+  return t.n > 10;
+}
+
+/* ---------------- utilidades HTTP ---------------- */
+function send(res, code, body, headers = {}) {
+  const isObj = typeof body === 'object' && !Buffer.isBuffer(body);
+  res.writeHead(code, { 'Content-Type': isObj ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
+  res.end(isObj ? JSON.stringify(body) : body);
+}
+function readJson(req) {
+  return new Promise((ok, fail) => {
+    if (!/application\/json/.test(req.headers['content-type'] || '')) return fail(new Error('json'));
+    let b = ''; req.on('data', c => { b += c; if (b.length > 20000) { req.destroy(); fail(new Error('grande')); } });
+    req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { fail(e); } });
+  });
+}
+const clean = (v, n = 120) => String(v == null ? '' : v).trim().slice(0, n);
+const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.css': 'text/css; charset=utf-8', '.mid': 'audio/midi', '.midi': 'audio/midi', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+function cacheFor(rel) {
+  if (/\.html$/.test(rel) || rel === '/sw.js' || rel === '/harpa/indice.json' || rel === '/conta.js') return 'no-cache';
+  if (rel.startsWith('/harpa/')) return 'private, max-age=604800';
+  return 'private, max-age=3600';
+}
+async function serveFile(req, res, file, rel) {
+  let st;
+  try { st = await fsp.stat(file); } catch (e) { return send(res, 404, 'Não encontrado'); }
+  if (st.isDirectory()) return serveFile(req, res, path.join(file, 'index.html'), rel.replace(/\/?$/, '/index.html'));
+  const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  const etag = '"' + st.size.toString(16) + '-' + st.mtimeMs.toString(16) + '"';
+  const h = { 'Content-Type': type, 'Cache-Control': cacheFor(rel), 'ETag': etag, 'Last-Modified': st.mtime.toUTCString(), 'Accept-Ranges': 'bytes' };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, h); return res.end(); }
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (range) {
+    let a = range[1] === '' ? null : +range[1], b = range[2] === '' ? null : +range[2];
+    if (a === null) { a = Math.max(0, st.size - b); b = st.size - 1; } else if (b === null || b >= st.size) b = st.size - 1;
+    if (a > b || a >= st.size) { res.writeHead(416, { 'Content-Range': 'bytes */' + st.size }); return res.end(); }
+    res.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { ...h, 'Content-Length': st.size });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(file).pipe(res);
+}
+
+/* ---------------- rotas ---------------- */
+const OPEN = new Set(['/login', '/healthz', '/icon.svg', '/manifest.json', '/sw.js', '/api/login', '/api/logout', '/api/setup']);
+const wantsHtml = (req, p) => (req.headers.accept || '').includes('text/html') || p === '/' || p.endsWith('.html');
+
+async function api(req, res, p, u) {
+  const m = req.method;
+  // ---- público ----
+  if (p === '/api/setup' && m === 'GET') return send(res, 200, { necessario: admins().length === 0 });
+  if (p === '/api/setup' && m === 'POST') {
+    if (admins().length) return send(res, 403, { erro: 'O administrador já foi criado.' });
+    if (limited(req)) return send(res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+    const b = await readJson(req);
+    if (String(b.codigo || '').trim() !== SETUP_CODE) return send(res, 403, { erro: 'Código de configuração incorreto. Veja os logs do container.' });
+    const login = clean(b.login, 80).toLowerCase(), nome = clean(b.nome), senha = String(b.senha || '');
+    if (!login || !nome || senha.length < 8) return send(res, 400, { erro: 'Preencha nome, usuário e uma senha com pelo menos 8 caracteres.' });
+    const a = { id: crypto.randomUUID(), nome, login, tel: '', papel: 'admin', senha: hashPass(senha), ativo: true, validade: '', criado: new Date().toISOString(), trocarSenha: false };
+    db.users.push(a); save(); SETUP_CODE = null;
+    newSession(req, res, a);
+    return send(res, 200, { ok: true, papel: 'admin' });
+  }
+  if (p === '/api/login' && m === 'POST') {
+    if (limited(req)) return send(res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+    const b = await readJson(req);
+    const login = clean(b.login, 80).toLowerCase();
+    const x = db.users.find(z => z.login === login);
+    if (!x || !checkPass(b.senha, x.senha)) return send(res, 401, { erro: 'Usuário ou senha incorretos.' });
+    if (!x.ativo) return send(res, 403, { erro: 'Seu acesso está bloqueado. Fale com a escola.' });
+    if (expired(x)) return send(res, 403, { erro: 'Seu acesso venceu em ' + x.validade.split('-').reverse().join('/') + '. Fale com a escola para renovar.' });
+    tries.delete(ip(req));
+    newSession(req, res, x);
+    return send(res, 200, { ok: true, papel: x.papel, trocarSenha: !!x.trocarSenha });
+  }
+  if (p === '/api/logout' && m === 'POST') {
+    const tok = parseCookies(req).zb;
+    if (tok) { const h = sha(tok); db.sessions = db.sessions.filter(s => s.h !== h); save(); }
+    setCookie(req, res, '', 0);
+    return send(res, 200, { ok: true });
+  }
+  // ---- logado ----
+  if (!u) return send(res, 401, { erro: 'Faça login.' });
+  if (p === '/api/me' && m === 'GET') return send(res, 200, { nome: u.nome, login: u.login, papel: u.papel, trocarSenha: !!u.trocarSenha, validade: u.validade || '' });
+  if (p === '/api/senha' && m === 'POST') {
+    const b = await readJson(req);
+    if (!checkPass(b.atual, u.senha)) return send(res, 400, { erro: 'A senha atual está incorreta.' });
+    if (String(b.nova || '').length < 6) return send(res, 400, { erro: 'A nova senha precisa ter pelo menos 6 caracteres.' });
+    u.senha = hashPass(String(b.nova)); u.trocarSenha = false;
+    db.sessions = db.sessions.filter(s => s.uid !== u.id || s === req.session); save();
+    return send(res, 200, { ok: true });
+  }
+  // ---- administrador ----
+  if (!p.startsWith('/api/admin/')) return send(res, 404, { erro: 'Rota não encontrada.' });
+  if (u.papel !== 'admin') return send(res, 403, { erro: 'Somente administradores.' });
+  if (p === '/api/admin/alunos' && m === 'GET') return send(res, 200, db.users.map(pub).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')));
+  if (p === '/api/admin/resumo' && m === 'GET') {
+    const al = db.users.filter(z => z.papel === 'aluno'), now = Date.now(), em7 = new Date(now - 4 * 3600e3 + 7 * 864e5).toISOString().slice(0, 10);
+    return send(res, 200, {
+      alunos: al.length, ativos: al.filter(z => z.ativo && !expired(z)).length,
+      vencendo: al.filter(z => z.ativo && z.validade && z.validade >= today() && z.validade <= em7).length,
+      vencidos: al.filter(z => expired(z)).length,
+      online: new Set(db.sessions.filter(s => now - s.seen < 15 * 60e3).map(s => s.uid)).size
+    });
+  }
+  if (p === '/api/admin/alunos' && m === 'POST') {
+    const b = await readJson(req);
+    const login = clean(b.login, 80).toLowerCase(), nome = clean(b.nome);
+    if (!nome || !login) return send(res, 400, { erro: 'Informe nome e usuário (e-mail ou telefone).' });
+    if (db.users.some(z => z.login === login)) return send(res, 409, { erro: 'Já existe alguém com esse usuário.' });
+    const senha = String(b.senha || '') || tempPass();
+    const a = { id: crypto.randomUUID(), nome, login, tel: clean(b.tel, 30), papel: b.papel === 'admin' ? 'admin' : 'aluno', senha: hashPass(senha), ativo: true, validade: validDate(b.validade), maxAparelhos: Math.min(10, Math.max(1, +b.maxAparelhos || 2)), obs: clean(b.obs, 500), criado: new Date().toISOString(), trocarSenha: true, acessos: 0 };
+    db.users.push(a); save();
+    return send(res, 200, { aluno: pub(a), senha });
+  }
+  const mm = /^\/api\/admin\/alunos\/([\w-]+)(\/senha|\/sair)?$/.exec(p);
+  if (mm) {
+    const a = db.users.find(z => z.id === mm[1]);
+    if (!a) return send(res, 404, { erro: 'Cadastro não encontrado.' });
+    if (mm[2] === '/senha' && m === 'POST') {
+      const senha = tempPass(); a.senha = hashPass(senha); a.trocarSenha = true; killSessions(a.id); save();
+      return send(res, 200, { aluno: pub(a), senha });
+    }
+    if (mm[2] === '/sair' && m === 'POST') { killSessions(a.id); return send(res, 200, { aluno: pub(a) }); }
+    if (!mm[2] && m === 'PUT') {
+      const b = await readJson(req);
+      if ('login' in b) { const l = clean(b.login, 80).toLowerCase(); if (!l) return send(res, 400, { erro: 'Usuário vazio.' }); if (db.users.some(z => z.login === l && z !== a)) return send(res, 409, { erro: 'Já existe alguém com esse usuário.' }); a.login = l; }
+      if ('nome' in b) a.nome = clean(b.nome) || a.nome;
+      if ('tel' in b) a.tel = clean(b.tel, 30);
+      if ('validade' in b) a.validade = validDate(b.validade);
+      if ('obs' in b) a.obs = clean(b.obs, 500);
+      if ('maxAparelhos' in b) a.maxAparelhos = Math.min(10, Math.max(1, +b.maxAparelhos || 2));
+      if ('papel' in b) { const np = b.papel === 'admin' ? 'admin' : 'aluno'; if (a.papel === 'admin' && np !== 'admin' && admins().length === 1) return send(res, 400, { erro: 'Precisa existir pelo menos um administrador.' }); a.papel = np; }
+      if ('ativo' in b) { if (!b.ativo && a.id === u.id) return send(res, 400, { erro: 'Você não pode bloquear o próprio acesso.' }); a.ativo = !!b.ativo; if (!a.ativo) killSessions(a.id); }
+      save();
+      return send(res, 200, { aluno: pub(a) });
+    }
+    if (!mm[2] && m === 'DELETE') {
+      if (a.id === u.id) return send(res, 400, { erro: 'Você não pode excluir o próprio cadastro.' });
+      if (a.papel === 'admin' && admins().length === 1) return send(res, 400, { erro: 'Precisa existir pelo menos um administrador.' });
+      db.users = db.users.filter(z => z !== a); killSessions(a.id); save();
+      return send(res, 200, { ok: true });
+    }
+  }
+  return send(res, 404, { erro: 'Rota não encontrada.' });
+}
+
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN' };
+const server = http.createServer(async (req, res) => {
+  for (const k in SEC) res.setHeader(k, SEC[k]);
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { return send(res, 400, 'Endereço inválido'); }
+  try {
+    if (p === '/healthz') return send(res, 200, 'ok');
+    const u = currentUser(req);
+    if (p.startsWith('/api/')) return await api(req, res, p, u);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método não permitido');
+    if (p === '/login' || p === '/login.html') return serveFile(req, res, path.join(HERE, 'login.html'), '/login.html');
+    if (p === '/admin' || p === '/admin.html') {
+      if (!u) return send(res, 302, '', { Location: '/login?next=/admin' });
+      if (u.papel !== 'admin') return send(res, 302, '', { Location: '/' });
+      return serveFile(req, res, path.join(HERE, 'admin.html'), '/admin.html');
+    }
+    if (!OPEN.has(p)) {
+      if (!u) return wantsHtml(req, p) ? send(res, 302, '', { Location: '/login' + (p !== '/' ? '?next=' + encodeURIComponent(p) : '') }) : send(res, 401, 'Faça login');
+      if (u.trocarSenha && wantsHtml(req, p)) return send(res, 302, '', { Location: '/login?trocar=1' });
+    }
+    if (p === '/conta.js') return serveFile(req, res, path.join(HERE, 'conta.js'), '/conta.js');
+    const file = path.normalize(path.join(PUBLIC, p === '/' ? 'index.html' : p));
+    if (!file.startsWith(PUBLIC + path.sep) && file !== PUBLIC) return send(res, 403, 'Proibido');
+    if (path.basename(file).startsWith('.') || /^\/(server|data|deploy|\.git|\.github)(\/|$)/.test(p) || /\.(md|yml|yaml)$|Dockerfile$/.test(p)) return send(res, 404, 'Não encontrado');
+    return serveFile(req, res, file, p === '/' ? '/index.html' : p);
+  } catch (e) {
+    if (e && (e.message === 'json' || e instanceof SyntaxError)) return send(res, 400, { erro: 'Requisição inválida.' });
+    console.error(e);
+    if (!res.headersSent) send(res, 500, { erro: 'Erro interno.' });
+  }
+});
+server.listen(PORT, () => { console.log('Zenith Batuque ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); });

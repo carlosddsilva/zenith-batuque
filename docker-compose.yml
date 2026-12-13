@@ -1,23 +1,35 @@
-# Zenith Batuque — stack para Portainer com Traefik (music.zenithsolution.app)
+version: "3.8"
+
 services:
   batuque:
     image: ghcr.io/carlosddsilva/zenith-batuque:latest
-    container_name: zenith-batuque
-    restart: unless-stopped
+    volumes:
+      - batuque_data:/data
     networks:
-      - traefik
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=traefik
-      - traefik.http.routers.batuque.rule=Host(`music.zenithsolution.app`)
-      - traefik.http.routers.batuque.entrypoints=websecure
-      - traefik.http.routers.batuque.tls.certresolver=letsencrypt
-      - traefik.http.services.batuque.loadbalancer.server.port=80
-      - traefik.http.routers.batuque-http.rule=Host(`music.zenithsolution.app`)
-      - traefik.http.routers.batuque-http.entrypoints=web
-      - traefik.http.routers.batuque-http.middlewares=batuque-https
-      - traefik.http.middlewares.batuque-https.redirectscheme.scheme=https
+      - network_public
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 256M
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=network_public
+        - traefik.http.routers.batuque.rule=Host(`music.zenithsolution.app`)
+        - traefik.http.routers.batuque.entrypoints=websecure
+        - traefik.http.routers.batuque.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.batuque.service=batuque
+        - traefik.http.services.batuque.loadbalancer.server.port=8080
+        - traefik.http.services.batuque.loadbalancer.passHostHeader=true
+
+volumes:
+  batuque_data:
+    external: false
 
 networks:
-  traefik:
+  network_public:
     external: true
+    name: network_public

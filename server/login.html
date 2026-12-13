@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar — Zenith Batuque</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#111113);--ink:light-dark(#151515,#f2f1ed);--mut:light-dark(#66655f,#9b9a95);--pan:light-dark(#fff,#1b1b1f);--line:light-dark(#e3e1da,#2b2b31);--red:#e23b2e;--yel:#ffcf33}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
+.box{width:100%;max-width:420px;background:var(--pan);border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;margin-bottom:4px}
+.logo svg{width:40px;height:40px}
+h1{font-size:30px;font-weight:900;line-height:1.1;margin:18px 0 6px}
+p{margin:0 0 18px;color:var(--mut)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:3px solid var(--yel);outline-offset:1px}
+button{width:100%;margin-top:20px;border:0;border-radius:12px;min-height:50px;background:var(--red);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+.err{margin-top:14px;background:#fde8e6;color:#9b1c12;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px}
+.ok{margin-top:14px;background:#e3f6ee;color:#1d6b4f;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px}
+small{display:block;margin-top:16px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<main class="box">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="11" rx="12" ry="5" fill="#e23b2e"/><path d="M4 11v10c0 2.8 5.4 5 12 5s12-2.2 12-5V11c0 2.8-5.4 5-12 5S4 13.8 4 11z" fill="#ffcf33"/><path d="M20 2l6 7M27 3l-3 8" stroke="#e23b2e" stroke-width="2.2" stroke-linecap="round"/></svg>Zenith Batuque</div>
+
+  <form id="fLogin" hidden>
+    <h1>Entrar na academia</h1>
+    <p>Use o usuário e a senha que a escola enviou para você.</p>
+    <label for="lu">Usuário</label><input id="lu" autocomplete="username" autocapitalize="none" required>
+    <label for="lp">Senha</label><input id="lp" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <div class="err" id="eLogin" hidden></div>
+    <small>Esqueceu a senha? Fale com a escola para receber uma nova.</small>
+  </form>
+
+  <form id="fTroca" hidden>
+    <h1>Crie sua senha</h1>
+    <p>Por segurança, troque a senha provisória por uma só sua.</p>
+    <label for="ta">Senha atual (a provisória)</label><input id="ta" type="password" autocomplete="current-password" required>
+    <label for="tn">Nova senha</label><input id="tn" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="tc">Repita a nova senha</label><input id="tc" type="password" autocomplete="new-password" minlength="6" required>
+    <button>Salvar e continuar</button>
+    <div class="err" id="eTroca" hidden></div>
+  </form>
+
+  <form id="fSetup" hidden>
+    <h1>Primeiro acesso</h1>
+    <p>Crie a conta do administrador. O código de configuração aparece nos logs do container (Portainer › container › Logs).</p>
+    <label for="sc">Código de configuração</label><input id="sc" inputmode="numeric" required>
+    <label for="sn">Seu nome</label><input id="sn" required>
+    <label for="su">Usuário (e-mail)</label><input id="su" autocapitalize="none" autocomplete="username" required>
+    <label for="sp">Senha (mínimo 8 caracteres)</label><input id="sp" type="password" minlength="8" autocomplete="new-password" required>
+    <button>Criar administrador</button>
+    <div class="err" id="eSetup" hidden></div>
+  </form>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+const next=(()=>{const n=qs.get('next')||'';return n.startsWith('/')&&!n.startsWith('//')?n:''})();
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'same-origin'});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,j}}
+function err(el,m){el.textContent=m;el.hidden=!m}
+function show(id){for(const f of ['fLogin','fTroca','fSetup'])$('#'+f).hidden=f!==id;const i=$('#'+id+' input');if(i)i.focus()}
+function go(papel){location.href=next||(papel==='admin'?'/admin':'/')}
+(async()=>{
+  try{const r=await fetch('/api/setup');const j=await r.json();if(j.necessario)return show('fSetup')}catch(e){}
+  if(qs.get('trocar')){try{const r=await fetch('/api/me');if(r.ok){window.ME=await r.json();return show('fTroca')}}catch(e){}}
+  show('fLogin');
+})();
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter||$('#fLogin button');b.disabled=true;err($('#eLogin'),'');
+  try{const {ok,j}=await post('/api/login',{login:$('#lu').value,senha:$('#lp').value});
+    if(!ok)return err($('#eLogin'),j.erro||'Não foi possível entrar.');
+    window.ME=j;if(j.trocarSenha){$('#ta').value=$('#lp').value;show('fTroca');$('#tn').focus()}else go(j.papel)}
+  catch(x){err($('#eLogin'),'Sem conexão com o servidor.')}finally{b.disabled=false}});
+$('#fTroca').addEventListener('submit',async e=>{e.preventDefault();err($('#eTroca'),'');
+  if($('#tn').value!==$('#tc').value)return err($('#eTroca'),'As duas senhas novas não são iguais.');
+  const {ok,j}=await post('/api/senha',{atual:$('#ta').value,nova:$('#tn').value});
+  if(!ok)return err($('#eTroca'),j.erro||'Não foi possível trocar a senha.');
+  go(window.ME&&window.ME.papel)});
+$('#fSetup').addEventListener('submit',async e=>{e.preventDefault();err($('#eSetup'),'');
+  const {ok,j}=await post('/api/setup',{codigo:$('#sc').value,nome:$('#sn').value,login:$('#su').value,senha:$('#sp').value});
+  if(!ok)return err($('#eSetup'),j.erro||'Não foi possível criar.');
+  location.href='/admin'});
+}
+</script>
+</body>
+</html>

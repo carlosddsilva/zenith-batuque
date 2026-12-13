@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administração — Zenith Batuque</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#111113);--ink:light-dark(#151515,#f2f1ed);--mut:light-dark(#66655f,#9b9a95);--pan:light-dark(#fff,#1b1b1f);--line:light-dark(#e3e1da,#2b2b31);--cell:light-dark(#ecebe5,#25252b);--red:#e23b2e;--yel:#ffcf33;--grn:#1f9d6b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2{font-weight:900;line-height:1.05;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,calc((100vw - 1240px)/2));flex-wrap:wrap}
+.bar a,.bar button{color:#fff;text-decoration:none;font-weight:700;border:2px solid rgba(255,255,255,.55);background:none;border-radius:12px;padding:8px 12px;min-height:44px;display:flex;align-items:center}
+.brand{margin-inline-end:auto;line-height:1.15}.brand b{display:block;font-size:22px;font-weight:900}.brand small{opacity:.85;font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px}
+.kpi small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.kpi b{font-size:40px;font-weight:900;line-height:1.1}
+.kpi.r b{color:var(--red)}.kpi.g b{color:var(--grn)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:18px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 240px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{border:0;background:var(--red);color:#fff;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:800;text-transform:none}
+td small{display:block;color:var(--mut);font-size:12px}
+.bd{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.bd.ok{background:#e3f6ee;color:#1d6b4f}.bd.no{background:#fde8e6;color:#9b1c12}.bd.warn{background:#fff4d1;color:#7a5a00}.bd.adm{background:var(--ink);color:var(--bg)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--pan);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px;display:grid;gap:12px}
+.dlg h2{font-size:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.dlg label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.dlg input,.dlg select,.dlg textarea{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dlg .row button{min-height:44px;border-radius:12px;padding:0 16px;font-weight:800;border:1px solid var(--line);background:var(--bg)}
+.dlg .row .pri{border:0;background:var(--red);color:#fff}
+.err{background:#fde8e6;color:#9b1c12;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px}
+.cred{background:var(--cell);border-radius:14px;padding:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.cred b{font-size:22px;letter-spacing:1px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="/">← App</a>
+  <div class="brand"><small>Zenith Batuque</small><b>Administração</b></div>
+  <button id="sair">Sair</button>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="card">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Buscar por nome, usuário ou telefone" aria-label="Buscar">
+      <button class="pri" id="novo">+ Novo aluno</button>
+    </div>
+    <div class="chips" id="flt"></div>
+    <div class="scroll" style="margin-top:10px"><table>
+      <thead><tr><th>Aluno</th><th>Situação</th><th>Validade</th><th>Último acesso</th><th>Aparelhos</th><th>Ações</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<dialog id="dEdit"><form class="dlg" id="fEdit" method="dialog">
+  <h2 id="eTit">Novo aluno</h2>
+  <label>Nome completo<input id="fNome" required></label>
+  <div class="grid2">
+    <label>Usuário (e-mail ou telefone)<input id="fLogin" autocapitalize="none" required></label>
+    <label>Telefone (WhatsApp)<input id="fTel" inputmode="tel"></label>
+  </div>
+  <div class="grid2">
+    <label>Acesso válido até<input id="fVal" type="date"></label>
+    <label>Aparelhos ao mesmo tempo<select id="fMax"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+  </div>
+  <div class="quick" id="quick"><span style="font-size:13px;color:var(--mut);align-self:center">Validade rápida:</span><button type="button" data-d="30">30 dias</button><button type="button" data-d="90">3 meses</button><button type="button" data-d="180">6 meses</button><button type="button" data-d="365">1 ano</button><button type="button" data-d="0">Sem vencimento</button></div>
+  <label>Tipo de conta<select id="fPapel"><option value="aluno">Aluno</option><option value="admin">Administrador</option></select></label>
+  <label>Observações<textarea id="fObs" rows="2"></textarea></label>
+  <div class="err" id="eErr" hidden></div>
+  <div class="row"><button type="button" id="eCancel">Cancelar</button><button class="pri" id="eSave">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dCred"><div class="dlg">
+  <h2>Acesso criado</h2>
+  <p style="margin:0;color:var(--mut)">Envie estes dados ao aluno. A senha provisória aparece só agora: no primeiro acesso ele cria uma senha própria.</p>
+  <div class="cred" id="cred"></div>
+  <div class="row"><button type="button" id="cCopy">Copiar mensagem</button><a class="pri" id="cWa" target="_blank" rel="noopener" style="display:flex;align-items:center;text-decoration:none;border-radius:12px;padding:0 16px;font-weight:800;min-height:44px">Enviar no WhatsApp</a><button type="button" id="cOk">Fechar</button></div>
+</div></dialog>
+
+<dialog id="dConf"><div class="dlg">
+  <h2 id="kTit">Confirmar</h2>
+  <p id="kTxt" style="margin:0"></p>
+  <div class="row"><button type="button" id="kNo">Cancelar</button><button class="pri" type="button" id="kYes">Confirmar</button></div>
+</div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let LIST=[],flt='todos',editing=null;
+async function api(u,m='GET',b){const r=await fetch(u,{method:m,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined});
+  if(r.status===401){location.href='/login?next=/admin';throw new Error('login')}let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.erro||'Erro '+r.status);return j}
+const fmtD=d=>d?d.split('-').reverse().join('/'):'—';
+function fmtT(iso){if(!iso)return 'Nunca';const d=new Date(iso),s=(Date.now()-d)/1000;if(s<120)return 'agora';if(s<3600)return 'há '+Math.round(s/60)+' min';if(s<86400)return 'há '+Math.round(s/3600)+' h';return d.toLocaleDateString('pt-BR')}
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function status(a){if(a.papel==='admin')return['adm','Administrador'];if(!a.ativo)return['no','Bloqueado'];if(a.expirado)return['no','Vencido'];if(a.validade&&a.validade<=addDays(7))return['warn','Vence em breve'];return['ok','Ativo']}
+
+async function load(){
+  const [r,l]=await Promise.all([api('/api/admin/resumo'),api('/api/admin/alunos')]);LIST=l;
+  const K=[['Alunos',r.alunos,''],['Com acesso ativo',r.ativos,'g'],['Vencem em 7 dias',r.vencendo,'r'],['Vencidos',r.vencidos,'r'],['Online agora',r.online,'g']];
+  $('#kpis').innerHTML='';for(const [t,v,c] of K){const d=document.createElement('div');d.className='kpi '+c;d.innerHTML='<small></small><b></b>';d.children[0].textContent=t;d.children[1].textContent=v;$('#kpis').append(d)}
+  render();
+}
+const FL=[['todos','Todos'],['ativo','Ativos'],['breve','Vencem em breve'],['vencido','Vencidos'],['bloqueado','Bloqueados'],['admin','Administradores']];
+$('#flt').innerHTML=FL.map(([k,t])=>'<button data-f="'+k+'" aria-pressed="'+(k==='todos')+'">'+t+'</button>').join('');
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;[...$('#flt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').addEventListener('input',render);
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),tb=$('#tb');tb.innerHTML='';
+  const rows=LIST.filter(a=>{const s=status(a)[1];
+    if(flt==='ativo'&&!(s==='Ativo'||s==='Vence em breve'))return false;if(flt==='breve'&&s!=='Vence em breve')return false;if(flt==='vencido'&&s!=='Vencido')return false;if(flt==='bloqueado'&&s!=='Bloqueado')return false;if(flt==='admin'&&a.papel!=='admin')return false;
+    return !q||(a.nome+' '+a.login+' '+a.tel).toLowerCase().includes(q)});
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum cadastro aqui ainda. Toque em "+ Novo aluno".</td></tr>';return}
+  for(const a of rows){
+    const [cls,txt]=status(a),tr=document.createElement('tr');
+    tr.innerHTML='<td><b></b><small></small></td><td><span class="bd '+cls+'"></span></td><td></td><td></td><td></td><td><div class="acts"></div></td>';
+    tr.children[0].children[0].textContent=a.nome;tr.children[0].children[1].textContent=a.login+(a.tel?' · '+a.tel:'');
+    tr.children[1].children[0].textContent=txt;tr.children[2].textContent=a.papel==='admin'?'—':fmtD(a.validade)||'Sem vencimento';if(a.papel!=='admin'&&!a.validade)tr.children[2].textContent='Sem vencimento';
+    tr.children[3].textContent=fmtT(a.ultimoAcesso);tr.children[4].textContent=a.aparelhos+' de '+(a.papel==='admin'?'10':a.maxAparelhos);
+    const acts=tr.querySelector('.acts');
+    const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);acts.append(b)};
+    btn('Editar',()=>openEdit(a));
+    if(a.papel!=='admin')btn('+30 dias',()=>renew(a,30));
+    btn('Nova senha',()=>confirm2('Gerar nova senha?','O aluno '+a.nome+' será desconectado e precisará entrar com a senha nova.',async()=>{const r=await api('/api/admin/alunos/'+a.id+'/senha','POST',{});showCred(r.aluno,r.senha);load()}));
+    if(a.aparelhos)btn('Desconectar',()=>confirm2('Desconectar aparelhos?','Todos os aparelhos de '+a.nome+' precisarão entrar de novo.',async()=>{await api('/api/admin/alunos/'+a.id+'/sair','POST',{});load()}));
+    btn(a.ativo?'Bloquear':'Desbloquear',()=>a.ativo?confirm2('Bloquear acesso?',a.nome+' não conseguirá mais entrar até ser desbloqueado.',async()=>{await api('/api/admin/alunos/'+a.id,'PUT',{ativo:false});load()}):api('/api/admin/alunos/'+a.id,'PUT',{ativo:true}).then(load));
+    btn('Excluir',()=>confirm2('Excluir cadastro?','O cadastro de '+a.nome+' será apagado. Isso não pode ser desfeito.',async()=>{await api('/api/admin/alunos/'+a.id,'DELETE',{});load()}));
+    tb.append(tr);
+  }
+}
+async function renew(a,d){const base=a.validade&&a.validade>today()?new Date(a.validade+'T12:00'):new Date();base.setDate(base.getDate()+d);await api('/api/admin/alunos/'+a.id,'PUT',{validade:base.toISOString().slice(0,10),ativo:true});load()}
+
+function openEdit(a){
+  editing=a||null;$('#eTit').textContent=a?'Editar cadastro':'Novo aluno';$('#eErr').hidden=true;$('#eSave').textContent=a?'Salvar':'Criar acesso';
+  $('#fNome').value=a?a.nome:'';$('#fLogin').value=a?a.login:'';$('#fTel').value=a?a.tel:'';$('#fVal').value=a?a.validade:addDays(30);
+  $('#fMax').value=String(a?a.maxAparelhos:2);if(![...$('#fMax').options].some(o=>o.value===$('#fMax').value))$('#fMax').value='2';
+  $('#fPapel').value=a?a.papel:'aluno';$('#fObs').value=a?a.obs:'';$('#dEdit').showModal();$('#fNome').focus();
+}
+$('#novo').addEventListener('click',()=>openEdit(null));
+$('#eCancel').addEventListener('click',()=>$('#dEdit').close());
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)$('#fVal').value=+b.dataset.d?addDays(+b.dataset.d):''});
+$('#fEdit').addEventListener('submit',async e=>{e.preventDefault();
+  const b={nome:$('#fNome').value,login:$('#fLogin').value,tel:$('#fTel').value,validade:$('#fVal').value,maxAparelhos:+$('#fMax').value,papel:$('#fPapel').value,obs:$('#fObs').value};
+  try{if(editing){await api('/api/admin/alunos/'+editing.id,'PUT',b);$('#dEdit').close()}else{const r=await api('/api/admin/alunos','POST',b);$('#dEdit').close();showCred(r.aluno,r.senha)}load()}
+  catch(x){$('#eErr').textContent=x.message;$('#eErr').hidden=false}});
+
+let credMsg='';
+function showCred(a,senha){
+  const link=location.origin;
+  credMsg='Olá, '+a.nome.split(' ')[0]+'! Seu acesso à academia Zenith Batuque está liberado.\n\nEndereço: '+link+'\nUsuário: '+a.login+'\nSenha provisória: '+senha+(a.validade?'\nVálido até: '+fmtD(a.validade):'')+'\n\nNo primeiro acesso você vai criar uma senha só sua. Para instalar no celular, abra o endereço e escolha "Adicionar à tela inicial".';
+  const c=$('#cred');c.textContent='';const add=(t,b)=>{const s=document.createElement(b?'b':'span');s.textContent=t;c.append(s)};
+  add('Usuário: ');add(a.login,1);add('\nSenha provisória: ');add(senha,1);add('\nEndereço: '+link);
+  const tel=(a.tel||'').replace(/\D/g,'');$('#cWa').href='https://wa.me/'+(tel?(tel.length<=11?'55'+tel:tel):'')+'?text='+encodeURIComponent(credMsg);
+  $('#dCred').showModal();
+}
+$('#cCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(credMsg);$('#cCopy').textContent='Copiado!'}catch(e){$('#cCopy').textContent='Não foi possível copiar'}setTimeout(()=>$('#cCopy').textContent='Copiar mensagem',2000)});
+$('#cOk').addEventListener('click',()=>$('#dCred').close());
+
+let kFn=null;
+function confirm2(t,txt,fn){$('#kTit').textContent=t;$('#kTxt').textContent=txt;kFn=fn;$('#dConf').showModal()}
+$('#kNo').addEventListener('click',()=>$('#dConf').close());
+$('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn()}catch(x){$('#kTit').textContent='Erro';$('#kTxt').textContent=x.message;kFn=null;$('#dConf').showModal()}});
+
+$('#sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.href='/login'});
+load().catch(e=>{if(e.message!=='login')$('#tb').innerHTML='<tr><td colspan="6" class="empty"></td></tr>',$('#tb td').textContent=e.message});
+setInterval(()=>load().catch(()=>{}),60000);
+}
+</script>
+</body>
+</html>

@@ -1,11 +1,18 @@
-const C='batuque-v9';
-const APP=['./','index.html','harpa.html','campo.html','penta.html','harpa-core.js','manifest.json','icon.svg'];
+const C='batuque-v10';
+const STATIC=['icon.svg','manifest.json','harpa-core.js'];
 const MIDI=Array.from({length:640},(_,i)=>'harpa/midi/'+String(i+1).padStart(3,'0')+'.mid');
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all([...APP,'harpa/indice.json',...MIDI].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all([...STATIC,'harpa/indice.json',...MIDI].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  // partituras em PDF: leitura por partes direto do servidor, sem cache
-  if(e.request.method!=='GET'||e.request.headers.has('range')||u.pathname.endsWith('.pdf'))return;
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&u.origin===location.origin){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})));
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range'))return;
+  // login, painel, API e partituras: sempre direto no servidor (controle de acesso)
+  if(u.pathname.startsWith('/api/')||u.pathname==='/login'||u.pathname.startsWith('/admin')||u.pathname.endsWith('.pdf'))return;
+  // páginas: servidor primeiro (respeita bloqueio e vencimento); sem internet, usa a cópia salva
+  if(r.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname==='/'||u.pathname==='/conta.js'||u.pathname==='/sw.js'){
+    e.respondWith(fetch(r).then(res=>{if(res.ok&&res.type==='basic'&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match('/'))));
+    return;
+  }
+  // MIDIs e arquivos estáticos: cópia salva primeiro
+  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok&&res.type==='basic'){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
 });

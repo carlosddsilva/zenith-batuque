@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 — 2026-12-12
+- Servidor próprio (Node 22, sem dependências) no lugar do Nginx
+- Acesso só para alunos cadastrados: login, sessão de 30 dias, troca de senha no primeiro acesso
+- Painel administrativo em /admin: cadastrar, editar, renovar validade, bloquear, gerar nova senha, desconectar e excluir alunos; envio dos dados por WhatsApp
+- Limite de aparelhos por aluno, vencimento do acesso e bloqueio imediato
+- Primeiro administrador criado com o código de configuração mostrado nos logs
+- Dados em /data/db.json (volume da stack)
+
 ## v1.1.0 — 2026-12-12
 - Deploy em container: Dockerfile (Nginx), configuração com cache e Range, stack para Portainer com Traefik em music.zenithsolution.app
 - GitHub Actions publica a imagem em ghcr.io/carlosddsilva/zenith-batuque a cada push

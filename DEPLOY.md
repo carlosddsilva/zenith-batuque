@@ -45,3 +45,12 @@ curl -I http://IP_DO_SERVIDOR:8085/                      # 200
 curl -I http://IP_DO_SERVIDOR:8085/harpa/midi/001.mid    # Content-Type: audio/midi
 curl -I -H "Range: bytes=0-99" http://IP_DO_SERVIDOR:8085/harpa/piano.pdf   # 206 Partial Content
 ```
+
+
+## Acesso dos alunos (v1.2.0)
+
+- O volume `batuque_data` guarda o cadastro de alunos (`/data/db.json`). Não apague o volume.
+- Primeiro uso: abra `https://music.zenithsolution.app/login`. Ele pede o **código de configuração**, que aparece nos logs do serviço (Portainer › Services › batuque › Logs). Crie o administrador.
+- Painel: `https://music.zenithsolution.app/admin`.
+- Mantenha `replicas: 1` (o cadastro fica num único arquivo).
+- Backup: copie `db.json` de dentro do volume.

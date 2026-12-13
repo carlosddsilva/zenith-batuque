@@ -1,16 +1,19 @@
-FROM nginx:1.27-alpine
+FROM node:22-alpine
 
 LABEL org.opencontainers.image.title="Zenith Batuque" \
-      org.opencontainers.image.description="Academia de música em PWA" \
+      org.opencontainers.image.description="Academia de música em PWA com cadastro de alunos" \
       org.opencontainers.image.source="https://github.com/carlosddsilva/zenith-batuque"
 
-# mime.types padrão continua valendo; o default.conf é trocado pelo nosso
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+ENV NODE_ENV=production PORT=8080 PUBLIC_DIR=/app/public DATA_DIR=/data TZ=America/Cuiaba
+WORKDIR /app
 
-WORKDIR /usr/share/nginx/html
-RUN rm -f index.html 50x.html
-COPY index.html harpa.html campo.html penta.html harpa-core.js manifest.json sw.js icon.svg ./
-COPY harpa ./harpa
+COPY server ./server
+COPY index.html harpa.html campo.html penta.html harpa-core.js manifest.json sw.js icon.svg ./public/
+COPY harpa ./public/harpa
 
-EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+RUN mkdir -p /data && chown -R node:node /data
+USER node
+VOLUME /data
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+CMD ["node", "server/server.js"]
