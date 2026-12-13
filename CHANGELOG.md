@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.6.0 — Professores e turmas por instrumento
+- Novo tipo de conta **Professor**, com os instrumentos que ensina. A coordenação (administrador) cria professores em "+ Novo cadastro".
+- Aba **Turmas** no painel: cada turma tem nome, instrumento, horário, professor e os módulos liberados (ex.: turma de violão que também estuda guitarra).
+- O professor cria as próprias turmas (só dos instrumentos dele), cadastra alunos direto na turma ou adiciona alunos já cadastrados, e tira da turma.
+- O professor vê só os próprios alunos, o progresso deles e as tarefas que ele criou; não vê Biblioteca, Igreja nem Backup, e não exclui cadastros.
+- Professor de violão/guitarra não vê as turmas nem os alunos do professor de bateria, e vice-versa.
+- O aluno acessa só os módulos das turmas em que está: aluno de violão e guitarra não vê nem abre a Escola de bateria (aviso "módulo não liberado"), e as trilhas e a Biblioteca seguem os mesmos módulos.
+- Tarefas podem ser enviadas para turmas inteiras.
+- "Meu progresso" do aluno mostra as turmas, o professor e o horário.
+- Coordenação escolhe o que aluno sem turma vê: tudo (padrão, nada muda para quem já usa) ou só os módulos gerais.
+- Backup e restauração incluem turmas e professores. Cache do app v28.
+
 ## v3.5.0 — 2026-12-13
 Escolas de violão e de bateria, no mesmo formato da Escola de guitarra:
 - Escola de violão: primeiros passos, acordes (7 aulas, de Em/Am até pestana), batidas (baixo, colcheias, louvor, valsa, marcha), dedilhado (P i m a, 6/8, valsa, polegar alternado, balada), melodias e escalas (Dó e Sol maior, Ode à Alegria, Graça Excelente), exercícios com meta de andamento e mapa do braço de 19 casas com teste

@@ -105,6 +105,7 @@ const saveCK=()=>{try{localStorage.setItem(lsKey,JSON.stringify(CK))}catch(e){}}
 
 async function init(){
   try{T=(await (await fetch('trilhas.json')).json()).trilhas}catch(e){$('#view').innerHTML='<p>Não consegui carregar as trilhas.</p>';return}
+  try{const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){const me=await r.json(),bt=me.bloqueios&&me.bloqueios.trilhas||[];if(bt.length){const f=T.filter(t=>!bt.includes(t.id));if(f.length)T=f}}}catch(e){}
   const a=await ZM.atividades();if(a){A=a}else{try{A=JSON.parse(localStorage.getItem('zm-ativ')||'null')||A}catch(e){}}
   route();
 }

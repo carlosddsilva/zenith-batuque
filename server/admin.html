@@ -120,6 +120,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   <section class="kpis" id="kpis"></section>
   <nav class="tabs" id="tabs" role="tablist">
     <button role="tab" data-t="alunos" aria-selected="true">Alunos</button>
+    <button role="tab" data-t="turmas" aria-selected="false">Turmas</button>
     <button role="tab" data-t="progresso" aria-selected="false">Progresso</button>
     <button role="tab" data-t="tarefas" aria-selected="false">Tarefas</button>
     <button role="tab" data-t="biblioteca" aria-selected="false">Biblioteca</button>
@@ -136,6 +137,12 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
       <thead><tr><th>Aluno</th><th>Situação</th><th>Validade</th><th>Último acesso</th><th>Aparelhos</th><th>Ações</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
+  </section>
+  <section class="card tabp" data-p="turmas" hidden>
+    <div class="tools" style="justify-content:space-between"><h2 style="font-size:24px">Turmas</h2><button class="pri" id="tNova">+ Nova turma</button></div>
+    <p class="note" id="tmNote">Cada turma é de um instrumento e tem um professor. O aluno só vê os módulos dos instrumentos das turmas em que está: quem está em Violão e Guitarra não acessa a Escola de bateria.</p>
+    <div id="semTurmaW" class="opt" hidden style="max-width:640px"><span><b>Alunos que ainda não estão em nenhuma turma</b><br><small>Escolha o que eles podem ver.</small><br><select id="semTurma" style="margin-top:6px;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%"><option value="tudo">Veem todos os módulos</option><option value="restrito">Veem só os módulos gerais (sem as escolas de instrumento)</option></select></span></div>
+    <div id="tmList" class="tl" style="margin-top:12px"></div>
   </section>
   <section class="card tabp" data-p="progresso" hidden>
     <h2>Progresso dos alunos</h2>
@@ -218,7 +225,8 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
     <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="/trilha.html">Trilhas</option><option value="/trilha.html#violao-iniciante">Trilha Violão Iniciante</option><option value="/trilha.html#teclado-iniciante">Trilha Teclado Iniciante</option><option value="/trilha.html#bateria-iniciante">Trilha Bateria Iniciante</option><option value="/biblioteca.html">Biblioteca de áudios</option><option value="/violao-ritmos.html">Ritmos no violão</option><option value="/violao-escola.html">Escola de violão</option><option value="/guitarra.html">Escola de guitarra</option><option value="/bateria-escola.html">Escola de bateria</option><option value="/trilha.html#guitarra-violonista">Trilha de guitarra</option><option value="/afinador.html">Afinador</option><option value="/afinador.html#nt">Encontre a nota</option><option value="/afinador.html#rt">Precisão rítmica</option><option value="/ouvido.html#intervalos">Percepção: intervalos</option><option value="/ouvido.html#acordes">Percepção: acordes</option><option value="/ouvido.html#leitura">Leitura de notas</option><option value="/ouvido.html#leiturarit">Leitura rítmica</option><option value="hino">Hino específico…</option></select></label>
   </div>
   <label id="tHw" hidden>Número do hino<input id="tH" type="number" min="1" max="640"></label>
-  <label>Para quem<select id="tA"><option value="todos">Todos os alunos</option><option value="alguns">Escolher alunos</option></select></label>
+  <label>Para quem<select id="tA"><option value="todos">Todos os alunos</option><option value="turmas">Turmas</option><option value="alguns">Escolher alunos</option></select></label>
+  <div id="tTW" class="pick" hidden></div>
   <div id="tW" class="pick" hidden></div>
   <div class="err" id="tErr" hidden></div>
   <div class="row"><button type="button" id="tCancel">Cancelar</button><button class="pri" id="tSave">Salvar tarefa</button></div>
@@ -232,6 +240,28 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   <label class="opt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cV" checked> Visível para os alunos</label>
   <div class="err" id="cErr" hidden></div>
   <div class="row"><button type="button" id="cCancel">Cancelar</button><button class="pri">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dTurma"><form class="dlg" id="fTurma" method="dialog">
+  <h2 id="tmTit">Nova turma</h2>
+  <label>Nome da turma<input id="tmN" required maxlength="80" placeholder="Ex.: Violão iniciante — sábado"></label>
+  <div class="grid2">
+    <label>Instrumento<select id="tmI"></select></label>
+    <label>Dia e horário<input id="tmH" maxlength="120" placeholder="Ex.: Sábados, 15h"></label>
+  </div>
+  <label id="tmPw">Professor<select id="tmP"></select></label>
+  <div><b style="font-size:14px">Módulos que os alunos desta turma acessam</b><div id="tmM" class="pick" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div><small style="color:var(--mut)">O instrumento da turma sempre fica liberado. Marque outros se a turma também estuda, por exemplo, guitarra junto com violão.</small></div>
+  <label>Descrição<textarea id="tmD" rows="2" maxlength="500"></textarea></label>
+  <div class="err" id="tmErr" hidden></div>
+  <div class="row"><button type="button" id="tmCancel">Cancelar</button><button class="pri">Salvar turma</button></div>
+</form></dialog>
+
+<dialog id="dAdd"><form class="dlg" id="fAdd" method="dialog">
+  <h2 id="adTit">Adicionar alunos</h2>
+  <input type="search" id="adQ" placeholder="Buscar por nome ou usuário" style="font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+  <div id="adL" class="pick" style="max-height:320px"></div>
+  <p class="note" style="margin:0">Não achou o aluno? Feche e use "+ Novo aluno" na aba Alunos, escolhendo esta turma.</p>
+  <div class="row"><button type="button" id="adCancel">Cancelar</button><button class="pri">Adicionar selecionados</button></div>
 </form></dialog>
 
 <dialog id="dRest"><div class="dlg">
@@ -256,7 +286,9 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
     <label>Aparelhos ao mesmo tempo<select id="fMax"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
   </div>
   <div class="quick" id="quick"><span style="font-size:13px;color:var(--mut);align-self:center">Validade rápida:</span><button type="button" data-d="30">30 dias</button><button type="button" data-d="90">3 meses</button><button type="button" data-d="180">6 meses</button><button type="button" data-d="365">1 ano</button><button type="button" data-d="0">Sem vencimento</button></div>
-  <label>Tipo de conta<select id="fPapel"><option value="aluno">Aluno</option><option value="admin">Administrador</option></select></label>
+  <label id="fPapelW">Tipo de conta<select id="fPapel"><option value="aluno">Aluno</option><option value="professor">Professor</option><option value="admin">Administrador (coordenação)</option></select></label>
+  <div id="fInstW" hidden><b style="font-size:14px">Instrumentos que este professor ensina</b><div id="fInst" class="pick" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div></div>
+  <label id="fTurmaW">Colocar na turma<select id="fTurma"><option value="">Nenhuma por enquanto</option></select></label>
   <label>Observações<textarea id="fObs" rows="2"></textarea></label>
   <div class="err" id="eErr" hidden></div>
   <div class="row"><button type="button" id="eCancel">Cancelar</button><button class="pri" id="eSave">Salvar</button></div>
@@ -285,28 +317,29 @@ const fmtD=d=>d?d.split('-').reverse().join('/'):'—';
 function fmtT(iso){if(!iso)return 'Nunca';const d=new Date(iso),s=(Date.now()-d)/1000;if(s<120)return 'agora';if(s<3600)return 'há '+Math.round(s/60)+' min';if(s<86400)return 'há '+Math.round(s/3600)+' h';return d.toLocaleDateString('pt-BR')}
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 function addDays(n){const d=new Date();d.setDate(d.getDate()+n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
-function status(a){if(a.papel==='admin')return['adm','Administrador'];if(!a.ativo)return['no','Bloqueado'];if(a.expirado)return['no','Vencido'];if(a.validade&&a.validade<=addDays(7))return['warn','Vence em breve'];return['ok','Ativo']}
+function status(a){if(a.papel==='admin')return['adm','Administrador'];if(a.papel==='professor')return['adm','Professor'+(a.instrumentos&&a.instrumentos.length?' · '+a.instrumentos.map(k=>(MODS.find(m=>m.id===k)||{}).nome||k).join(', '):'')];if(!a.ativo)return['no','Bloqueado'];if(a.expirado)return['no','Vencido'];if(a.validade&&a.validade<=addDays(7))return['warn','Vence em breve'];return['ok','Ativo']}
 
+let ROLE='admin',MODS=[],EU={},TURMAS=[];
 async function load(){
-  const [r,l]=await Promise.all([api('/api/admin/resumo'),api('/api/admin/alunos')]);LIST=l;
-  const K=[['Alunos',r.alunos,''],['Com acesso ativo',r.ativos,'g'],['Vencem em 7 dias',r.vencendo,'r'],['Vencidos',r.vencidos,'r'],['Online agora',r.online,'g']];
+  const [r,l,md,tt]=await Promise.all([api('/api/admin/resumo'),api('/api/admin/alunos'),api('/api/admin/modulos'),api('/api/admin/turmas')]);LIST=l;ROLE=md.papel;MODS=md.modulos;EU=md.eu;TURMAS=tt;applyRole(md);
+  const K=ROLE==='professor'?[['Meus alunos',r.alunos,''],['Minhas turmas',r.turmas,''],['Com acesso ativo',r.ativos,'g'],['Online agora',r.online,'g']]:[['Alunos',r.alunos,''],['Turmas',r.turmas,''],['Professores',r.professores,''],['Com acesso ativo',r.ativos,'g'],['Vencem em 7 dias',r.vencendo,'r'],['Online agora',r.online,'g']];
   $('#kpis').innerHTML='';for(const [t,v,c] of K){const d=document.createElement('div');d.className='kpi '+c;d.innerHTML='<small></small><b></b>';d.children[0].textContent=t;d.children[1].textContent=v;$('#kpis').append(d)}
   render();
 }
-const FL=[['todos','Todos'],['ativo','Ativos'],['breve','Vencem em breve'],['vencido','Vencidos'],['bloqueado','Bloqueados'],['admin','Administradores']];
+const FL=[['todos','Todos'],['ativo','Ativos'],['breve','Vencem em breve'],['vencido','Vencidos'],['bloqueado','Bloqueados'],['semturma','Sem turma'],['prof','Professores'],['admin','Administradores']];
 $('#flt').innerHTML=FL.map(([k,t])=>'<button data-f="'+k+'" aria-pressed="'+(k==='todos')+'">'+t+'</button>').join('');
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;[...$('#flt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#q').addEventListener('input',render);
 function render(){
   const q=$('#q').value.trim().toLowerCase(),tb=$('#tb');tb.innerHTML='';
   const rows=LIST.filter(a=>{const s=status(a)[1];
-    if(flt==='ativo'&&!(s==='Ativo'||s==='Vence em breve'))return false;if(flt==='breve'&&s!=='Vence em breve')return false;if(flt==='vencido'&&s!=='Vencido')return false;if(flt==='bloqueado'&&s!=='Bloqueado')return false;if(flt==='admin'&&a.papel!=='admin')return false;
+    if(flt==='ativo'&&!(s==='Ativo'||s==='Vence em breve'))return false;if(flt==='breve'&&s!=='Vence em breve')return false;if(flt==='vencido'&&s!=='Vencido')return false;if(flt==='bloqueado'&&s!=='Bloqueado')return false;if(flt==='admin'&&a.papel!=='admin')return false;if(flt==='prof'&&a.papel!=='professor')return false;if(flt==='semturma'&&(a.papel!=='aluno'||(a.turmas||[]).length))return false;
     return !q||(a.nome+' '+a.login+' '+a.tel).toLowerCase().includes(q)});
   if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum cadastro aqui ainda. Toque em "+ Novo aluno".</td></tr>';return}
   for(const a of rows){
     const [cls,txt]=status(a),tr=document.createElement('tr');
     tr.innerHTML='<td><b></b><small></small></td><td><span class="bd '+cls+'"></span></td><td></td><td></td><td></td><td><div class="acts"></div></td>';
-    tr.children[0].children[0].textContent=a.nome;tr.children[0].children[1].textContent=a.login+(a.tel?' · '+a.tel:'');
+    tr.children[0].children[0].textContent=a.nome;tr.children[0].children[1].textContent=a.login+(a.tel?' · '+a.tel:'')+(a.papel==='aluno'?' · '+((a.turmas||[]).length?'Turmas: '+a.turmas.join(', '):'sem turma'):'');
     tr.children[1].children[0].textContent=txt;tr.children[2].textContent=a.papel==='admin'?'—':fmtD(a.validade)||'Sem vencimento';if(a.papel!=='admin'&&!a.validade)tr.children[2].textContent='Sem vencimento';
     tr.children[3].textContent=fmtT(a.ultimoAcesso);tr.children[4].textContent=a.aparelhos+' de '+(a.papel==='admin'?'10':a.maxAparelhos);
     const acts=tr.querySelector('.acts');
@@ -316,23 +349,31 @@ function render(){
     btn('Nova senha',()=>confirm2('Gerar nova senha?','O aluno '+a.nome+' será desconectado e precisará entrar com a senha nova.',async()=>{const r=await api('/api/admin/alunos/'+a.id+'/senha','POST',{});showCred(r.aluno,r.senha);load()}));
     if(a.aparelhos)btn('Desconectar',()=>confirm2('Desconectar aparelhos?','Todos os aparelhos de '+a.nome+' precisarão entrar de novo.',async()=>{await api('/api/admin/alunos/'+a.id+'/sair','POST',{});load()}));
     btn(a.ativo?'Bloquear':'Desbloquear',()=>a.ativo?confirm2('Bloquear acesso?',a.nome+' não conseguirá mais entrar até ser desbloqueado.',async()=>{await api('/api/admin/alunos/'+a.id,'PUT',{ativo:false});load()}):api('/api/admin/alunos/'+a.id,'PUT',{ativo:true}).then(load));
-    btn('Excluir',()=>confirm2('Excluir cadastro?','O cadastro de '+a.nome+' será apagado. Isso não pode ser desfeito.',async()=>{await api('/api/admin/alunos/'+a.id,'DELETE',{});load()}));
+    if(ROLE==='admin')btn('Excluir',()=>confirm2('Excluir cadastro?','O cadastro de '+a.nome+' será apagado. Isso não pode ser desfeito.',async()=>{await api('/api/admin/alunos/'+a.id,'DELETE',{});load()}));
     tb.append(tr);
   }
 }
 async function renew(a,d){const base=a.validade&&a.validade>today()?new Date(a.validade+'T12:00'):new Date();base.setDate(base.getDate()+d);await api('/api/admin/alunos/'+a.id,'PUT',{validade:base.toISOString().slice(0,10),ativo:true});load()}
 
 function openEdit(a){
-  editing=a||null;$('#eTit').textContent=a?'Editar cadastro':'Novo aluno';$('#eErr').hidden=true;$('#eSave').textContent=a?'Salvar':'Criar acesso';
+  editing=a||null;$('#eTit').textContent=a?'Editar cadastro':(ROLE==='admin'?'Novo cadastro (aluno ou professor)':'Novo aluno');$('#eErr').hidden=true;$('#eSave').textContent=a?'Salvar':'Criar acesso';
   $('#fNome').value=a?a.nome:'';$('#fLogin').value=a?a.login:'';$('#fTel').value=a?a.tel:'';$('#fVal').value=a?a.validade:addDays(30);
   $('#fMax').value=String(a?a.maxAparelhos:2);if(![...$('#fMax').options].some(o=>o.value===$('#fMax').value))$('#fMax').value='2';
-  $('#fPapel').value=a?a.papel:'aluno';$('#fObs').value=a?a.obs:'';$('#dEdit').showModal();$('#fNome').focus();
+  $('#fPapel').value=a?a.papel:'aluno';$('#fObs').value=a?a.obs:'';
+  $('#fPapelW').hidden=ROLE!=='admin';
+  $('#fInst').innerHTML='';for(const m of MODS){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=m.id;l.children[0].checked=!!(a&&(a.instrumentos||[]).includes(m.id));l.children[1].textContent=m.nome;$('#fInst').append(l)}
+  const syncP=()=>{$('#fInstW').hidden=$('#fPapel').value!=='professor';$('#fTurmaW').hidden=!!a||$('#fPapel').value!=='aluno'||!TURMAS.length};syncP();$('#fPapel').onchange=syncP;
+  $('#fTurma').innerHTML='<option value="">Nenhuma por enquanto</option>'+TURMAS.map(t=>'<option value="'+t.id+'"></option>').join('');[...$('#fTurma').options].slice(1).forEach((o,i)=>o.textContent=TURMAS[i].nome+' ('+((MODS.find(m=>m.id===TURMAS[i].instrumento)||{}).nome||'')+')');
+  if(window._turmaPre){$('#fTurma').value=window._turmaPre;window._turmaPre=null}
+  $('#dEdit').showModal();$('#fNome').focus();
 }
 $('#novo').addEventListener('click',()=>openEdit(null));
 $('#eCancel').addEventListener('click',()=>$('#dEdit').close());
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)$('#fVal').value=+b.dataset.d?addDays(+b.dataset.d):''});
 $('#fEdit').addEventListener('submit',async e=>{e.preventDefault();
-  const b={nome:$('#fNome').value,login:$('#fLogin').value,tel:$('#fTel').value,validade:$('#fVal').value,maxAparelhos:+$('#fMax').value,papel:$('#fPapel').value,obs:$('#fObs').value};
+  const b={nome:$('#fNome').value,login:$('#fLogin').value,tel:$('#fTel').value,validade:$('#fVal').value,maxAparelhos:+$('#fMax').value,obs:$('#fObs').value};
+  if(ROLE==='admin'){b.papel=$('#fPapel').value;b.instrumentos=[...$('#fInst').querySelectorAll('input:checked')].map(i=>i.value)}
+  if(!editing&&$('#fTurma').value&&(b.papel||'aluno')==='aluno')b.turma=$('#fTurma').value;
   try{if(editing){await api('/api/admin/alunos/'+editing.id,'PUT',b);$('#dEdit').close()}else{const r=await api('/api/admin/alunos','POST',b);$('#dEdit').close();showCred(r.aluno,r.senha)}load()}
   catch(x){$('#eErr').textContent=x.message;$('#eErr').hidden=false}});
 
@@ -356,7 +397,7 @@ $('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn(
 /* ---- abas ---- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   [...$('#tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
-  if(t==='progresso')loadProg();if(t==='igreja')loadMarca();if(t==='biblioteca')loadBib();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
+  if(t==='progresso')loadProg();if(t==='igreja')loadMarca();if(t==='turmas')loadTurmas();if(t==='biblioteca')loadBib();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
 
 /* ---- progresso ---- */
 const dur=s=>{s=Math.round(s||0);if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -449,6 +490,53 @@ $('#bNova').addEventListener('click',()=>openCol(null));$('#cCancel').addEventLi
 $('#fCol').addEventListener('submit',async e=>{e.preventDefault();const b={nome:$('#cN').value,instrumento:$('#cI').value,desc:$('#cD').value,visivel:$('#cV').checked};
   try{if(cEdit)await api('/api/admin/midia/colecao/'+cEdit.id,'PUT',b);else await api('/api/admin/midia/colecao','POST',b);$('#dCol').close();loadBib()}catch(x){$('#cErr').textContent=x.message;$('#cErr').hidden=false}});
 
+/* ---- papéis ---- */
+function applyRole(md){const prof=md.papel==='professor';
+  for(const t of ['biblioteca','igreja','backup'])$('#tabs [data-t="'+t+'"]').hidden=prof;
+  $('#semTurmaW').hidden=prof;$('#semTurmaW').style.setProperty('display',prof?'none':'flex','important');$('#semTurma').value=md.semTurma||'tudo';
+  $('#novo').textContent=prof?'+ Novo aluno':'+ Novo cadastro';
+  document.querySelector('.brand b').textContent=prof?'Painel do professor':'Coordenação e professores';
+  if(prof)$('#tmNote').textContent='Crie suas turmas e coloque os alunos nelas. Seus alunos só acessam os módulos dos instrumentos das turmas em que estão.';
+  [...$('#flt').children].forEach(b=>{if(prof&&['prof','admin'].includes(b.dataset.f))b.hidden=true})}
+$('#semTurma').addEventListener('change',()=>api('/api/admin/config','PUT',{semTurma:$('#semTurma').value}).catch(e=>alert(e.message)));
+/* ---- turmas ---- */
+let tmEdit=null,tmAdd=null,DIR=[];
+const mNome=k=>(MODS.find(m=>m.id===k)||{}).nome||k;
+async function loadTurmas(){TURMAS=await api('/api/admin/turmas');const el=$('#tmList');el.innerHTML='';
+  if(!TURMAS.length){el.innerHTML='<p class="empty">Nenhuma turma ainda. Toque em "+ Nova turma".</p>';return}
+  for(const t of TURMAS){const d=document.createElement('div');d.className='tk';
+    d.innerHTML='<div class="tools" style="justify-content:space-between;margin:0"><div><b></b><p class="tmeta"></p></div><div class="acts"><button data-a="add">+ Alunos</button><button data-a="novo">+ Novo aluno</button><button data-a="e">Editar</button><button data-a="x">Excluir</button></div></div><div class="hl mods"></div><p class="desc"></p><details open><summary></summary><ul class="al" style="columns:1;list-style:none;padding:0;display:grid;gap:4px;margin:6px 0 0"></ul></details>';
+    d.querySelector('b').textContent=t.nome;d.querySelector('.tmeta').textContent=mNome(t.instrumento)+(t.horario?' · '+t.horario:'')+(ROLE==='admin'?' · Professor: '+(t.professorNome||'sem professor'):'');
+    const ms=d.querySelector('.mods');for(const k of t.modulos){const sp=document.createElement('span');sp.className='ok';sp.textContent=mNome(k);ms.append(sp)}
+    const ds=d.querySelector('.desc');ds.textContent=t.desc||'';ds.hidden=!t.desc;
+    d.querySelector('summary').textContent='Alunos ('+t.alunosLista.length+')';const ul=d.querySelector('.al');
+    for(const a of t.alunosLista){const li=document.createElement('li');li.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0';li.innerHTML='<span><b style="font-size:14px"></b> <small style="color:var(--mut)"></small></span><button class="sec" style="min-height:32px;padding:0 10px;font-size:13px">Tirar da turma</button>';li.querySelector('b').textContent=a.nome;li.querySelector('small').textContent=a.login+' · último acesso '+fmtT(a.ultimoAcesso);
+      li.querySelector('button').addEventListener('click',()=>confirm2('Tirar da turma?',a.nome+' deixa de acessar os módulos desta turma (o cadastro continua).',async()=>{await api('/api/admin/turmas/'+t.id+'/alunos/'+a.id,'DELETE',{});loadTurmas();load()}));ul.append(li)}
+    if(!t.alunosLista.length)ul.innerHTML='<li class="note">Nenhum aluno ainda.</li>';
+    d.querySelector('[data-a=add]').addEventListener('click',()=>openAdd(t));
+    d.querySelector('[data-a=novo]').addEventListener('click',()=>{window._turmaPre=t.id;openEdit(null)});
+    d.querySelector('[data-a=e]').addEventListener('click',()=>openTurma(t));
+    d.querySelector('[data-a=x]').addEventListener('click',()=>confirm2('Excluir turma?','A turma "'+t.nome+'" será apagada. Os cadastros dos alunos continuam.',async()=>{await api('/api/admin/turmas/'+t.id,'DELETE',{});loadTurmas();load()}));
+    el.append(d)}
+}
+function openTurma(t){tmEdit=t||null;$('#tmTit').textContent=t?'Editar turma':'Nova turma';$('#tmErr').hidden=true;
+  const insts=ROLE==='professor'&&(EU.instrumentos||[]).length?MODS.filter(m=>EU.instrumentos.includes(m.id)):MODS;
+  $('#tmI').innerHTML='';for(const m of insts){const o=document.createElement('option');o.value=m.id;o.textContent=m.nome;$('#tmI').append(o)}
+  $('#tmN').value=t?t.nome:'';$('#tmI').value=t?t.instrumento:insts[0].id;$('#tmH').value=t?t.horario:'';$('#tmD').value=t?t.desc:'';
+  $('#tmPw').hidden=ROLE!=='admin';if(ROLE==='admin'){$('#tmP').innerHTML='';for(const z of LIST.filter(x=>x.papel!=='aluno')){const o=document.createElement('option');o.value=z.id;o.textContent=z.nome+(z.papel==='professor'?' (professor)':' (coordenação)');$('#tmP').append(o)}$('#tmP').value=t?t.professor:(LIST.find(x=>x.papel==='professor')||EU).id}
+  const fillM=()=>{const sel=new Set(t?t.modulos:[]);$('#tmM').innerHTML='';for(const m of MODS){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=m.id;l.children[0].checked=sel.has(m.id)||m.id===$('#tmI').value;l.children[0].disabled=m.id===$('#tmI').value;l.children[1].textContent=m.nome;$('#tmM').append(l)}};fillM();
+  $('#tmI').onchange=()=>{fillM()};$('#dTurma').showModal();$('#tmN').focus()}
+$('#tNova').addEventListener('click',()=>openTurma(null));$('#tmCancel').addEventListener('click',()=>$('#dTurma').close());
+$('#fTurma').addEventListener('submit',async e=>{e.preventDefault();const b={nome:$('#tmN').value,instrumento:$('#tmI').value,horario:$('#tmH').value,desc:$('#tmD').value,modulos:[...$('#tmM').querySelectorAll('input:checked')].map(i=>i.value)};if(ROLE==='admin')b.professor=$('#tmP').value;
+  try{if(tmEdit)await api('/api/admin/turmas/'+tmEdit.id,'PUT',b);else await api('/api/admin/turmas','POST',b);$('#dTurma').close();loadTurmas();load()}catch(x){$('#tmErr').textContent=x.message;$('#tmErr').hidden=false}});
+async function openAdd(t){tmAdd=t;$('#adTit').textContent='Adicionar alunos em '+t.nome;$('#adQ').value='';DIR=await api('/api/admin/diretorio');drawAdd();$('#dAdd').showModal();$('#adQ').focus()}
+function drawAdd(){const q=$('#adQ').value.trim().toLowerCase(),has=new Set(tmAdd.alunosLista.map(a=>a.id)),el=$('#adL');el.innerHTML='';
+  const L=DIR.filter(a=>!has.has(a.id)&&(!q||(a.nome+' '+a.login).toLowerCase().includes(q)));
+  for(const a of L.slice(0,300)){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span><b></b> <small style="color:var(--mut)"></small></span>';l.querySelector('input').value=a.id;l.querySelector('b').textContent=a.nome;l.querySelector('small').textContent=a.login+(a.turmas.length?' · '+a.turmas.join(', '):'');el.append(l)}
+  if(!L.length)el.innerHTML='<p class="note">Ninguém encontrado.</p>'}
+$('#adQ').addEventListener('input',drawAdd);$('#adCancel').addEventListener('click',()=>$('#dAdd').close());
+$('#fAdd').addEventListener('submit',async e=>{e.preventDefault();const ids=[...$('#adL').querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length){$('#dAdd').close();return}await api('/api/admin/turmas/'+tmAdd.id+'/alunos','POST',{ids});$('#dAdd').close();loadTurmas();load()});
+
 /* ---- igreja ---- */
 let MK=null,logoData;
 async function loadMarca(){MK=await (await fetch('/api/marca')).json();logoData=undefined;$('#mIg').value=MK.igreja;$('#mApp').value=MK.app;$('#mProf').value=MK.professor;$('#mMeta').value=MK.metaSemanal;$('#mBv').value=MK.boasVindas;$('#mCor').value=MK.cor;$('#mCorV').textContent=MK.cor;
@@ -472,7 +560,7 @@ async function loadTasks(){TASKS=await api('/api/admin/tarefas');const el=$('#tl
     d.innerHTML='<b></b><p></p><div class="prog"><i></i></div><small class="note" style="margin:0"></small><details><summary>Quem já fez</summary><ul></ul></details><div class="acts"><button data-a="e">Editar</button><button data-a="x">Excluir</button></div>';
     d.querySelector('b').textContent=t.titulo;const p=d.querySelector('p');p.textContent=t.desc;p.hidden=!t.desc;
     d.querySelector('.prog i').style.width=(t.total?t.feitas/t.total*100:0).toFixed(1)+'%';
-    d.querySelector('small').textContent=t.feitas+' de '+t.total+' alunos concluíram'+(t.prazo?' · prazo '+fmtD(t.prazo):'')+(t.alvo==='todos'?' · para todos':' · para '+t.total+' aluno(s)')+(t.link?' · abre '+t.link:'');
+    d.querySelector('small').textContent=t.feitas+' de '+t.total+' alunos concluíram'+(t.prazo?' · prazo '+fmtD(t.prazo):'')+((t.turmas||[]).length?' · turmas: '+t.turmas.map(id=>(TURMAS.find(x=>x.id===id)||{}).nome||'?').join(', '):t.alvo==='todos'?' · para todos':' · para '+t.total+' aluno(s)')+(ROLE==='admin'&&t.por?' · por '+t.por:'')+(t.link?' · abre '+t.link:'');
     const ul=d.querySelector('ul');for(const q of t.quem){const li=document.createElement('li');li.textContent=(q.feita?'✓ ':'○ ')+q.nome;ul.append(li)}
     d.querySelector('[data-a=e]').addEventListener('click',()=>openTask(t));
     d.querySelector('[data-a=x]').addEventListener('click',()=>confirm2('Excluir tarefa?','A tarefa "'+t.titulo+'" some para todos os alunos.',async()=>{await api('/api/admin/tarefas/'+t.id,'DELETE',{});loadTasks()}));
@@ -482,7 +570,10 @@ async function openTask(t){
   tEdit=t||null;$('#tTit').textContent=t?'Editar tarefa':'Nova tarefa';$('#tErr').hidden=true;
   $('#tT').value=t?t.titulo:'';$('#tD').value=t?t.desc:'';$('#tP').value=t?t.prazo:addDays(7);
   const hm=t&&/^\/harpa\.html#(\d+)$/.exec(t.link||'');$('#tL').value=hm?'hino':(t?t.link:'');$('#tH').value=hm?hm[1]:'';$('#tHw').hidden=!hm;
-  $('#tA').value=t&&t.alvo!=='todos'?'alguns':'todos';
+  $('#tA').value=t?((t.turmas||[]).length?'turmas':t.alvo!=='todos'?'alguns':'todos'):(ROLE==='professor'?'turmas':'todos');
+  [...$('#tA').options].forEach(o=>o.hidden=ROLE==='professor'&&o.value==='todos');
+  const st=new Set(t?t.turmas||[]:[]);$('#tTW').innerHTML='';for(const tt of TURMAS){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=tt.id;l.children[0].checked=st.has(tt.id);l.children[1].textContent=tt.nome+' · '+tt.alunosLista.length+' aluno(s)';$('#tTW').append(l)}
+  if(!TURMAS.length)$('#tTW').innerHTML='<p class="note">Crie uma turma primeiro.</p>';$('#tTW').hidden=$('#tA').value!=='turmas';
   if(!LIST.length)await load();
   const sel=new Set(t&&Array.isArray(t.alvo)?t.alvo:[]);const w=$('#tW');w.innerHTML='';
   for(const a of LIST.filter(x=>x.papel==='aluno')){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=a.id;l.children[0].checked=sel.has(a.id);l.children[1].textContent=a.nome;w.append(l)}
@@ -491,13 +582,14 @@ async function openTask(t){
 }
 $('#tnovo').addEventListener('click',()=>openTask(null));
 $('#tCancel').addEventListener('click',()=>$('#dTask').close());
-$('#tA').addEventListener('change',()=>$('#tW').hidden=$('#tA').value!=='alguns');
+$('#tA').addEventListener('change',()=>{$('#tW').hidden=$('#tA').value!=='alguns';$('#tTW').hidden=$('#tA').value!=='turmas'});
 $('#tL').addEventListener('change',()=>$('#tHw').hidden=$('#tL').value!=='hino');
 $('#fTask').addEventListener('submit',async e=>{e.preventDefault();
   let link=$('#tL').value;if(link==='hino'){const n=+$('#tH').value;if(!(n>=1&&n<=640)){$('#tErr').textContent='Informe o número do hino (1 a 640).';$('#tErr').hidden=false;return}link='/harpa.html#'+n}
-  const alvo=$('#tA').value==='todos'?'todos':[...$('#tW').querySelectorAll('input:checked')].map(i=>i.value);
-  if(alvo!=='todos'&&!alvo.length){$('#tErr').textContent='Escolha pelo menos um aluno.';$('#tErr').hidden=false;return}
-  const b={titulo:$('#tT').value,desc:$('#tD').value,prazo:$('#tP').value,link,alvo};
+  const mode=$('#tA').value,alvo=mode==='todos'?'todos':mode==='alguns'?[...$('#tW').querySelectorAll('input:checked')].map(i=>i.value):[],turmas=mode==='turmas'?[...$('#tTW').querySelectorAll('input:checked')].map(i=>i.value):[];
+  if(mode==='alguns'&&!alvo.length){$('#tErr').textContent='Escolha pelo menos um aluno.';$('#tErr').hidden=false;return}
+  if(mode==='turmas'&&!turmas.length){$('#tErr').textContent='Escolha pelo menos uma turma.';$('#tErr').hidden=false;return}
+  const b={titulo:$('#tT').value,desc:$('#tD').value,prazo:$('#tP').value,link,alvo,turmas};
   try{if(tEdit)await api('/api/admin/tarefas/'+tEdit.id,'PUT',b);else await api('/api/admin/tarefas','POST',b);$('#dTask').close();loadTasks()}
   catch(x){$('#tErr').textContent=x.message;$('#tErr').hidden=false}});
 

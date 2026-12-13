@@ -11,6 +11,9 @@
   fetch('/api/marca').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;try{localStorage.setItem('zm-marca',JSON.stringify(m))}catch(e){}applyMarca(m)}).catch(()=>{});
   let me;
   try{const r=await fetch('/api/me',{credentials:'same-origin'});if(!r.ok)return;me=await r.json()}catch(e){return}
+  /* módulos fora das turmas do aluno: some os atalhos */
+  try{const B=(me.bloqueios&&me.bloqueios.paginas||[]).map(x=>x.replace(/^\//,''));window.ZM_ME=me;
+    if(B.length){const hide=()=>document.querySelectorAll('a[href]').forEach(a=>{const h=(a.getAttribute('href')||'').replace(/^\.?\//,'').split(/[?#]/)[0];if(B.includes(h))a.hidden=true,a.style.display='none'});hide();new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})}}catch(e){}
   const bar=document.querySelector('.bar');if(!bar)return;
   const J={'Content-Type':'application/json'};
   const css=document.createElement('style');
@@ -39,7 +42,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   const fire=document.createElement('span');fire.className='zm-fire';fire.hidden=true;fire.title='Dias seguidos estudando';nm.append(fire);
   const tb=document.createElement('button');tb.className='zm-b';tb.textContent='Tarefas';const badge=document.createElement('span');badge.className='zm-badge';badge.hidden=true;tb.append(badge);
   w.append(nm,tb);
-  if(me.papel==='admin'){const a=document.createElement('a');a.className='zm-b';a.href='/admin';a.textContent='Professor';w.append(a)}
+  if(me.papel==='admin'||me.papel==='professor'){const a=document.createElement('a');a.className='zm-b';a.href='/admin';a.textContent=me.papel==='admin'?'Coordenação':'Professor';w.append(a)}
   const s=document.createElement('button');s.className='zm-b';s.textContent='Sair';
   s.addEventListener('click',async()=>{await send();try{await fetch('/api/logout',{method:'POST',headers:J,body:'{}'})}catch(e){}location.href='/login'});
   w.append(s);bar.append(w);
@@ -99,7 +102,9 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
     let h=`<div class="zm-k"><div><small>Hoje</small><b>${fm(a.hoje)}</b></div><div><small>7 dias</small><b>${fm(a.semana)}</b></div><div><small>Dias seguidos</small><b>${a.seguidos}</b></div></div>
     <div class="zm-h">Meta da semana: ${fm(a.meta)} ${pct>=100?'✓':''}</div><div class="zm-pb"><i style="width:${pct}%"></i></div><div style="font-size:13px;color:#66655f">${pct>=100?'Meta cumprida! Continue assim.':'Faltam '+fm(Math.max(0,a.meta-a.semana))+' nos últimos 7 dias.'}</div>
     <div class="zm-h">Trilhas</div>`;
-    for(const t of a.trilhas)h+=`<div class="zm-li"><a href="/trilha.html#${t.id}">${t.nome}</a><span>${t.feitas}/${t.total}${t.concluida?' · <a href="/certificado.html?t='+t.id+'">Certificado</a>':''}</span></div>`;
+    if((me.turmas||[]).length&&me.papel==='aluno'){const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));h=h.replace('<div class="zm-h">Trilhas</div>','<div class="zm-h">Minhas turmas</div>'+me.turmas.map(t=>'<div class="zm-li"><b>'+esc(t.nome)+'</b><span>'+esc([t.professor,t.horario].filter(Boolean).join(' · '))+'</span></div>').join('')+'<div class="zm-h">Trilhas</div>')}
+    const BT=(me.bloqueios&&me.bloqueios.trilhas)||[];
+    for(const t of a.trilhas.filter(t=>!BT.includes(t.id)))h+=`<div class="zm-li"><a href="/trilha.html#${t.id}">${t.nome}</a><span>${t.feitas}/${t.total}${t.concluida?' · <a href="/certificado.html?t='+t.id+'">Certificado</a>':''}</span></div>`;
     const tr=Object.entries(a.treinos||{});h+='<div class="zm-h">Treinos</div>';
     if(!tr.length)h+='<div style="font-size:14px;color:#66655f">Faça um treino no Afinador ou na Percepção para ver seus resultados aqui.</div>';
     for(const [k,v] of tr)h+=`<div class="zm-li"><span>${TN[k]||k}</span><span>melhor ${v.melhor} · último ${v.ultimo} · ${v.vezes}x</span></div>`;
