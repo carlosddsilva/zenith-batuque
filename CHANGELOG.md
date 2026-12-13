@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.0 — 2026-12-13
+- Backing track da tela principal: o seletor de Tom agora tem as 12 tonalidades menores (Cm a Bm), separadas das maiores
+- A lista de progressões mostra só as que combinam com o tipo de tom escolhido; ao trocar entre maior e menor, a progressão muda sozinha
+- Novas progressões menores: Balada menor i–VI–III–VII, Épico i–VI–VII–i e Blues menor de 12 compassos
+- Acordes escritos com sustenidos ou bemóis conforme a armadura (ex.: G#m – F# – E – D#7)
+
 ## v1.7.0 — 2026-12-13
 - O app passa a se chamar Zenith Music (títulos, cabeçalhos, login, painel, manifesto do PWA, mensagem de acesso por WhatsApp)
 - Backups baixados passam a se chamar zenith-music-backup-AAAA-MM-DD.json (backups antigos continuam sendo aceitos)

@@ -299,7 +299,7 @@ const PROG={
  samba:['Samba I–VI7–ii–V7',['I','VI7','ii','V7']],
  bossa:['Bossa I7M–vi7–ii7–V7',['Imaj7','vi7','ii7','V7']],
  nordeste:['Nordeste I–I7–IV–V7',['I','I7','IV','V7']],
- menor:['Menor i–bVII–bVI–V7',['i','bVII','bVI','V7']],
+ menor:['Andaluza i–bVII–bVI–V7',['i','bVII','bVI','V7']],
  funk:['Groove i7–IV7',['i7','i7','IV7','i7']],
  reggae:['Reggae I–IV',['I','IV']],
  blues:['Blues 12 compassos',['I7','I7','I7','I7','IV7','IV7','I7','I7','V7','IV7','I7','V7']],
@@ -313,7 +313,10 @@ const PROG={
  decept:['Deceptiva I–IV–V–vi',['I','IV','V','vi']],
  hino6:['Hino I–IV–I–vi–ii–V7',['I','IV','I','vi','ii','V7']],
  menor6:['Menor i–VI–iv–V7',['i','bVI','iv','V7']],
- menor6b:['Menor i–iv–VI–V7',['i','iv','bVI','V7']]
+ menor6b:['Menor i–iv–VI–V7',['i','iv','bVI','V7']],
+ balm:['Balada menor i–VI–III–VII',['i','bVI','bIII','bVII']],
+ epico:['Épico i–VI–VII–i',['i','bVI','bVII','i']],
+ bluesm:['Blues menor 12 compassos',['i7','i7','i7','i7','iv7','iv7','i7','i7','bVI7','V7','i7','V7']]
 };
 const R=[
  {id:'rock',n:'Rock',f:'Rock & Pop',bpm:110,div:4,pr:'rock',k:'E',i:'violao',
@@ -535,11 +538,16 @@ F('slbr','Breque (paradinha)',16,2,12,{S:'........ ....X...',K:'........ ....X..
 for(const r of R){for(const k in r.p)r.p[k]=r.p[k].replace(/ /g,'');r.b=r.b.replace(/ /g,'');r.c=r.c.replace(/ /g,'');r.steps=Object.values(r.p)[0].length;if(!r.ts)r.ts=r.div===3?'12/8':r.steps===12?'3/4':'4/4'}
 const FAMS=['Todos',...new Set(R.map(r=>r.f))];
 const NOTES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const NSH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],NFL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const KMAJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],KMIN=['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+/* tonalidade menor: acordes escritos com bemóis ou sustenidos conforme a armadura */
+function useFlats(){return keyMi?[2,7,0,5,10,3].includes(key):[5,10,3,8,1].includes(key)}
+const isMinorProg=id=>/^i7?$/.test(PROG[id][1][0]);
 const VEL={X:1,x:.72,g:.25,l:.72,a:.6};
 const $=s=>document.querySelector(s);
 
 /* ---------- estado ---------- */
-let mode='bateria',curChord=null,cur,bpm=100,key=0,progId='pop',fam='Todos',muted=new Set();
+let mode='bateria',curChord=null,cur,bpm=100,key=0,keyMi=false,progId='pop',fam='Todos',muted=new Set();
 const S={playing:false,step:0,bar:0,next:0,ci:0,tb:0,arp:0,force:-1,choice:{},rows:null,last:null};
 let gview='groove',gShown=false;
 let q=[],timer=null;
@@ -630,7 +638,7 @@ function chord(sym){
   if(s==='maj7'){iv=[0,4,7,11];nm='7M'}
   else if(s==='7'){iv=mi?[0,3,7,10]:[0,4,7,10];nm=mi?'m7':'7'}
   else{iv=mi?[0,3,7]:[0,4,7];nm=mi?'m':''}
-  const root=(key+st+12)%12;return{root,iv,name:NOTES[root]+nm};
+  const root=(key+st+12)%12,rn=(useFlats()?NFL:NSH)[root];return{root,iv,rn,name:rn+nm};
 }
 const TUN=[40,45,50,55,59,64];
 const OPEN={C:[null,3,2,0,1,0],C7:[null,3,2,3,1,0],C7M:[null,3,2,0,0,0],D:[null,null,0,2,3,2],Dm:[null,null,0,2,3,1],D7:[null,null,0,2,1,2],Dm7:[null,null,0,2,1,1],D7M:[null,null,0,2,2,2],G:[3,2,0,0,0,3],G7:[3,2,0,0,0,1],B7:[null,2,1,2,0,2],E:[0,2,2,1,0,0],Em:[0,2,2,0,0,0],E7:[0,2,0,1,0,0],Em7:[0,2,0,0,0,0],A:[null,0,2,2,2,0],Am:[null,0,2,2,1,0],A7:[null,0,2,0,2,0],Am7:[null,0,2,0,1,0],A7M:[null,0,2,1,2,0]};
@@ -640,7 +648,7 @@ function shape(c){
   const fe=(c.root-4+12)%12,fa=(c.root-9+12)%12;
   if(opt.power&&opt.inst==='guitarra')return fe<=7?[fe,fe+2,fe+2,null,null,null]:[null,fa,fa+2,fa+2,null,null];
   if(OPEN[c.name])return OPEN[c.name];
-  const q=c.name.slice(NOTES[c.root].length),[f,SH]=fa<fe?[fa,AF]:[fe,EF];
+  const q=c.name.slice((c.rn||NOTES[c.root]).length),[f,SH]=fa<fe?[fa,AF]:[fe,EF];
   return (SH[q]||SH['']).map(o=>o==null?null:o+f);
 }
 function gtr(c){return shape(c).map((f,i)=>f==null?null:TUN[i]+f).filter(n=>n!=null)}
@@ -823,9 +831,9 @@ function select(id,keepBpm){
   $('#fSel').innerHTML='<option value="rand">Aleatória</option>'+cur.fl.map(f=>'<option value="'+f.id+'">'+f.n+'</option>').join('');$('#fSel').value=opt.fSel;
   $('#fam').textContent=r.f;$('#rname').textContent=r.n;$('#tip').textContent=r.t;
   $('#meta').innerHTML='<span>'+r.ts+'</span><span>'+(r.div===3?'tercinas':r.div===2?'colcheias':'semicolcheias')+'</span><span>Original: '+r.bpm+' BPM</span>';
-  progId=r.pr;key=NOTES.indexOf(r.k);opt.inst=r.i;opt.bType=(r.id==='trap'||r.id==='funkbr')?'808':'eletrico';
+  progId=r.pr;key=NOTES.indexOf(r.k);if(key<0)key=NFL.indexOf(r.k);keyMi=isMinorProg(progId);fillProg();opt.inst=r.i;opt.bType=(r.id==='trap'||r.id==='funkbr')?'808':'eletrico';
   if(mode!=='bateria')opt.inst=MI[mode];
-  $('#prog').value=progId;$('#key').value=key;$('#inst').value=opt.inst;$('#bType').value=opt.bType;
+  $('#prog').value=progId;$('#key').value=key+(keyMi?'m':'');$('#inst').value=opt.inst;$('#bType').value=opt.bType;
   $('#perc').innerHTML='';for(const k of ['A','G','B','I','P'])if(cur.p[k]){const b=document.createElement('button');b.dataset.k=k;b.style.setProperty('--k',INST[k][1]);b.textContent=(cur.nm&&cur.nm[k])||INST[k][0];$('#perc').append(b)}
   if(!keepBpm)setBpm(r.bpm);
   renderGrid();renderProg();renderList();
@@ -846,9 +854,18 @@ function renderList(){
 $('#fams').innerHTML=FAMS.map(f=>'<button aria-pressed="'+(f==='Todos')+'">'+f+'</button>').join('');
 $('#fams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fam=b.textContent;[...$('#fams').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
 $('#q').addEventListener('input',renderList);
-$('#key').innerHTML=NOTES.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
-$('#prog').innerHTML=Object.entries(PROG).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');
-$('#key').addEventListener('change',e=>{key=+e.target.value;renderProg()});
+$('#key').innerHTML='<optgroup label="Maiores">'+KMAJ.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</optgroup><optgroup label="Menores">'+KMIN.map((n,i)=>'<option value="'+i+'m">'+n+'</option>').join('')+'</optgroup>';
+/* progressões que combinam com o tipo de tonalidade (maior ou menor) */
+function fillProg(){
+  $('#prog').innerHTML=Object.entries(PROG).filter(([k])=>isMinorProg(k)===keyMi).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');
+  $('#prog').value=progId;
+}
+fillProg();
+$('#key').addEventListener('change',e=>{
+  const v=e.target.value;key=parseInt(v);const mi=v.endsWith('m');
+  if(mi!==keyMi){keyMi=mi;if(isMinorProg(progId)!==mi)progId=isMinorProg(cur.pr)===mi?cur.pr:(mi?'menor':'pop');fillProg()}
+  renderProg();renderGrid();updateSim&&updateSim();
+});
 $('#prog').addEventListener('change',e=>{progId=e.target.value;renderProg()});
 $('#inst').addEventListener('change',e=>opt.inst=e.target.value);
 $('#bType').addEventListener('change',e=>opt.bType=e.target.value);
@@ -897,7 +914,7 @@ function flashKit(k){
   el.classList.add(...cls);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit','open','rimhit'),k==='O'?240:110);
 }
 function tones(c){
-  const L='CDEFGAB',NAT=[0,2,4,5,7,9,11],rn=NOTES[c.root],li=L.indexOf(rn[0]),m={};
+  const L='CDEFGAB',NAT=[0,2,4,5,7,9,11],rn=c.rn||NOTES[c.root],li=L.indexOf(rn[0]),m={};
   c.iv.forEach((iv,d)=>{const l=(li+[0,2,4,6][d])%7,pc=(c.root+iv)%12,df=(pc-NAT[l]+12)%12;m[pc]=L[l]+({0:'',1:'#',2:'##',11:'b',10:'bb'}[df]??'')});
   return m;
 }
