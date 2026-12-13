@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Administração — Zenith Batuque</title>
+<title>Administração — Zenith Music</title>
 <meta name="theme-color" content="#e23b2e">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
@@ -66,7 +66,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <body>
 <header class="bar">
   <a href="/">← App</a>
-  <div class="brand"><small>Zenith Batuque</small><b>Administração</b></div>
+  <div class="brand"><small>Zenith Music</small><b>Administração</b></div>
   <button id="sair">Sair</button>
 </header>
 <main>
@@ -203,7 +203,7 @@ $('#fEdit').addEventListener('submit',async e=>{e.preventDefault();
 let credMsg='';
 function showCred(a,senha){
   const link=location.origin;
-  credMsg='Olá, '+a.nome.split(' ')[0]+'! Seu acesso à academia Zenith Batuque está liberado.\n\nEndereço: '+link+'\nUsuário: '+a.login+'\nSenha provisória: '+senha+(a.validade?'\nVálido até: '+fmtD(a.validade):'')+'\n\nNo primeiro acesso você vai criar uma senha só sua. Para instalar no celular, abra o endereço e escolha "Adicionar à tela inicial".';
+  credMsg='Olá, '+a.nome.split(' ')[0]+'! Seu acesso à academia Zenith Music está liberado.\n\nEndereço: '+link+'\nUsuário: '+a.login+'\nSenha provisória: '+senha+(a.validade?'\nVálido até: '+fmtD(a.validade):'')+'\n\nNo primeiro acesso você vai criar uma senha só sua. Para instalar no celular, abra o endereço e escolha "Adicionar à tela inicial".';
   const c=$('#cred');c.textContent='';const add=(t,b)=>{const s=document.createElement(b?'b':'span');s.textContent=t;c.append(s)};
   add('Usuário: ');add(a.login,1);add('\nSenha provisória: ');add(senha,1);add('\nEndereço: '+link);
   const tel=(a.tel||'').replace(/\D/g,'');$('#cWa').href='https://wa.me/'+(tel?(tel.length<=11?'55'+tel:tel):'')+'?text='+encodeURIComponent(credMsg);
@@ -234,7 +234,7 @@ $('#bkNow').addEventListener('click',async()=>{await api('/api/admin/backups','P
 $('#bkUp').addEventListener('click',()=>$('#bkFile').click());
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch(x){return confirm2('Arquivo inválido','Não consegui ler este arquivo. Escolha um backup baixado deste painel.',async()=>{})}
-  if(d.app!=='zenith-batuque'||!Array.isArray(d.users))return confirm2('Arquivo inválido','Este arquivo não é um backup do Zenith Batuque.',async()=>{});
+  if(d.app!=='zenith-batuque'||!Array.isArray(d.users))return confirm2('Arquivo inválido','Este arquivo não é um backup do Zenith Music.',async()=>{});
   const al=d.users.filter(u=>u.papel!=='admin').length,ad=d.users.length-al;
   askRestore({dados:d},'Arquivo "'+f.name+'", de '+new Date(d.criado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+': '+al+' alunos e '+ad+' administrador(es).')});
 let rSrc=null;

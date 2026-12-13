@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0 — 2026-12-13
+- O app passa a se chamar Zenith Music (títulos, cabeçalhos, login, painel, manifesto do PWA, mensagem de acesso por WhatsApp)
+- Backups baixados passam a se chamar zenith-music-backup-AAAA-MM-DD.json (backups antigos continuam sendo aceitos)
+
 ## v1.6.0 — 2026-12-13
 - Pentatônicas: chave "Progressão da escala" no backing track, com três modos que o aluno alterna enquanto a base toca
   - Notas do acorde: acende no braço as notas do acorde atual (notas-alvo), inclusive as que estão fora da escala

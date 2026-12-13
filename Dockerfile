@@ -1,6 +1,6 @@
 FROM node:22-alpine
 
-LABEL org.opencontainers.image.title="Zenith Batuque" \
+LABEL org.opencontainers.image.title="Zenith Music" \
       org.opencontainers.image.description="Academia de música em PWA com cadastro de alunos" \
       org.opencontainers.image.source="https://github.com/carlosddsilva/zenith-batuque"
 

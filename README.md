@@ -1,4 +1,4 @@
-# Zenith Batuque
+# Zenith Music
 
 Academia de música em PWA: ritmos de bateria com backing tracks, simulador de bateria, teclado, violão e guitarra, e uma escola de hinos da Harpa Cristã.
 

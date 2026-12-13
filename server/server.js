@@ -1,5 +1,5 @@
 'use strict';
-/* Zenith Batuque — servidor do app com cadastro de alunos e controle de acesso.
+/* Zenith Music — servidor do app com cadastro de alunos e controle de acesso.
    Sem dependências externas: Node 22 (http, crypto, fs). Dados em DATA_DIR/db.json. */
 const http = require('http');
 const fs = require('fs');
@@ -275,7 +275,7 @@ async function api(req, res, p, u) {
     return send(res, 200, { aluno: pub(a), senha });
   }
   if (p === '/api/admin/backup' && m === 'GET') {
-    const name = 'zenith-batuque-backup-' + today() + '.json';
+    const name = 'zenith-music-backup-' + today() + '.json';
     return send(res, 200, snapshot('download'), { 'Content-Disposition': 'attachment; filename="' + name + '"' });
   }
   if (p === '/api/admin/backups' && m === 'GET') return send(res, 200, listBackups());
@@ -284,7 +284,7 @@ async function api(req, res, p, u) {
   if (bk) {
     const file = path.join(BKDIR, bk[1]);
     if (!fs.existsSync(file)) return send(res, 404, { erro: 'Backup não encontrado.' });
-    if (!bk[2] && m === 'GET') return send(res, 200, fs.readFileSync(file), { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="zenith-batuque-' + bk[1] + '"' });
+    if (!bk[2] && m === 'GET') return send(res, 200, fs.readFileSync(file), { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="zenith-music-' + bk[1] + '"' });
     if (bk[2] && m === 'POST') {
       const b = await readJson(req);
       let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return send(res, 400, { erro: 'Arquivo de backup danificado.' }); }
@@ -296,7 +296,7 @@ async function api(req, res, p, u) {
   if (p === '/api/admin/restaurar' && m === 'POST') {
     const b = await readJson(req, 25e6);
     const data = b.dados || {};
-    if (data.app !== 'zenith-batuque') return send(res, 400, { erro: 'Este arquivo não é um backup do Zenith Batuque.' });
+    if (data.app !== 'zenith-batuque') return send(res, 400, { erro: 'Este arquivo não é um backup do Zenith Music.' });
     const er = validUsers(data.users); if (er) return send(res, 400, { erro: er });
     const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir');
     return send(res, 200, { ok: true, cadastros: n, voceContinua: db.users.some(z => z.id === u.id) });
@@ -364,5 +364,5 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, { erro: 'Erro interno.' });
   }
 });
-server.listen(PORT, () => { console.log('Zenith Batuque ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
+server.listen(PORT, () => { console.log('Zenith Music ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
 setInterval(() => { try { dailyBackup(); } catch (e) { console.error(e); } }, 3600e3);
