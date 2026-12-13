@@ -94,6 +94,57 @@ function newSession(req, res, u) {
   save();
   setCookie(req, res, tok, SESSION_DAYS * 86400);
 }
+/* ---------------- backup ---------------- */
+const BKDIR = path.join(DATA, 'backups');
+fs.mkdirSync(BKDIR, { recursive: true });
+const KEEP = 30;
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 1, criado: new Date().toISOString(), motivo, users: db.users }; }
+function writeBackup(motivo) {
+  const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
+  const name = 'backup-' + stamp + '-' + motivo + '.json';
+  fs.writeFileSync(path.join(BKDIR, name), JSON.stringify(snapshot(motivo)));
+  const all = fs.readdirSync(BKDIR).filter(f => f.endsWith('.json')).sort();
+  while (all.length > KEEP) fs.unlinkSync(path.join(BKDIR, all.shift()));
+  return name;
+}
+function listBackups() {
+  return fs.readdirSync(BKDIR).filter(f => /^backup-[\w-]+\.json$/.test(f)).sort().reverse().map(f => {
+    const st = fs.statSync(path.join(BKDIR, f)); let n = 0;
+    try { n = JSON.parse(fs.readFileSync(path.join(BKDIR, f), 'utf8')).users.length; } catch (e) {}
+    return { arquivo: f, tamanho: st.size, criado: st.mtime.toISOString(), cadastros: n, motivo: (f.match(/-(diario|manual|antes-restaurar)\.json$/) || [])[1] || '' };
+  });
+}
+function dailyBackup() {
+  if (!db.users.length) return;
+  const day = today();
+  if (!fs.readdirSync(BKDIR).some(f => f.startsWith('backup-' + day) && f.endsWith('-diario.json'))) writeBackup('diario');
+}
+function validUsers(arr) {
+  if (!Array.isArray(arr)) return 'O arquivo não tem a lista de cadastros.';
+  const seen = new Set();
+  for (const u of arr) {
+    if (!u || typeof u !== 'object' || !u.id || !u.login || !u.nome || typeof u.senha !== 'string' || !u.senha.startsWith('s1$')) return 'Há um cadastro incompleto no arquivo.';
+    if (seen.has(u.login)) return 'O usuário ' + u.login + ' aparece repetido.';
+    seen.add(u.login);
+  }
+  if (!arr.some(u => u.papel === 'admin' && u.ativo !== false)) return 'O backup não tem nenhum administrador ativo.';
+  return null;
+}
+function restoreUsers(arr, modo) {
+  writeBackup('antes-restaurar');
+  const pick = u => ({ id: String(u.id), nome: clean(u.nome), login: clean(u.login, 80).toLowerCase(), tel: clean(u.tel, 30), papel: u.papel === 'admin' ? 'admin' : 'aluno', senha: u.senha, ativo: u.ativo !== false, validade: validDate(u.validade || ''), maxAparelhos: Math.min(10, Math.max(1, +u.maxAparelhos || 2)), obs: clean(u.obs, 500), criado: u.criado || new Date().toISOString(), trocarSenha: !!u.trocarSenha, ultimoAcesso: u.ultimoAcesso || null, acessos: +u.acessos || 0 });
+  let add = 0;
+  if (modo === 'mesclar') {
+    for (const u of arr) if (!db.users.some(z => z.login === String(u.login).toLowerCase() || z.id === u.id)) { db.users.push(pick(u)); add++; }
+  } else {
+    db.users = arr.map(pick); add = db.users.length;
+    const ids = new Set(db.users.map(u => u.id));
+    db.sessions = db.sessions.filter(x => ids.has(x.uid));
+  }
+  save(); flushSync();
+  return add;
+}
+
 function killSessions(uid) { db.sessions = db.sessions.filter(s => s.uid !== uid); save(); }
 const pub = u => ({ id: u.id, nome: u.nome, login: u.login, tel: u.tel || '', papel: u.papel, ativo: u.ativo, validade: u.validade || '', maxAparelhos: u.maxAparelhos || 2, obs: u.obs || '', trocarSenha: !!u.trocarSenha, criado: u.criado, ultimoAcesso: u.ultimoAcesso || null, acessos: u.acessos || 0, aparelhos: db.sessions.filter(s => s.uid === u.id && s.exp > Date.now()).length, expirado: expired(u) });
 
@@ -113,10 +164,10 @@ function send(res, code, body, headers = {}) {
   res.writeHead(code, { 'Content-Type': isObj ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(isObj ? JSON.stringify(body) : body);
 }
-function readJson(req) {
+function readJson(req, max = 20000) {
   return new Promise((ok, fail) => {
     if (!/application\/json/.test(req.headers['content-type'] || '')) return fail(new Error('json'));
-    let b = ''; req.on('data', c => { b += c; if (b.length > 20000) { req.destroy(); fail(new Error('grande')); } });
+    let b = ''; req.on('data', c => { b += c; if (b.length > max) { req.destroy(); fail(new Error('grande')); } });
     req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { fail(e); } });
   });
 }
@@ -223,6 +274,33 @@ async function api(req, res, p, u) {
     db.users.push(a); save();
     return send(res, 200, { aluno: pub(a), senha });
   }
+  if (p === '/api/admin/backup' && m === 'GET') {
+    const name = 'zenith-batuque-backup-' + today() + '.json';
+    return send(res, 200, snapshot('download'), { 'Content-Disposition': 'attachment; filename="' + name + '"' });
+  }
+  if (p === '/api/admin/backups' && m === 'GET') return send(res, 200, listBackups());
+  if (p === '/api/admin/backups' && m === 'POST') { const f = writeBackup('manual'); return send(res, 200, { arquivo: f }); }
+  const bk = /^\/api\/admin\/backups\/(backup-[\w-]+\.json)(\/restaurar)?$/.exec(p);
+  if (bk) {
+    const file = path.join(BKDIR, bk[1]);
+    if (!fs.existsSync(file)) return send(res, 404, { erro: 'Backup não encontrado.' });
+    if (!bk[2] && m === 'GET') return send(res, 200, fs.readFileSync(file), { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="zenith-batuque-' + bk[1] + '"' });
+    if (bk[2] && m === 'POST') {
+      const b = await readJson(req);
+      let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return send(res, 400, { erro: 'Arquivo de backup danificado.' }); }
+      const er = validUsers(data.users); if (er) return send(res, 400, { erro: er });
+      const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir');
+      return send(res, 200, { ok: true, cadastros: n, voceContinua: db.users.some(z => z.id === u.id) });
+    }
+  }
+  if (p === '/api/admin/restaurar' && m === 'POST') {
+    const b = await readJson(req, 25e6);
+    const data = b.dados || {};
+    if (data.app !== 'zenith-batuque') return send(res, 400, { erro: 'Este arquivo não é um backup do Zenith Batuque.' });
+    const er = validUsers(data.users); if (er) return send(res, 400, { erro: er });
+    const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir');
+    return send(res, 200, { ok: true, cadastros: n, voceContinua: db.users.some(z => z.id === u.id) });
+  }
   const mm = /^\/api\/admin\/alunos\/([\w-]+)(\/senha|\/sair)?$/.exec(p);
   if (mm) {
     const a = db.users.find(z => z.id === mm[1]);
@@ -286,4 +364,5 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, { erro: 'Erro interno.' });
   }
 });
-server.listen(PORT, () => { console.log('Zenith Batuque ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); });
+server.listen(PORT, () => { console.log('Zenith Batuque ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
+setInterval(() => { try { dailyBackup(); } catch (e) { console.error(e); } }, 3600e3);

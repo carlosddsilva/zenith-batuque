@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0 — 2026-12-12
+- Backup e restauração no painel administrativo
+- Cópia automática diária no servidor (guarda as últimas 30) e cópia manual
+- Baixar backup em arquivo .json e restaurar de arquivo ou de uma cópia do servidor
+- Restaurar substituindo tudo ou só adicionando quem falta; cópia de segurança automática antes de cada restauração
+
 ## v1.2.0 — 2026-12-12
 - Servidor próprio (Node 22, sem dependências) no lugar do Nginx
 - Acesso só para alunos cadastrados: login, sessão de 30 dias, troca de senha no primeiro acesso

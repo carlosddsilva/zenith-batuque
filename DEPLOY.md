@@ -53,4 +53,4 @@ curl -I -H "Range: bytes=0-99" http://IP_DO_SERVIDOR:8085/harpa/piano.pdf   # 20
 - Primeiro uso: abra `https://music.zenithsolution.app/login`. Ele pede o **código de configuração**, que aparece nos logs do serviço (Portainer › Services › batuque › Logs). Crie o administrador.
 - Painel: `https://music.zenithsolution.app/admin`.
 - Mantenha `replicas: 1` (o cadastro fica num único arquivo).
-- Backup: copie `db.json` de dentro do volume.
+- Backup: no painel `/admin`, seção **Backup e restauração** (cópia diária automática em `/data/backups`, download e restauração).

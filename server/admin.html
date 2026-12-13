@@ -55,6 +55,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .cred{background:var(--cell);border-radius:14px;padding:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
 .cred b{font-size:22px;letter-spacing:1px}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
+.bk h2{font-size:24px}.note{color:var(--mut);margin:6px 0 12px;max-width:75ch}
+.lnk{display:inline-flex;align-items:center;text-decoration:none}
+.sec{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:800}
+.opt{display:flex!important;grid-template-columns:none!important;gap:10px;align-items:flex-start;background:var(--cell);border-radius:12px;padding:10px 12px;font-weight:500!important;cursor:pointer}
+.opt input{width:auto!important;margin-top:4px}.opt small{color:var(--mut)}
 .quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
 </style>
 </head>
@@ -77,7 +82,31 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <tbody id="tb"></tbody>
     </table></div>
   </section>
+  <section class="card bk">
+    <h2>Backup e restauração</h2>
+    <p class="note">O servidor guarda uma cópia automática por dia (as últimas 30). Baixe um backup de vez em quando e guarde fora do servidor. Senhas ficam salvas de forma criptografada.</p>
+    <div class="tools">
+      <a class="pri lnk" href="/api/admin/backup" download>Baixar backup agora</a>
+      <button class="sec" id="bkNow">Criar cópia no servidor</button>
+      <button class="sec" id="bkUp">Restaurar de um arquivo…</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Cópia no servidor</th><th>Tipo</th><th>Cadastros</th><th>Ações</th></tr></thead>
+      <tbody id="bkList"></tbody>
+    </table></div>
+  </section>
 </main>
+
+<dialog id="dRest"><div class="dlg">
+  <h2>Restaurar backup</h2>
+  <p id="rTxt" style="margin:0"></p>
+  <label class="opt"><input type="radio" name="modo" value="substituir" checked> <span><b>Substituir tudo</b><br><small>O cadastro atual vira exatamente o do backup. Quem não estiver no backup perde o acesso.</small></span></label>
+  <label class="opt"><input type="radio" name="modo" value="mesclar"> <span><b>Só adicionar os que faltam</b><br><small>Mantém todos os cadastros atuais e traz do backup apenas quem não existe aqui.</small></span></label>
+  <p style="margin:0;font-size:13px;color:var(--mut)">Antes de restaurar, o servidor guarda uma cópia do cadastro atual (tipo "antes de restaurar"), para você poder voltar atrás.</p>
+  <div class="err" id="rErr" hidden></div>
+  <div class="row"><button type="button" id="rNo">Cancelar</button><button class="pri" type="button" id="rYes">Restaurar</button></div>
+</div></dialog>
 
 <dialog id="dEdit"><form class="dlg" id="fEdit" method="dialog">
   <h2 id="eTit">Novo aluno</h2>
@@ -188,7 +217,39 @@ function confirm2(t,txt,fn){$('#kTit').textContent=t;$('#kTxt').textContent=txt;
 $('#kNo').addEventListener('click',()=>$('#dConf').close());
 $('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn()}catch(x){$('#kTit').textContent='Erro';$('#kTxt').textContent=x.message;kFn=null;$('#dConf').showModal()}});
 
+/* ---- backup ---- */
+const MOT={diario:'Automático (diário)',manual:'Manual','antes-restaurar':'Antes de restaurar'};
+const kb=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
+async function loadBk(){
+  const l=await api('/api/admin/backups'),tb=$('#bkList');tb.innerHTML='';
+  if(!l.length){tb.innerHTML='<tr><td colspan="4" class="empty">Nenhuma cópia ainda. A primeira automática é criada hoje.</td></tr>';return}
+  for(const b of l){const tr=document.createElement('tr');tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td><div class="acts"></div></td>';
+    tr.children[0].children[0].textContent=new Date(b.criado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});tr.children[0].children[1].textContent=kb(b.tamanho);
+    tr.children[1].textContent=MOT[b.motivo]||'—';tr.children[2].textContent=b.cadastros;
+    const a=document.createElement('a');a.textContent='Baixar';a.href='/api/admin/backups/'+encodeURIComponent(b.arquivo);a.setAttribute('download','');a.className='lnk';a.style.cssText='border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;font-weight:700;color:inherit';
+    const r=document.createElement('button');r.textContent='Restaurar';r.addEventListener('click',()=>askRestore({arquivo:b.arquivo},'Cópia de '+tr.children[0].children[0].textContent+' com '+b.cadastros+' cadastros.'));
+    tr.querySelector('.acts').append(a,r);tb.append(tr)}
+}
+$('#bkNow').addEventListener('click',async()=>{await api('/api/admin/backups','POST',{});loadBk()});
+$('#bkUp').addEventListener('click',()=>$('#bkFile').click());
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(x){return confirm2('Arquivo inválido','Não consegui ler este arquivo. Escolha um backup baixado deste painel.',async()=>{})}
+  if(d.app!=='zenith-batuque'||!Array.isArray(d.users))return confirm2('Arquivo inválido','Este arquivo não é um backup do Zenith Batuque.',async()=>{});
+  const al=d.users.filter(u=>u.papel!=='admin').length,ad=d.users.length-al;
+  askRestore({dados:d},'Arquivo "'+f.name+'", de '+new Date(d.criado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+': '+al+' alunos e '+ad+' administrador(es).')});
+let rSrc=null;
+function askRestore(src,txt){rSrc=src;$('#rTxt').textContent=txt;$('#rErr').hidden=true;$('#dRest').querySelector('[value=substituir]').checked=true;$('#dRest').showModal()}
+$('#rNo').addEventListener('click',()=>$('#dRest').close());
+$('#rYes').addEventListener('click',async()=>{
+  const modo=$('#dRest').querySelector('[name=modo]:checked').value;$('#rYes').disabled=true;
+  try{const r=rSrc.arquivo?await api('/api/admin/backups/'+encodeURIComponent(rSrc.arquivo)+'/restaurar','POST',{modo}):await api('/api/admin/restaurar','POST',{dados:rSrc.dados,modo});
+    $('#dRest').close();
+    if(!r.voceContinua){location.href='/login';return}
+    confirm2('Backup restaurado',(modo==='mesclar'?r.cadastros+' cadastro(s) adicionado(s).':'Cadastro substituído: '+r.cadastros+' cadastro(s).'),async()=>{});load();loadBk()}
+  catch(x){$('#rErr').textContent=x.message;$('#rErr').hidden=false}finally{$('#rYes').disabled=false}});
+
 $('#sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.href='/login'});
+loadBk().catch(()=>{});
 load().catch(e=>{if(e.message!=='login')$('#tb').innerHTML='<tr><td colspan="6" class="empty"></td></tr>',$('#tb td').textContent=e.message});
 setInterval(()=>load().catch(()=>{}),60000);
 }
