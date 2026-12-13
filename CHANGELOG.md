@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.0 — 2026-12-13
+- Biblioteca de áudios e exercícios: coleções por instrumento com MP3, MIDI e PDF
+- Player de estudo: velocidade de 50% a 125% sem mudar o tom, repetir, trecho A–B, tocar o próximo e "Marcar como estudado"
+- MIDI na biblioteca: toca com som de violão, piano ou órgão, mostra rolo de notas, nome das notas e as próximas notas na pauta
+- Painel do professor › Biblioteca: criar coleções e enviar arquivos ou ZIP inteiro (até 2,5 GB) em partes de 32 MB, com retomada se a internet cair
+- Os arquivos ficam no volume de dados (/data/midia), fora do GitHub e da imagem Docker
+
 ## v3.0.0 — 2026-12-13
 Academia completa (sem cobrança): progresso, microfone, trilhas, percepção, leitura e modo igreja.
 - Tudo da v2.0.0: progresso no servidor, painel do professor com Progresso e Tarefas, dias seguidos

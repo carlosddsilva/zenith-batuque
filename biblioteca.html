@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca de áudios e exercícios — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.col{border:2px solid var(--line);background:var(--pan);border-radius:18px;padding:16px;text-align:start;display:grid;gap:8px;align-content:start}
+.col:hover{border-color:var(--red)}
+.col .ins{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.col b{font-size:19px;line-height:1.2}.col p{margin:0;color:var(--mut);font-size:14px}
+.col small{color:var(--mut);font-weight:700}
+.pb{height:8px;background:var(--cell);border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--grn)}
+.lay{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:980px){.lay{grid-template-columns:minmax(0,1fr) 400px}.lst{max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:84px}}
+.lst{display:grid;gap:10px;align-content:start}
+.items{display:grid;gap:2px}
+.items button{border:0;background:none;text-align:start;padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;min-height:50px}
+.items button:hover{background:var(--cell)}
+.items button[aria-current=true]{background:var(--red);color:#fff}
+.items .ty{font-size:11px;font-weight:900;border-radius:6px;padding:2px 6px;background:var(--cell);color:var(--mut);flex:none;min-width:42px;text-align:center}
+.items button[aria-current=true] .ty{background:rgba(255,255,255,.25);color:#fff}
+.items .t{flex:1}.items .ok{color:var(--grn);font-weight:900}
+.items button[aria-current=true] .ok{color:#fff}
+.player{display:grid;gap:14px}
+.player h1{font-size:clamp(26px,4vw,38px)}
+.tl{display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.tl input{flex:1;accent-color:var(--red)}
+.ctr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctr .play{width:64px;height:64px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.ctr .play svg{width:28px;height:28px}
+.ab{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ab button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#151515}
+.notes{display:flex;gap:6px;flex-wrap:wrap;min-height:44px;align-items:center}
+.notes span{background:var(--yel);color:#151515;border-radius:10px;padding:6px 12px;font-weight:900;font-size:20px}
+.roll{width:100%;height:130px;background:var(--cell);border-radius:14px;display:block}
+.staffb{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:6px;max-width:640px}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.bc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.bc a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Biblioteca</small><b>Áudios e exercícios</b></div>
+  <a href="trilha.html">Trilhas</a>
+  <a href="harpa.html">Harpa Cristã</a>
+</header>
+<main id="main"><section class="card"><p class="note">Carregando…</p></section></main>
+<script src="harpa-core.js"></script>
+<script src="escola.js"></script>
+<script>
+const $=q=>document.querySelector(q);
+let D={colecoes:[],itens:[]},col=null,item=null,filt='Todos';
+const fmtT=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const TY={audio:'ÁUDIO',midi:'MIDI',pdf:'PDF'};
+async function load(){try{const r=await fetch('/api/midia');if(!r.ok)throw 0;D=await r.json()}catch(e){$('#main').innerHTML='<section class="card"><p class="empty">Não consegui carregar a biblioteca. Verifique a internet.</p></section>';return}route()}
+function route(){const [c,i]=decodeURIComponent(location.hash.slice(1)).split('/');col=D.colecoes.find(x=>x.id===c)||null;item=col&&D.itens.find(x=>x.id===i&&x.col===col.id)||null;stop();col?renderCol():renderHome()}
+addEventListener('hashchange',route);
+
+function renderHome(){
+  const m=$('#main');m.innerHTML='';const c=ZM.el('section',{class:'card'});m.append(c);
+  c.append(ZM.el('h1',{text:'Biblioteca',style:'font-size:clamp(30px,5vw,46px)'}),ZM.el('p',{class:'lead',text:'Áudios de apoio, playbacks e exercícios separados por coleção. Ouça, diminua a velocidade para estudar, repita um trecho e marque o que já estudou.'}));
+  if(!D.colecoes.length){c.append(ZM.el('p',{class:'empty',text:'Ainda não há coleções. O professor adiciona os materiais pelo Painel do professor.'}));return}
+  const ins=['Todos',...new Set(D.colecoes.map(x=>x.instrumento))];if(ins.length>2){const ch=ZM.el('div',{class:'chips',style:'margin:14px 0'});for(const k of ins){const b=ZM.el('button',{'aria-pressed':String(k===filt),text:k,onclick:()=>{filt=k;renderHome()}});ch.append(b)}c.append(ch)}
+  const g=ZM.el('div',{class:'cols',style:'margin-top:14px'});
+  for(const x of D.colecoes.filter(x=>filt==='Todos'||x.instrumento===filt)){const its=D.itens.filter(i=>i.col===x.id),done=its.filter(i=>i.estudado).length;
+    const b=ZM.el('a',{class:'col',href:'#'+x.id,style:'text-decoration:none;color:inherit'});b.innerHTML=`<span class="ins"></span><b></b><p></p><div class="pb"><i style="width:${its.length?done/its.length*100:0}%"></i></div><small>${its.length} arquivo${its.length===1?'':'s'} · ${done} estudado${done===1?'':'s'}${x.visivel===false?' · oculta para alunos':''}</small>`;
+    b.children[0].textContent=x.instrumento;b.children[1].textContent=x.nome;b.children[2].textContent=x.desc;b.children[2].hidden=!x.desc;g.append(b)}
+  c.append(g);
+}
+function renderCol(){
+  const m=$('#main');m.innerHTML='';const its=D.itens.filter(i=>i.col===col.id);
+  const lay=ZM.el('div',{class:'lay'});m.append(lay);
+  const pc=ZM.el('section',{class:'card player',id:'pl'}),ls=ZM.el('aside',{class:'card lst'});lay.append(pc,ls);
+  const bc=ZM.el('div',{class:'bc'});bc.append(ZM.el('a',{href:'#',text:'Biblioteca'}),' › ',ZM.el('span',{text:col.nome}));ls.append(bc);
+  const q=ZM.el('input',{type:'search',placeholder:'Buscar nesta coleção','aria-label':'Buscar',style:'font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)'});ls.append(q);
+  const list=ZM.el('div',{class:'items'});ls.append(list);
+  const draw=()=>{list.innerHTML='';const t=q.value.trim().toLowerCase();for(const i of its.filter(i=>!t||i.titulo.toLowerCase().includes(t))){const b=ZM.el('button',{'aria-current':String(item===i),onclick:()=>location.hash=col.id+'/'+i.id});b.innerHTML=`<span class="ty">${TY[i.tipo]}</span><span class="t"></span>${i.estudado?'<span class="ok" title="Estudado">✓</span>':''}`;b.querySelector('.t').textContent=i.titulo;list.append(b)}if(!list.children.length)list.append(ZM.el('p',{class:'empty',text:'Nada encontrado.'}))};
+  q.addEventListener('input',draw);draw();
+  if(!item){pc.append(ZM.el('div',{class:'bc',text:col.instrumento}),ZM.el('h1',{text:col.nome}));if(col.desc)pc.append(ZM.el('p',{class:'lead',text:col.desc}));
+    pc.append(its.length?ZM.el('div',{class:'row'},ZM.el('a',{class:'btn pri',href:'#'+col.id+'/'+(its.find(i=>!i.estudado)||its[0]).id,text:its.some(i=>i.estudado)?'Continuar de onde parei':'Começar pelo primeiro'})):ZM.el('p',{class:'empty',text:'Esta coleção ainda está vazia.'}));return}
+  const idx=its.indexOf(item),prev=its[idx-1],next=its[idx+1];
+  pc.append(ZM.el('div',{class:'bc',text:col.nome+' · '+(idx+1)+' de '+its.length}),ZM.el('h1',{text:item.titulo}));
+  const body=ZM.el('div',{style:'display:grid;gap:14px'});pc.append(body);
+  const est=ZM.el('button',{class:'btn '+(item.estudado?'ok':''),text:item.estudado?'✓ Estudado':'Marcar como estudado'});
+  est.addEventListener('click',async()=>{const v=!item.estudado;try{const r=await fetch('/api/midia/estudado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:item.id,estudado:v})});if(!r.ok)throw 0;item.estudado=v?new Date().toISOString():null;est.textContent=v?'✓ Estudado':'Marcar como estudado';est.className='btn '+(v?'ok':'');draw()}catch(e){alert('Não consegui salvar agora.')}});
+  const nav=ZM.el('div',{class:'row'});if(prev)nav.append(ZM.el('a',{class:'btn',href:'#'+col.id+'/'+prev.id,text:'← Anterior'}));if(next)nav.append(ZM.el('a',{class:'btn',href:'#'+col.id+'/'+next.id,text:'Próximo →'}));nav.append(est);
+  if(item.tipo==='audio')audioPlayer(body,next);else if(item.tipo==='midi')midiPlayer(body,next);else{body.append(ZM.el('p',{class:'note',text:'Este material é um PDF. Ele abre em outra aba para você ler ou imprimir.'}),ZM.el('a',{class:'btn pri',href:item.url,target:'_blank',rel:'noopener',text:'Abrir PDF'}))}
+  pc.append(nav);
+  if(innerWidth<980)setTimeout(()=>pc.scrollIntoView({block:'start'}),30);
+}
+let stopFn=null;function stop(){if(stopFn){stopFn();stopFn=null}}
+let playing=()=>false;window.zmPlaying=()=>playing();
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+function controls(o){
+  const pb=ZM.el('button',{class:'play','aria-label':'Tocar'});pb.innerHTML=IC.play;
+  const sk=ZM.el('input',{type:'range',min:0,max:1000,value:0,'aria-label':'Posição'}),cur=ZM.el('span',{text:'0:00'}),tot=ZM.el('span',{text:'0:00'});
+  const sp=ZM.el('select',{'aria-label':'Velocidade'});for(const v of [.5,.6,.7,.75,.8,.9,1,1.1,1.25])sp.append(ZM.el('option',{value:v,text:Math.round(v*100)+'%'}));sp.value='1';
+  try{const s=localStorage.getItem('zm-bib-vel');if(s)sp.value=s}catch(e){}
+  const lp=ZM.el('button',{class:'btn','aria-pressed':'false',text:'Repetir'}),au=ZM.el('label',{class:'lbl'});const auc=ZM.el('input',{type:'checkbox'});try{auc.checked=localStorage.getItem('zm-bib-auto')==='1'}catch(e){}au.append(auc,' Tocar o próximo ao terminar');
+  const bA=ZM.el('button',{class:'btn',text:'Marcar A'}),bB=ZM.el('button',{class:'btn',text:'Marcar B',disabled:''}),bX=ZM.el('button',{class:'btn',text:'Limpar trecho',hidden:''}),abI=ZM.el('span',{class:'note'});
+  const r={pb,sk,cur,tot,sp,lp,auc,bA,bB,bX,abI,A:null,B:null,loop:false};
+  lp.addEventListener('click',()=>{r.loop=!r.loop;lp.setAttribute('aria-pressed',r.loop)});
+  sp.addEventListener('change',()=>{try{localStorage.setItem('zm-bib-vel',sp.value)}catch(e){}o.speed(+sp.value)});
+  auc.addEventListener('change',()=>{try{localStorage.setItem('zm-bib-auto',auc.checked?'1':'0')}catch(e){}});
+  const abShow=()=>{abI.textContent=r.A!==null?(r.B!==null?'Repetindo de '+fmtT(r.A)+' até '+fmtT(r.B):'Início do trecho em '+fmtT(r.A)+' — toque em Marcar B no fim'):'';bB.disabled=r.A===null;bX.hidden=r.A===null;bA.setAttribute('aria-pressed',r.A!==null);bB.setAttribute('aria-pressed',r.B!==null)};
+  bA.addEventListener('click',()=>{r.A=o.pos();r.B=null;abShow()});bB.addEventListener('click',()=>{const p=o.pos();if(p>r.A+.3){r.B=p;o.seek(r.A)}abShow()});bX.addEventListener('click',()=>{r.A=r.B=null;abShow()});
+  r.el=ZM.el('div',{style:'display:grid;gap:12px'},ZM.el('div',{class:'ctr'},pb,ZM.el('button',{class:'btn',text:'−5 s',onclick:()=>o.seek(Math.max(0,o.pos()-5))}),ZM.el('button',{class:'btn',text:'+5 s',onclick:()=>o.seek(o.pos()+5)}),ZM.el('label',{class:'lbl'},'Velocidade ',sp),lp),
+    ZM.el('div',{class:'tl'},cur,sk,tot),ZM.el('div',{class:'ab'},ZM.el('b',{text:'Trecho:',style:'font-size:14px'}),bA,bB,bX,abI),au,
+    ZM.el('p',{class:'note',text:'Dica: diminua a velocidade para aprender e vá aumentando até 100%. Use "Marcar A" e "Marcar B" para repetir só a parte difícil.'}));
+  return r;
+}
+function audioPlayer(body,next){
+  const a=new Audio();a.preload='metadata';a.src=item.url;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true;
+  const c=controls({pos:()=>a.currentTime,seek:t=>{a.currentTime=Math.min(t,a.duration||t)},speed:v=>a.playbackRate=v});a.playbackRate=+c.sp.value;
+  body.append(c.el);
+  c.pb.addEventListener('click',()=>a.paused?a.play().catch(()=>{}):a.pause());
+  a.addEventListener('play',()=>{c.pb.innerHTML=IC.pause;c.pb.setAttribute('aria-label','Pausar')});a.addEventListener('pause',()=>{c.pb.innerHTML=IC.play;c.pb.setAttribute('aria-label','Tocar')});
+  a.addEventListener('loadedmetadata',()=>c.tot.textContent=fmtT(a.duration));
+  let drag=false;c.sk.addEventListener('input',()=>{drag=true;c.cur.textContent=fmtT(c.sk.value/1000*(a.duration||0))});c.sk.addEventListener('change',()=>{drag=false;a.currentTime=c.sk.value/1000*(a.duration||0)});
+  a.addEventListener('timeupdate',()=>{if(!drag&&a.duration){c.sk.value=a.currentTime/a.duration*1000;c.cur.textContent=fmtT(a.currentTime)}if(c.B!==null&&a.currentTime>=c.B)a.currentTime=c.A});
+  a.addEventListener('ended',()=>{if(c.A!==null&&c.B===null){a.currentTime=c.A;a.play()}else if(c.loop){a.currentTime=0;a.play()}else if(c.auc.checked&&next)location.hash=col.id+'/'+next.id});
+  a.addEventListener('error',()=>body.prepend(ZM.el('div',{class:'res no',text:'Não consegui abrir este áudio.'})));
+  if(sessionStorage.getItem('zm-bib-autoplay')==='1'){sessionStorage.removeItem('zm-bib-autoplay');a.play().catch(()=>{})}
+  playing=()=>!a.paused;stopFn=()=>{a.pause();a.src=''};
+  c.auc.addEventListener('change',()=>{});
+  a.addEventListener('ended',()=>{if(c.auc.checked&&next&&!c.loop)sessionStorage.setItem('zm-bib-autoplay','1')});
+}
+async function midiPlayer(body,next){
+  let M;try{const r=await fetch(item.url);M=HC.parse(await r.arrayBuffer())}catch(e){body.append(ZM.el('div',{class:'res no',text:'Não consegui abrir este MIDI.'}));return}
+  const notes=M.notes.slice().sort((a,b)=>a.s-b.s),dur=Math.max(...notes.map(n=>n.s+n.du))+.3;
+  const isStr=['Violão','Guitarra','Contrabaixo'].includes(col.instrumento),med=notes.map(n=>n.n).sort((a,b)=>a-b)[notes.length>>1]||60;
+  const instSel=ZM.el('select');for(const [v,t] of [['violao','Violão'],['piano','Piano'],['orgao','Órgão']])instSel.append(ZM.el('option',{value:v,text:t}));instSel.value=isStr?'violao':'piano';
+  let speed=1,t0=0,off=0,on=false,timer=null,raf=null,qi=0;
+  const pos=()=>on?Math.min(dur,off+(ZM.now()-t0)*speed):off;
+  const c=controls({pos,seek:t=>{const w=on;pause();off=Math.max(0,Math.min(t,dur-.05));upd();if(w)play()},speed:v=>{const w=on;pause();speed=v;if(w)play()}});speed=+c.sp.value;
+  c.tot.textContent=fmtT(dur);
+  const roll=ZM.el('canvas',{class:'roll'}),nts=ZM.el('div',{class:'notes'}),stb=ZM.el('div',{class:'staffb'});
+  body.append(c.el,ZM.el('label',{class:'lbl'},'Som ',instSel),roll,nts,stb,ZM.el('p',{class:'note',text:(M.ts?'Compasso '+M.ts.n+'/'+M.ts.d+' · ':'')+'Andamento original '+Math.round(M.bpm||120)+' BPM'+(isStr?' · Na pauta, o violão é escrito uma oitava acima do som.':'')}));
+  const lo=Math.min(...notes.map(n=>n.n))-2,hi=Math.max(...notes.map(n=>n.n))+2;
+  function drawRoll(p){const w=roll.clientWidth||600,h=130,dpr=devicePixelRatio||1;roll.width=w*dpr;roll.height=h*dpr;const g=roll.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+    const win=6,x=t=>(t-p)/win*w+w*.2,y=n=>h-8-(n-lo)/(hi-lo||1)*(h-16),cs=getComputedStyle(document.documentElement);
+    for(const n of notes){if(n.s+n.du<p-2||n.s>p+win)continue;const a=n.s<=p&&n.s+n.du>p;g.fillStyle=a?'#ffcf33':cs.getPropertyValue('--red').trim()||'#e23b2e';g.globalAlpha=a?1:.75;g.fillRect(x(n.s),y(n.n)-4,Math.max(3,n.du/win*w-2),8)}
+    g.globalAlpha=1;g.fillStyle=cs.getPropertyValue('--ink').trim()||'#000';g.fillRect(w*.2,0,2,h)}
+  let lastStaff=-1;
+  function upd(){const p=pos();c.cur.textContent=fmtT(p);c.sk.value=p/dur*1000;drawRoll(p);
+    const act=notes.filter(n=>n.s<=p+.02&&n.s+n.du>p);nts.innerHTML='';for(const n of act.slice(0,6))nts.append(ZM.el('span',{text:ZM.nomeOit(n.n)}));
+    const st=notes.findIndex(n=>n.s>=p-.05);const k=st<0?notes.length:st;if(k!==lastStaff){lastStaff=k;const win=[];const seen=new Set();for(let i=k;i<notes.length&&win.length<8;i++){if(seen.has(notes[i].s))continue;seen.add(notes[i].s);win.push(notes[i])}
+      const tr=isStr?12:0,ms=win.map((n,i)=>({m:n.n+tr,cor:i===0&&on?'var(--red)':undefined})),avg=ms.reduce((a,b)=>a+b.m,0)/(ms.length||1);
+      stb.innerHTML=ms.length?ZM.staffSvg(ms,{clave:avg<57?'fa':'sol',w:620,s:10,semHaste:true,label:'Próximas notas'}):''}}
+  function play(){if(on)return;ZM.ac();on=true;t0=ZM.now()+.08;qi=notes.findIndex(n=>n.s>=off-.001);if(qi<0)qi=notes.length;c.pb.innerHTML=IC.pause;
+    timer=setInterval(()=>{const now=ZM.now();while(qi<notes.length){const n=notes[qi],at=t0+(n.s-off)/speed;if(at>now+.25)break;if(at>=now-.02)ZM.tone(n.n,at,Math.min(n.du/speed,4),instSel.value,Math.min(1,(n.v||80)/110));qi++}
+      const p=pos();if(c.B!==null&&p>=c.B){pause();off=c.A;play();return}if(p>=dur){pause();off=0;if(c.loop||(c.A!==null&&c.B===null)){off=c.A||0;play()}else if(c.auc.checked&&next){sessionStorage.setItem('zm-bib-autoplay','1');location.hash=col.id+'/'+next.id}upd()}},40);
+    const loop=()=>{if(!on)return;upd();raf=requestAnimationFrame(loop)};loop()}
+  function pause(){if(!on)return;off=pos();on=false;clearInterval(timer);cancelAnimationFrame(raf);c.pb.innerHTML=IC.play}
+  c.pb.addEventListener('click',()=>on?pause():play());
+  c.sk.addEventListener('change',()=>{const w=on;pause();off=c.sk.value/1000*dur;upd();if(w)play()});
+  playing=()=>on;stopFn=()=>{pause()};upd();addEventListener('resize',()=>drawRoll(pos()));
+  if(sessionStorage.getItem('zm-bib-autoplay')==='1'){sessionStorage.removeItem('zm-bib-autoplay');play()}
+}
+load();
+</script>
+<script src="conta.js" defer></script>
+</body>
+</html>

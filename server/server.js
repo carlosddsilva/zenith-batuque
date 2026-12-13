@@ -16,10 +16,11 @@ const HERE = __dirname;
 
 /* ---------------- banco (arquivo JSON com gravação atômica) ---------------- */
 fs.mkdirSync(DATA, { recursive: true });
-let db = { users: [], sessions: [], progress: {}, practice: {}, tasks: [], taskDone: {}, atividades: {}, config: {} };
+let db = { users: [], sessions: [], progress: {}, practice: {}, tasks: [], taskDone: {}, atividades: {}, config: {}, midia: { colecoes: [], itens: [] } };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DBF, 'utf8')) }; } catch (e) { /* primeiro uso */ }
 for (const k of ['progress', 'practice', 'taskDone', 'atividades', 'config']) if (!db[k] || typeof db[k] !== 'object') db[k] = {};
 if (!Array.isArray(db.tasks)) db.tasks = [];
+if (!db.midia || !Array.isArray(db.midia.colecoes)) db.midia = { colecoes: [], itens: [] };
 let saveTimer = null;
 function save() {
   if (saveTimer) return;
@@ -100,7 +101,7 @@ function newSession(req, res, u) {
 const BKDIR = path.join(DATA, 'backups');
 fs.mkdirSync(BKDIR, { recursive: true });
 const KEEP = 30;
-function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config }; }
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config, midia: db.midia }; }
 function writeBackup(motivo) {
   const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
   const name = 'backup-' + stamp + '-' + motivo + '.json';
@@ -146,7 +147,7 @@ function restoreUsers(arr, modo, extra) {
     db.users = arr.map(pick); add = db.users.length;
     const ids = new Set(db.users.map(u => u.id));
     db.sessions = db.sessions.filter(x => ids.has(x.uid));
-    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; }
+    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; if (extra.midia && Array.isArray(extra.midia.colecoes)) db.midia = extra.midia; }
   }
   save(); flushSync();
   return add;
@@ -154,7 +155,7 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'outros'];
 
 /* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
 let TRILHAS = [];
@@ -234,10 +235,11 @@ function readJson(req, max = 20000) {
 const clean = (v, n = 120) => String(v == null ? '' : v).trim().slice(0, n);
 const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css; charset=utf-8', '.mid': 'audio/midi', '.midi': 'audio/midi', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css; charset=utf-8', '.mid': 'audio/midi', '.midi': 'audio/midi', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
 function cacheFor(rel) {
   if (/\.html$/.test(rel) || rel === '/sw.js' || rel === '/harpa/indice.json' || rel === '/conta.js') return 'no-cache';
   if (rel.startsWith('/harpa/')) return 'private, max-age=604800';
+  if (rel.startsWith('/midia/')) return 'private, max-age=2592000, immutable';
   return 'private, max-age=3600';
 }
 async function serveFile(req, res, file, rel) {
@@ -261,6 +263,66 @@ async function serveFile(req, res, file, rel) {
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(file).pipe(res);
 }
+
+/* ---------------- biblioteca de mídia (arquivos no volume /data/midia, fora da imagem) ---------------- */
+const MIDIA = path.join(DATA, 'midia');
+fs.mkdirSync(MIDIA, { recursive: true });
+const MEXT = { '.mp3': 'audio', '.m4a': 'audio', '.ogg': 'audio', '.wav': 'audio', '.mid': 'midi', '.midi': 'midi', '.pdf': 'pdf' };
+const natKey = s => String(s).toLowerCase().replace(/\d+/g, n => n.padStart(8, '0'));
+function tituloDe(nome) {
+  let t = nome.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^\d{1,4}\s*[-.)]?\s+(?=\S)/, '');
+  return t || nome;
+}
+function addItem(col, nomeOriginal, tmpFile, size) {
+  const ext = path.extname(nomeOriginal).toLowerCase(); if (!MEXT[ext]) return null;
+  const id = crypto.randomUUID(), dir = path.join(MIDIA, col.id); fs.mkdirSync(dir, { recursive: true });
+  const arq = id + ext; fs.renameSync(tmpFile, path.join(dir, arq));
+  const it = { id, col: col.id, titulo: clean(tituloDe(path.basename(nomeOriginal)), 160), original: clean(path.basename(nomeOriginal), 200), arquivo: col.id + '/' + arq, tipo: MEXT[ext], tam: size, ordem: natKey(path.basename(nomeOriginal)), criado: new Date().toISOString() };
+  db.midia.itens.push(it); return it;
+}
+/* leitor de zip sem dependências: lê o diretório central e extrai cada arquivo direto para o disco */
+function decodeName(buf, utf) {
+  if (utf) return buf.toString('utf8');
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return buf.toString('latin1'); }
+}
+async function extractZip(zipPath, col) {
+  const fd = await fsp.open(zipPath, 'r'); const added = []; let ignorados = 0;
+  try {
+    const st = await fd.stat(), tailLen = Math.min(st.size, 65557), tail = Buffer.alloc(tailLen);
+    await fd.read(tail, 0, tailLen, st.size - tailLen);
+    let e = -1; for (let i = tailLen - 22; i >= 0; i--) if (tail.readUInt32LE(i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('Arquivo zip inválido.');
+    const n = tail.readUInt16LE(e + 10), cdSize = tail.readUInt32LE(e + 12), cdOff = tail.readUInt32LE(e + 16);
+    const cd = Buffer.alloc(cdSize); await fd.read(cd, 0, cdSize, cdOff);
+    const ents = []; let p = 0;
+    for (let i = 0; i < n && p + 46 <= cd.length; i++) {
+      if (cd.readUInt32LE(p) !== 0x02014b50) break;
+      const flag = cd.readUInt16LE(p + 8), method = cd.readUInt16LE(p + 10), csize = cd.readUInt32LE(p + 20), usize = cd.readUInt32LE(p + 24), nl = cd.readUInt16LE(p + 28), xl = cd.readUInt16LE(p + 30), cl = cd.readUInt16LE(p + 32), lho = cd.readUInt32LE(p + 42);
+      const name = decodeName(cd.subarray(p + 46, p + 46 + nl), flag & 0x800);
+      ents.push({ name, method, csize, usize, lho }); p += 46 + nl + xl + cl;
+    }
+    ents.sort((a, b) => natKey(a.name).localeCompare(natKey(b.name)));
+    for (const z of ents) {
+      const base = z.name.split(/[\\/]/).pop();
+      if (!base || z.name.endsWith('/') || base.startsWith('.') || /__MACOSX/.test(z.name) || !MEXT[path.extname(base).toLowerCase()]) { if (base && !z.name.endsWith('/')) ignorados++; continue; }
+      if (z.usize > 400e6 || (z.method !== 0 && z.method !== 8)) { ignorados++; continue; }
+      const lh = Buffer.alloc(30); await fd.read(lh, 0, 30, z.lho);
+      const start = z.lho + 30 + lh.readUInt16LE(26) + lh.readUInt16LE(28), tmp = path.join(MIDIA, '.tmp-' + crypto.randomUUID());
+      await new Promise((ok, fail) => {
+        const rs = fs.createReadStream(null, { fd: fd.fd, start, end: start + z.csize - 1, autoClose: false }), ws = fs.createWriteStream(tmp);
+        const src = z.method === 8 ? rs.pipe(require('zlib').createInflateRaw()) : rs;
+        src.on('error', fail); ws.on('error', fail); ws.on('finish', ok); src.pipe(ws);
+      });
+      const it = addItem(col, base, tmp, fs.statSync(tmp).size); if (it) added.push(it);
+    }
+  } finally { await fd.close(); }
+  return { added, ignorados };
+}
+const colOut = c => ({ ...c, itens: db.midia.itens.filter(i => i.col === c.id).length, tamanho: db.midia.itens.filter(i => i.col === c.id).reduce((a, i) => a + (i.tam || 0), 0) });
+const INSTR = ['Violão', 'Guitarra', 'Contrabaixo', 'Teclado', 'Bateria', 'Canto', 'Teoria', 'Geral'];
+const cleanCol = (b, old = {}) => ({ id: old.id || crypto.randomUUID(), nome: clean(b.nome ?? old.nome, 120), desc: clean(b.desc ?? old.desc ?? '', 600), instrumento: INSTR.includes(b.instrumento) ? b.instrumento : (old.instrumento || 'Geral'), visivel: b.visivel === undefined ? (old.visivel !== false) : !!b.visivel, ordem: +b.ordem || old.ordem || Date.now(), criado: old.criado || new Date().toISOString() });
+for (const f of fs.readdirSync(MIDIA)) if (f.startsWith('.tmp-')) fs.rm(path.join(MIDIA, f), () => {});
 
 /* ---------------- rotas ---------------- */
 const OPEN = new Set(['/login', '/healthz', '/icon.svg', '/manifest.json', '/sw.js', '/api/login', '/api/logout', '/api/setup', '/api/marca', '/marca/logo']);
@@ -338,6 +400,16 @@ async function api(req, res, p, u) {
   if (p === '/api/atividades' && m === 'GET') {
     const a = db.atividades[u.id] || {};
     return send(res, 200, { licoes: a.licoes || {}, treinos: a.treinos || {}, certificados: a.certificados || {}, trilhas: trilhaResumo(u.id), semana: semana(u.id), meta: meta() * 60, seguidos: streak(u.id), hoje: practiceSum(u.id, 1) });
+  }
+  if (p === '/api/midia' && m === 'GET') {
+    const vis = db.midia.colecoes.filter(c => c.visivel !== false || u.papel === 'admin').sort((a, b) => a.ordem - b.ordem);
+    const ids = new Set(vis.map(c => c.id)), est = (db.atividades[u.id] || {}).midia || {};
+    return send(res, 200, { colecoes: vis.map(colOut), itens: db.midia.itens.filter(i => ids.has(i.col)).sort((a, b) => a.ordem.localeCompare(b.ordem)).map(i => ({ id: i.id, col: i.col, titulo: i.titulo, tipo: i.tipo, url: '/midia/' + i.arquivo, tam: i.tam, estudado: est[i.id] || null })) });
+  }
+  if (p === '/api/midia/estudado' && m === 'POST') {
+    const b = await readJson(req); if (!db.midia.itens.some(i => i.id === b.id)) return send(res, 404, { erro: 'Arquivo não encontrado.' });
+    const a = ativ(u.id); a.midia = a.midia || {}; if (b.estudado) a.midia[b.id] = new Date().toISOString(); else delete a.midia[b.id];
+    save(); return send(res, 200, { ok: true });
   }
   if (p === '/api/atividades/licao' && m === 'POST') {
     const b = await readJson(req), t = TRILHAS.find(x => x.id === b.trilha);
@@ -423,6 +495,48 @@ async function api(req, res, p, u) {
     if (b.logo === '') delete c.logo;
     else if (b.logo !== undefined) { if (!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(b.logo) || b.logo.length > 700000) return send(res, 400, { erro: 'Envie uma imagem PNG, JPG, WEBP ou SVG de até 500 KB.' }); c.logo = b.logo; }
     c.v = Date.now(); save(); return send(res, 200, marca());
+  }
+  if (p === '/api/admin/midia/colecao' && m === 'POST') {
+    const b = await readJson(req), c = cleanCol(b); if (!c.nome) return send(res, 400, { erro: 'Dê um nome para a coleção.' });
+    db.midia.colecoes.push(c); save(); return send(res, 200, colOut(c));
+  }
+  const mc = /^\/api\/admin\/midia\/colecao\/([\w-]+)$/.exec(p);
+  if (mc) {
+    const i = db.midia.colecoes.findIndex(c => c.id === mc[1]); if (i < 0) return send(res, 404, { erro: 'Coleção não encontrada.' });
+    if (m === 'PUT') { const c = cleanCol(await readJson(req), db.midia.colecoes[i]); if (!c.nome) return send(res, 400, { erro: 'Dê um nome para a coleção.' }); db.midia.colecoes[i] = c; save(); return send(res, 200, colOut(c)); }
+    if (m === 'DELETE') { const id = mc[1]; db.midia.itens = db.midia.itens.filter(x => x.col !== id); db.midia.colecoes.splice(i, 1); save(); fs.rm(path.join(MIDIA, id), { recursive: true, force: true }, () => {}); return send(res, 200, { ok: true }); }
+  }
+  const mu = /^\/api\/admin\/midia\/colecao\/([\w-]+)\/enviar$/.exec(p);
+  if (mu && m === 'PUT') {
+    const col = db.midia.colecoes.find(c => c.id === mu[1]); if (!col) return send(res, 404, { erro: 'Coleção não encontrada.' });
+    const nome = clean(new URL(req.url, 'http://x').searchParams.get('nome') || 'arquivo', 200), ext = path.extname(nome).toLowerCase();
+    if (ext !== '.zip' && !MEXT[ext]) return send(res, 400, { erro: 'Tipo de arquivo não aceito. Envie MP3, M4A, OGG, WAV, MIDI, PDF ou um ZIP com eles.' });
+    // envio em partes (até 32 MB cada) para não esbarrar em limites de tempo do proxy
+    const sp = new URL(req.url, 'http://x').searchParams, up = sp.get('up') || '', pos = +sp.get('pos') || 0, fim = sp.get('fim') === '1';
+    if (!/^[\w-]{8,64}$/.test(up)) return send(res, 400, { erro: 'Envio inválido.' });
+    const tmpUp = path.join(MIDIA, '.tmp-up-' + up), max = ext === '.zip' ? 2.5e9 : 400e6;
+    let cur = 0; try { cur = fs.statSync(tmpUp).size; } catch (e) {}
+    if (pos > cur) return send(res, 409, { erro: 'Parte fora de ordem.', pos: cur });
+    if (pos < cur) fs.truncateSync(tmpUp, pos);
+    if (pos + (+req.headers['content-length'] || 0) > max) { fs.rm(tmpUp, () => {}); return send(res, 413, { erro: 'Arquivo grande demais.' }); }
+    await new Promise((ok, fail) => { const ws = fs.createWriteStream(tmpUp, { flags: 'a' }); req.pipe(ws); ws.on('finish', ok); ws.on('error', fail); req.on('aborted', () => { ws.destroy(); fail(new Error('abortado')); }); }).catch(() => null);
+    const got = fs.existsSync(tmpUp) ? fs.statSync(tmpUp).size : 0;
+    if (!fim) return send(res, 200, { pos: got });
+    const f = { tmp: tmpUp, n: got };
+    try {
+      if (ext === '.zip') { const r = await extractZip(f.tmp, col); fs.rm(f.tmp, () => {}); save(); return send(res, 200, { adicionados: r.added.length, ignorados: r.ignorados }); }
+      const it = addItem(col, nome, f.tmp, f.n); save(); return send(res, 200, { adicionados: it ? 1 : 0, ignorados: it ? 0 : 1 });
+    } catch (e) { fs.rm(f.tmp, () => {}); save(); return send(res, 400, { erro: e.message || 'Não consegui abrir o arquivo.' }); }
+  }
+  const mi = /^\/api\/admin\/midia\/item\/([\w-]+)$/.exec(p);
+  if (mi) {
+    const i = db.midia.itens.findIndex(x => x.id === mi[1]); if (i < 0) return send(res, 404, { erro: 'Arquivo não encontrado.' });
+    if (m === 'PUT') { const b = await readJson(req); if (b.titulo !== undefined) db.midia.itens[i].titulo = clean(b.titulo, 160) || db.midia.itens[i].titulo; if (b.ordem !== undefined) db.midia.itens[i].ordem = clean(b.ordem, 80); save(); return send(res, 200, db.midia.itens[i]); }
+    if (m === 'DELETE') { const it = db.midia.itens.splice(i, 1)[0]; save(); fs.rm(path.join(MIDIA, it.arquivo), { force: true }, () => {}); return send(res, 200, { ok: true }); }
+  }
+  if (p === '/api/admin/midia' && m === 'GET') {
+    let livre = null; try { const s = fs.statfsSync(MIDIA); livre = s.bavail * s.bsize; } catch (e) {}
+    return send(res, 200, { colecoes: db.midia.colecoes.sort((a, b) => a.ordem - b.ordem).map(colOut), itens: db.midia.itens.sort((a, b) => a.ordem.localeCompare(b.ordem)), livre });
   }
   if (p === '/api/admin/tarefas' && m === 'GET') {
     return send(res, 200, db.tasks.map(t => { const alvo = t.alvo === 'todos' ? db.users.filter(z => z.papel === 'aluno').map(z => z.id) : t.alvo; const D = db.taskDone[t.id] || {};
@@ -528,6 +642,11 @@ const server = http.createServer(async (req, res) => {
       if (!u) return wantsHtml(req, p) ? send(res, 302, '', { Location: '/login' + (p !== '/' ? '?next=' + encodeURIComponent(p) : '') }) : send(res, 401, 'Faça login');
       if (u.trocarSenha && wantsHtml(req, p)) return send(res, 302, '', { Location: '/login?trocar=1' });
     }
+    if (p.startsWith('/midia/')) {
+      const f = path.normalize(path.join(MIDIA, p.slice(7)));
+      if (!f.startsWith(MIDIA + path.sep) || path.basename(f).startsWith('.')) return send(res, 403, 'Proibido');
+      return serveFile(req, res, f, p);
+    }
     if (p === '/conta.js') return serveFile(req, res, path.join(HERE, 'conta.js'), '/conta.js');
     const file = path.normalize(path.join(PUBLIC, p === '/' ? 'index.html' : p));
     if (!file.startsWith(PUBLIC + path.sep) && file !== PUBLIC) return send(res, 403, 'Proibido');
@@ -539,5 +658,6 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, { erro: 'Erro interno.' });
   }
 });
+server.requestTimeout = 0; server.headersTimeout = 120000;
 server.listen(PORT, () => { console.log('Zenith Music ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
 setInterval(() => { try { dailyBackup(); } catch (e) { console.error(e); } }, 3600e3);

@@ -61,6 +61,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .corw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:500}.corw input[type=color]{width:56px;height:44px;padding:2px;border-radius:10px}
 #mLogoP{height:56px;max-width:140px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);padding:3px}
 .okm{background:#e3f6ee;color:#1d6b4f;border-radius:10px;padding:10px 12px;font-weight:700}
+.bcol{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.bcol h3{margin:0;font-size:18px}.bcol .acts a{border:1px solid var(--line);background:var(--cell);border-radius:10px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}.bcol .meta{color:var(--mut);font-size:13px;font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut);font-weight:700;cursor:pointer}
+.drop.over{border-color:var(--red);background:var(--cell)}
+.upq{display:grid;gap:6px}.upq div{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;align-items:center;font-size:13px}
+.upq .bar{height:8px;background:var(--cell);border-radius:5px;overflow:hidden}.upq .bar i{display:block;height:100%;background:var(--grn);width:0}
+.bit{max-height:340px;overflow:auto}.bit table{width:100%}.bit input{width:100%;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink)}.bit input:hover,.bit input:focus{border-color:var(--line);background:var(--bg)}
 .tabs{display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:14px;flex-wrap:wrap}
 .tabs button{flex:1 1 120px;border:0;background:none;border-radius:10px;min-height:44px;font-weight:800;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--pan);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -102,6 +109,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button role="tab" data-t="alunos" aria-selected="true">Alunos</button>
     <button role="tab" data-t="progresso" aria-selected="false">Progresso</button>
     <button role="tab" data-t="tarefas" aria-selected="false">Tarefas</button>
+    <button role="tab" data-t="biblioteca" aria-selected="false">Biblioteca</button>
     <button role="tab" data-t="igreja" aria-selected="false">Igreja</button>
     <button role="tab" data-t="backup" aria-selected="false">Backup</button>
   </nav>
@@ -129,6 +137,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="tools" style="justify-content:space-between"><h2 style="font-size:24px">Tarefas</h2><button class="pri" id="tnovo">+ Nova tarefa</button></div>
     <p class="note">Passe tarefas para todos os alunos ou para alguns. O aluno vê no botão "Tarefas" do app e marca quando terminar.</p>
     <div id="tlist" class="tl"></div>
+  </section>
+  <section class="card tabp" data-p="biblioteca" hidden>
+    <div class="tools" style="justify-content:space-between"><h2 style="font-size:24px">Biblioteca de áudios e exercícios</h2><button class="pri" id="bNova">+ Nova coleção</button></div>
+    <p class="note">Envie MP3, MIDI ou PDF, um por um ou vários de uma vez, ou um arquivo ZIP inteiro (até 2,5 GB). Os arquivos ficam guardados no servidor, no volume de dados, e não entram no GitHub nem na imagem. Arquivos grandes são enviados em partes; se a internet cair, é só enviar de novo. <span id="bLivre"></span></p>
+    <div id="bCols" class="tl"></div>
   </section>
   <section class="card tabp" data-p="igreja" hidden>
     <h2>Igreja e aparência</h2>
@@ -189,13 +202,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <label>Instruções<textarea id="tD" rows="3" maxlength="1500" placeholder="O que o aluno deve fazer"></textarea></label>
   <div class="grid2">
     <label>Prazo<input id="tP" type="date"></label>
-    <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="/trilha.html">Trilhas</option><option value="/trilha.html#violao-iniciante">Trilha Violão Iniciante</option><option value="/trilha.html#teclado-iniciante">Trilha Teclado Iniciante</option><option value="/trilha.html#bateria-iniciante">Trilha Bateria Iniciante</option><option value="/afinador.html">Afinador</option><option value="/afinador.html#nt">Encontre a nota</option><option value="/afinador.html#rt">Precisão rítmica</option><option value="/ouvido.html#intervalos">Percepção: intervalos</option><option value="/ouvido.html#acordes">Percepção: acordes</option><option value="/ouvido.html#leitura">Leitura de notas</option><option value="/ouvido.html#leiturarit">Leitura rítmica</option><option value="hino">Hino específico…</option></select></label>
+    <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="/trilha.html">Trilhas</option><option value="/trilha.html#violao-iniciante">Trilha Violão Iniciante</option><option value="/trilha.html#teclado-iniciante">Trilha Teclado Iniciante</option><option value="/trilha.html#bateria-iniciante">Trilha Bateria Iniciante</option><option value="/biblioteca.html">Biblioteca de áudios</option><option value="/afinador.html">Afinador</option><option value="/afinador.html#nt">Encontre a nota</option><option value="/afinador.html#rt">Precisão rítmica</option><option value="/ouvido.html#intervalos">Percepção: intervalos</option><option value="/ouvido.html#acordes">Percepção: acordes</option><option value="/ouvido.html#leitura">Leitura de notas</option><option value="/ouvido.html#leiturarit">Leitura rítmica</option><option value="hino">Hino específico…</option></select></label>
   </div>
   <label id="tHw" hidden>Número do hino<input id="tH" type="number" min="1" max="640"></label>
   <label>Para quem<select id="tA"><option value="todos">Todos os alunos</option><option value="alguns">Escolher alunos</option></select></label>
   <div id="tW" class="pick" hidden></div>
   <div class="err" id="tErr" hidden></div>
   <div class="row"><button type="button" id="tCancel">Cancelar</button><button class="pri" id="tSave">Salvar tarefa</button></div>
+</form></dialog>
+
+<dialog id="dCol"><form class="dlg" id="fCol" method="dialog">
+  <h2 id="cTit">Nova coleção</h2>
+  <label>Nome<input id="cN" required maxlength="120" placeholder="Ex.: Contrabaixo Vol. 1 — áudios"></label>
+  <label>Instrumento<select id="cI"><option>Violão</option><option>Guitarra</option><option>Contrabaixo</option><option>Teclado</option><option>Bateria</option><option>Canto</option><option>Teoria</option><option>Geral</option></select></label>
+  <label>Descrição para os alunos<textarea id="cD" rows="3" maxlength="600" placeholder="Ex.: Faixas de acompanhamento do método, na ordem das lições."></textarea></label>
+  <label class="opt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cV" checked> Visível para os alunos</label>
+  <div class="err" id="cErr" hidden></div>
+  <div class="row"><button type="button" id="cCancel">Cancelar</button><button class="pri">Salvar</button></div>
 </form></dialog>
 
 <dialog id="dRest"><div class="dlg">
@@ -320,7 +343,7 @@ $('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn(
 /* ---- abas ---- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   [...$('#tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
-  if(t==='progresso')loadProg();if(t==='igreja')loadMarca();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
+  if(t==='progresso')loadProg();if(t==='igreja')loadMarca();if(t==='biblioteca')loadBib();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
 
 /* ---- progresso ---- */
 const dur=s=>{s=Math.round(s||0);if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -346,7 +369,7 @@ async function openProg(id){
   $('#gKpi').innerHTML='';for(const [t,v] of [['Hoje',dur(d.hoje)],['7 dias',dur(d.d7)+(d.semana>=d.meta?' ✓':'')],['Meta da semana',dur(d.meta)],['30 dias',dur(d.d30)],['Total',dur(d.total)],['Dias seguidos',d.seguidos||'—']]){const x=document.createElement('div');x.innerHTML='<small></small><b></b>';x.children[0].textContent=t;x.children[1].textContent=v;$('#gKpi').append(x)}
   const mx=Math.max(60,...d.dias.map(x=>x.s));$('#gChart').innerHTML='';
   for(const x of d.dias){const i=document.createElement('i');i.style.height=(x.s/mx*100).toFixed(1)+'%';if(!x.s)i.className='z';i.title=x.d.split('-').reverse().join('/')+': '+dur(x.s);$('#gChart').append(i)}
-  const AN={ritmos:'Ritmos',harpa:'Harpa Cristã',campo:'Campo harmônico',penta:'Pentatônicas',trilha:'Trilhas',afinador:'Afinador',ouvido:'Percepção',outros:'Outros'},tot=Object.values(d.areas).reduce((a,b)=>a+b,0)||1;
+  const AN={ritmos:'Ritmos',harpa:'Harpa Cristã',campo:'Campo harmônico',penta:'Pentatônicas',trilha:'Trilhas',afinador:'Afinador',ouvido:'Percepção',biblioteca:'Biblioteca',outros:'Outros'},tot=Object.values(d.areas).reduce((a,b)=>a+b,0)||1;
   const ga=$('#gAreas');ga.className='bars';ga.innerHTML='';
   for(const [k,v] of Object.entries(d.areas).sort((a,b)=>b[1]-a[1])){const r=document.createElement('div');r.innerHTML='<b></b><span><i></i></span><small></small>';r.children[0].textContent=AN[k]||k;r.querySelector('i').style.width=(v/tot*100).toFixed(1)+'%';r.children[2].textContent=dur(v);ga.append(r)}
   if(!ga.children.length)ga.innerHTML='<p class="note">Ainda sem tempo de estudo registrado.</p>';
@@ -364,6 +387,54 @@ async function openProg(id){
   $('#dProg').showModal();
 }
 $('#gOk').addEventListener('click',()=>$('#dProg').close());
+
+/* ---- biblioteca ---- */
+let BIB={colecoes:[],itens:[]},cEdit=null;const openCols=new Set();
+const mb=n=>n>=1e9?(n/1e9).toFixed(2).replace('.',',')+' GB':(n/1e6).toFixed(1).replace('.',',')+' MB';
+async function loadBib(){BIB=await api('/api/admin/midia');$('#bLivre').textContent=BIB.livre!=null?'Espaço livre no servidor: '+mb(BIB.livre)+'.':'';renderBib()}
+function renderBib(){const el=$('#bCols');el.innerHTML='';
+  if(!BIB.colecoes.length){el.innerHTML='<p class="empty">Nenhuma coleção ainda. Crie uma (por exemplo "Contrabaixo Vol. 1") e envie os arquivos.</p>';return}
+  for(const c of BIB.colecoes){const d=document.createElement('div');d.className='bcol';
+    d.innerHTML='<div class="tools" style="justify-content:space-between;margin:0"><div><h3></h3><div class="meta"></div></div><div class="acts"><a target="_blank">Ver como aluno</a><button data-a="e">Editar</button><button data-a="x">Excluir</button></div></div><div class="drop" tabindex="0">Arraste arquivos aqui ou toque para escolher (MP3, MIDI, PDF ou ZIP)<input type="file" multiple hidden accept=".mp3,.m4a,.ogg,.wav,.mid,.midi,.pdf,.zip"></div><div class="upq"></div><details><summary></summary><div class="bit"><table><thead><tr><th>Título (toque para editar)</th><th>Tipo</th><th>Tamanho</th><th></th></tr></thead><tbody></tbody></table></div></details>';
+    d.querySelector('h3').textContent=c.nome;d.querySelector('.meta').textContent=c.instrumento+' · '+c.itens+' arquivo(s) · '+mb(c.tamanho)+(c.visivel===false?' · oculta para alunos':'');
+    d.querySelector('a').href='/biblioteca.html#'+c.id;
+    d.querySelector('[data-a=e]').addEventListener('click',()=>openCol(c));
+    d.querySelector('[data-a=x]').addEventListener('click',()=>confirm2('Excluir coleção?','A coleção "'+c.nome+'" e os '+c.itens+' arquivos dela serão apagados do servidor. Isso não pode ser desfeito.',async()=>{await api('/api/admin/midia/colecao/'+c.id,'DELETE',{});loadBib()}));
+    const dr=d.querySelector('.drop'),fi=dr.querySelector('input'),q=d.querySelector('.upq');
+    dr.addEventListener('click',()=>fi.click());dr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+    fi.addEventListener('change',()=>{upload(c,[...fi.files],q);fi.value=''});
+    dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('over')});dr.addEventListener('dragleave',()=>dr.classList.remove('over'));
+    dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('over');upload(c,[...e.dataTransfer.files],q)});
+    const det=d.querySelector('details');det.open=openCols.has(c.id);det.addEventListener('toggle',()=>det.open?openCols.add(c.id):openCols.delete(c.id));
+    const its=BIB.itens.filter(i=>i.col===c.id);d.querySelector('summary').textContent='Arquivos ('+its.length+')';
+    const tb=d.querySelector('tbody');for(const it of its){const tr=document.createElement('tr');tr.innerHTML='<td><input></td><td></td><td></td><td><div class="acts"><a target="_blank">Ouvir</a><button>Excluir</button></div></td>';
+      const inp=tr.querySelector('input');inp.value=it.titulo;inp.title=it.original||'';inp.addEventListener('change',async()=>{try{await api('/api/admin/midia/item/'+it.id,'PUT',{titulo:inp.value});it.titulo=inp.value}catch(x){inp.value=it.titulo}});
+      tr.children[1].textContent=it.tipo==='audio'?'Áudio':it.tipo==='midi'?'MIDI':'PDF';tr.children[2].textContent=mb(it.tam||0);tr.querySelector('a').href='/biblioteca.html#'+c.id+'/'+it.id;
+      tr.querySelector('button').addEventListener('click',()=>confirm2('Excluir arquivo?','"'+it.titulo+'" será apagado do servidor.',async()=>{await api('/api/admin/midia/item/'+it.id,'DELETE',{});loadBib()}));tb.append(tr)}
+    if(!its.length)tb.innerHTML='<tr><td colspan="4" class="empty">Nenhum arquivo ainda.</td></tr>';
+    el.append(d)}
+}
+const CH=32*1024*1024;let upBusy=0;
+async function upload(c,files,q){
+  files=files.filter(f=>/\.(mp3|m4a|ogg|wav|midi?|pdf|zip)$/i.test(f.name));if(!files.length){alert('Escolha arquivos MP3, MIDI, PDF ou ZIP.');return}
+  const rows=files.map(f=>{const r=document.createElement('div');r.innerHTML='<span></span><span class="bar"><i></i></span><small>na fila</small>';r.children[0].textContent=f.name;q.append(r);return r});
+  upBusy++;let tot=0;
+  for(let k=0;k<files.length;k++){const f=files[k],r=rows[k],bar=r.querySelector('i'),st=r.querySelector('small'),up=crypto.randomUUID();let pos=0,tries=0;
+    try{
+      while(true){const end=Math.min(f.size,pos+CH),fim=end>=f.size;st.textContent=fim&&f.size>CH?'finalizando…':Math.round(pos/f.size*100)+'%';
+        try{const res=await fetch('/api/admin/midia/colecao/'+c.id+'/enviar?nome='+encodeURIComponent(f.name)+'&up='+up+'&pos='+pos+(fim?'&fim=1':''),{method:'PUT',body:f.slice(pos,end),credentials:'same-origin'});const j=await res.json().catch(()=>({}));
+          if(res.status===409){pos=j.pos;continue}if(!res.ok)throw new Error(j.erro||'Erro '+res.status);
+          if(fim){bar.style.width='100%';st.textContent=(f.name.toLowerCase().endsWith('.zip')?j.adicionados+' arquivo(s) do zip':'enviado')+(j.ignorados?' · '+j.ignorados+' ignorado(s)':'');tot+=j.adicionados;break}
+          pos=j.pos;bar.style.width=(pos/f.size*100)+'%';tries=0}
+        catch(e){if(++tries>4||/não aceito|grande/.test(e.message))throw e;st.textContent='tentando de novo…';await new Promise(z=>setTimeout(z,2000*tries))}}
+    }catch(e){st.textContent='Erro: '+e.message;st.style.color='#b42318'}}
+  upBusy--;if(!upBusy){await loadBib()}
+}
+addEventListener('beforeunload',e=>{if(upBusy){e.preventDefault();e.returnValue=''}});
+function openCol(c){cEdit=c||null;$('#cTit').textContent=c?'Editar coleção':'Nova coleção';$('#cN').value=c?c.nome:'';$('#cI').value=c?c.instrumento:'Violão';$('#cD').value=c?c.desc:'';$('#cV').checked=c?c.visivel!==false:true;$('#cErr').hidden=true;$('#dCol').showModal();$('#cN').focus()}
+$('#bNova').addEventListener('click',()=>openCol(null));$('#cCancel').addEventListener('click',()=>$('#dCol').close());
+$('#fCol').addEventListener('submit',async e=>{e.preventDefault();const b={nome:$('#cN').value,instrumento:$('#cI').value,desc:$('#cD').value,visivel:$('#cV').checked};
+  try{if(cEdit)await api('/api/admin/midia/colecao/'+cEdit.id,'PUT',b);else await api('/api/admin/midia/colecao','POST',b);$('#dCol').close();loadBib()}catch(x){$('#cErr').textContent=x.message;$('#cErr').hidden=false}});
 
 /* ---- igreja ---- */
 let MK=null,logoData;

@@ -68,7 +68,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   loadTasks();
 
   /* ---- tempo de estudo: conta enquanto a página está aberta e o aluno está tocando ou mexendo ---- */
-  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':'ritmos';
+  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':/biblioteca/.test(path)?'biblioteca':'ritmos';
   let acc=0,last=Date.now(),act=Date.now();
   for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>act=Date.now(),{passive:true});
   setInterval(()=>{

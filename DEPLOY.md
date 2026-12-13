@@ -54,3 +54,10 @@ curl -I -H "Range: bytes=0-99" http://IP_DO_SERVIDOR:8085/harpa/piano.pdf   # 20
 - Painel: `https://music.zenithsolution.app/admin`.
 - Mantenha `replicas: 1` (o cadastro fica num único arquivo).
 - Backup: no painel `/admin`, seção **Backup e restauração** (cópia diária automática em `/data/backups`, download e restauração).
+
+## Biblioteca de áudios (arquivos grandes)
+
+Os áudios, MIDIs e PDFs da Biblioteca são enviados pelo **Painel do professor › Biblioteca** e ficam no volume `batuque_data`, na pasta `midia/`. Eles não vão para o GitHub nem para a imagem, então a atualização do app continua rápida.
+
+- O backup do painel guarda os cadastros, o progresso e a lista da biblioteca, mas **não** os arquivos de áudio. Para guardar os áudios, faça backup do volume `batuque_data` (o backup da VPS já cobre isso).
+- Também dá para copiar arquivos direto para o servidor, mas pelo painel é mais simples, porque ele já organiza as coleções.
