@@ -355,7 +355,8 @@ function play(){
   const loop=()=>{if(!playing)return;raf=requestAnimationFrame(loop);const t=(ac.currentTime-t0)/spb;if(t<0)return;const tt=((t%TOT)+TOT)%TOT;let k=0;while(k+1<FLAT.length&&FLAT[k+1].T<=tt+1e-6)k++;if(k!==lastI){lastI=k;highlight(k)}};loop();
 }
 function highlight(k){document.querySelectorAll('.tab .on').forEach(x=>x.classList.remove('on'));const e=FLAT[k];const el=document.getElementById('e'+e.bi+'_'+e.ei);if(el)el.classList.add('on');
-  let g='';for(const n of e.n)if(!n.x)g+=`<g class="now"><circle cx="${fc(n.f)}" cy="${sy(n.s)}" r="13"/><text x="${fc(n.f)}" y="${sy(n.s)+4}" text-anchor="middle">${n.f}</text></g>`;const nn=$('#nnow');if(nn)nn.innerHTML=g}
+  let g='';for(const n of e.n)if(!n.x)g+=`<g class="now"><circle cx="${fc(n.f)}" cy="${sy(n.s)}" r="13"/><text x="${fc(n.f)}" y="${sy(n.s)+4}" text-anchor="middle">${n.f}</text></g>`;const nn=$('#nnow');if(nn)nn.innerHTML=g;
+  const el=$('#neckw');if(el&&e.n.length&&el.scrollWidth>el.clientWidth+4){const k=el.scrollWidth/(NX0+NW+20),xs=e.n.filter(n=>!n.x).map(n=>fc(n.f)*k);if(xs.length){const lo=Math.min(...xs),hi=Math.max(...xs);if(lo<el.scrollLeft+30||hi>el.scrollLeft+el.clientWidth-30)el.scrollTo({left:Math.max(0,(lo+hi)/2-el.clientWidth/2),behavior:'smooth'})}}}
 function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);play.lb=-1;const pb=$('#pb');if(pb)pb.innerHTML=IC.play;document.querySelectorAll('.tab .on').forEach(x=>x.classList.remove('on'));const nn=$('#nnow');if(nn)nn.innerHTML=''}
 window.zmPlaying=()=>playing;
 

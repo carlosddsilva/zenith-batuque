@@ -129,7 +129,10 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   .view{display:none}.view.on{display:block}
   .sim svg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .sim .kit{max-height:min(56vh,520px);margin:0 auto}
-  .sim .scroll svg{min-width:620px}
+  .sim .scroll{overflow:hidden;min-width:0;max-width:100%}
+  .sim .scroll svg{display:block;width:100%;height:auto;min-width:0}
+  .sim{min-width:0;overflow:hidden}
+  .sim .fret-hint{font-size:12px;color:#a9a8a3;margin:6px 0 0}
   .hint{font-size:12px;color:#a9a8a3;text-align:center;margin:8px 0 0}
   .perc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
   .perc button{border:2px solid var(--k);background:transparent;color:#f1f0ec;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:13px}
@@ -142,7 +145,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   .kit .rimhit .rim{stroke:#ffcf33;stroke-width:6}
   .wk{fill:#f4f3ef;stroke:#1d1d24;stroke-width:2;cursor:pointer}.bk{fill:#141414;cursor:pointer}.wk.pr,.bk.pr{fill:#ffcf33}
   .kl,.fn{font:700 12px Archivo,sans-serif;fill:#8a8984;text-anchor:middle;pointer-events:none}
-  .sn{font:700 12px Archivo,sans-serif;fill:#a9a8a3;pointer-events:none}
+  .sn{font:800 12px Archivo,sans-serif;fill:#d8d6cf;pointer-events:none;paint-order:stroke;stroke:#1d1d24;stroke-width:5px;stroke-linejoin:round}
   .mk,.sc,.barre,.mx{pointer-events:none}
   .mk circle{fill:#ffcf33}.mk.root circle{fill:#e23b2e}
   .mk text{font:800 12px Archivo,sans-serif;fill:#151515;text-anchor:middle}.mk.root text{fill:#fff}
@@ -972,13 +975,14 @@ function drawKb(c){
   const tn=tones(c);
   for(const n of ns){const bl=BLK.includes(n%12),y=bl?92:150;h+='<g class="mk'+(n%12===c.root?' root':'')+'"><circle cx="'+KBPOS[n]+'" cy="'+y+'" r="16"/><text x="'+KBPOS[n]+'" y="'+(y+4)+'">'+(tn[n%12]||NOTES[n%12])+'</text></g>'}
   $('#kbm').innerHTML=h;
+  fitKb(ns);
   $('#simInfo').textContent='Notas do acorde: '+c.iv.map(i=>tn[(c.root+i)%12]).join(' – ');
 }
 const X0=46,sy=i=>30+(5-i)*32;let FW=54,NFR=12;
 function buildFb(){
   const g=mode==='guitarra';NFR=g?22:12;FW=g?40:54;const W=X0+NFR*FW+12;
   $('#fb').setAttribute('viewBox','0 0 '+W+' 230');$('#fb').setAttribute('aria-label',g?'Braço da guitarra (22 casas) com o desenho do acorde':'Braço do violão com o desenho do acorde');
-  $('#fb').style.minWidth=g?'860px':'';
+  $('#fb')._vb=null;
   let h='<rect x="'+X0+'" y="14" width="'+NFR*FW+'" height="192" rx="4" fill="'+(g?'#231a16':'#3d2b1f')+'"/>';
   const inl=g?[3,5,7,9,15,17,19,21]:[3,5,7,9];
   for(const f of inl)h+=g?'<rect x="'+(X0+(f-.5)*FW-9)+'" y="96" width="18" height="28" rx="3" fill="#d9d2c3" opacity=".75"/>':'<circle cx="'+(X0+(f-.5)*FW)+'" cy="110" r="7" fill="#6e5544"/>';
@@ -1006,8 +1010,24 @@ function drawFb(c){
     h+='<g class="mk'+(f?'':' open')+rt+'"><circle cx="'+x+'" cy="'+y+'" r="'+(f?13:11)+'"/><text x="'+x+'" y="'+(y+4)+'">'+(tn[pc]||NOTES[pc])+'</text></g>';
   });
   $('#fbm').innerHTML=h;
+  fitFb(sh);
   $('#simInfo').textContent=(barre?'Pestana na casa '+mn:mn>3?'A partir da casa '+mn:'Posição aberta')+' · cordas (6ª→1ª): '+sh.map(f=>f==null?'x':f).join(' ');
 }
+/* janela animada: o desenho cabe no bloco e desliza até onde estão as notas */
+function panView(svg,x,w,H){const from=svg._vb||{x,w},t0=performance.now();svg._vb={x,w};cancelAnimationFrame(svg._raf);
+  const lab=svg.querySelectorAll('.sn');
+  const step=now=>{const k=Math.min(1,(now-t0)/320),e=1-Math.pow(1-k,3),cx=from.x+(x-from.x)*e,cw=from.w+(w-from.w)*e;svg.setAttribute('viewBox',cx.toFixed(1)+' 0 '+cw.toFixed(1)+' '+H);lab.forEach(t=>t.setAttribute('x',(cx+3).toFixed(1)));if(k<1)svg._raf=requestAnimationFrame(step)};
+  if(!svg._vbInit){svg._vbInit=1;from.x=x;from.w=w}svg._raf=requestAnimationFrame(step)}
+function fitFb(sh){const svg=$('#fb'),cw=(svg.parentElement.clientWidth||600),full=X0+NFR*FW+12;
+  const vis=Math.max(5,Math.min(NFR,Math.floor((cw-40)/48)));if(vis>=NFR){panView(svg,0,full,230);return}
+  const fr=sh.filter(f=>f>0),lo=fr.length?Math.min(...fr):1,hi=fr.length?Math.max(...fr):1;
+  let st=Math.max(0,Math.min(NFR-vis,Math.round((lo+hi)/2-vis/2)));if(lo-1<st)st=Math.max(0,lo-1);if(hi>st+vis)st=Math.min(NFR-vis,hi-vis);
+  const w=vis*FW+34,x=Math.min(full-w,st===0?0:X0+st*FW-28);panView(svg,Math.max(0,x),w,230)}
+function fitKb(ns){const svg=$('#kb'),cw=(svg.parentElement.clientWidth||600),whites=Math.max(7,Math.min(14,Math.floor(cw/34)));
+  if(whites>=14){panView(svg,0,700,200);return}
+  const xs=ns.map(n=>KBPOS[n]).filter(v=>v!=null),lo=Math.min(...xs),hi=Math.max(...xs),w=whites*50;
+  let x=Math.round(((lo+hi)/2-w/2)/50)*50;x=Math.max(0,Math.min(700-w,x));if(lo-25<x)x=Math.max(0,Math.floor((lo-25)/50)*50);if(hi+25>x+w)x=Math.min(700-w,Math.ceil((hi+25)/50)*50-w);panView(svg,x,w,200)}
+addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeout(()=>{if(curChord&&mode!=='bateria')updateSim()},150)});
 function updateSim(){
   if(!curChord)return;
   $('#simChord').textContent=curChord.name;

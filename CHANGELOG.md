@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.4.1 — 2026-12-13
+- Celular e PWA: o braço do violão/guitarra e o teclado não esticam mais a página para o lado; ficam sempre dentro do bloco
+- O desenho mostra só as casas (ou teclas) que cabem na tela, em tamanho maior, e desliza com animação até onde está o acorde quando ele muda de casa (por exemplo, power chords e pestanas)
+- Em telas largas o braço inteiro continua aparecendo; na guitarra o número de casas visíveis se ajusta à largura
+- Nomes das cordas sempre legíveis sobre o braço
+- Escola de guitarra: o braço acompanha a nota que está tocando quando ela sai da área visível
+
 ## v3.4.0 — 2026-12-13
 Guitarra com aula própria:
 - Página principal, modo Guitarra: braço de guitarra com 22 casas, marcações e a pentatônica no braço todo, com link para a Escola de guitarra
