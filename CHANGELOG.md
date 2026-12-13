@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.2.1 — 2026-12-13
+- O bloco lateral (Academia e Ritmos) continua acompanhando a rolagem, mas para no fim da área do ritmo e não passa mais por cima dos painéis Backing track, Treino e Mixer
+
 ## v3.2.0 — 2026-12-13
 Responsivo em qualquer resolução (testado de 320 px a 2560 px em todas as páginas):
 - Largura do conteúdo acompanha a tela: 1240 px até 1600, 1440 px, 1640 px e 1880 px em monitores grandes e 4K
