@@ -1,0 +1,35 @@
+# Stack do Zenith Batuque para o Portainer
+# Portainer > Stacks > Add stack > Repository
+#   URL: https://github.com/carlosddsilva/zenith-batuque
+#   Reference: refs/heads/main
+#   Compose path: docker-compose.yml
+services:
+  batuque:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zenith-batuque:${BATUQUE_VERSION:-1.1.0}
+    container_name: zenith-batuque
+    restart: unless-stopped
+    ports:
+      - "${BATUQUE_PORT:-8085}:80"
+    environment:
+      - TZ=America/Cuiaba
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    # Se usar Traefik, comente "ports" acima e descomente as linhas abaixo
+    # (troque o domínio e o nome da rede pelos seus):
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.batuque.rule=Host(`batuque.seudominio.com.br`)
+    #   - traefik.http.routers.batuque.entrypoints=websecure
+    #   - traefik.http.routers.batuque.tls.certresolver=letsencrypt
+    #   - traefik.http.services.batuque.loadbalancer.server.port=80
+    # networks:
+    #   - proxy
+
+# networks:
+#   proxy:
+#     external: true

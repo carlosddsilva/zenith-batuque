@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0 — 2026-12-12
+- Deploy em container: Dockerfile (Nginx), configuração com cache e Range, docker-compose para Portainer
+- DEPLOY.md com o passo a passo da stack
+
 ## v1.0.0 — 2026-12-12
 - Ritmos de bateria (46) com viradas, backing track e levadas de harmonia por instrumento
 - Modos Bateria, Teclado, Violão e Guitarra com simuladores visuais

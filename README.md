@@ -38,6 +38,9 @@ O service worker e a leitura das partituras exigem HTTP (não funciona abrindo o
 
 ## Publicar
 
+Com Docker/Portainer: veja `DEPLOY.md` (stack pronta em `docker-compose.yml`).
+
+
 Qualquer hospedagem estática com HTTPS (Nginx, Apache, GitHub Pages, Cloudflare Pages). As partituras são lidas por partes (Range requests), o que Nginx e Apache já suportam.
 
 Ao mudar arquivos, aumente a versão em `sw.js` (`const C='batuque-vN'`) para os aparelhos atualizarem o cache.
