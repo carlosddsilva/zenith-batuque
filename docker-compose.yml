@@ -1,35 +1,24 @@
-# Zenith Batuque — stack para Portainer com Traefik
-# Domínio: music.zenithsolution.app
+# Zenith Batuque — stack para Portainer com Traefik (music.zenithsolution.app)
 services:
   batuque:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: zenith-batuque:${BATUQUE_VERSION:-1.1.0}
+    build: .
+    image: zenith-batuque:latest
     container_name: zenith-batuque
     restart: unless-stopped
-    environment:
-      - TZ=America/Cuiaba
     networks:
       - traefik
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
-      # HTTPS
-      - traefik.http.routers.batuque.rule=Host(`${BATUQUE_DOMAIN:-music.zenithsolution.app}`)
-      - traefik.http.routers.batuque.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}
-      - traefik.http.routers.batuque.tls=true
-      - traefik.http.routers.batuque.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
-      - traefik.http.routers.batuque.service=batuque
+      - traefik.docker.network=traefik
+      - traefik.http.routers.batuque.rule=Host(`music.zenithsolution.app`)
+      - traefik.http.routers.batuque.entrypoints=websecure
+      - traefik.http.routers.batuque.tls.certresolver=letsencrypt
       - traefik.http.services.batuque.loadbalancer.server.port=80
-      # HTTP -> HTTPS
-      - traefik.http.routers.batuque-http.rule=Host(`${BATUQUE_DOMAIN:-music.zenithsolution.app}`)
-      - traefik.http.routers.batuque-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}
+      - traefik.http.routers.batuque-http.rule=Host(`music.zenithsolution.app`)
+      - traefik.http.routers.batuque-http.entrypoints=web
       - traefik.http.routers.batuque-http.middlewares=batuque-https
       - traefik.http.middlewares.batuque-https.redirectscheme.scheme=https
-      - traefik.http.middlewares.batuque-https.redirectscheme.permanent=true
 
 networks:
   traefik:
     external: true
-    name: ${TRAEFIK_NETWORK:-traefik}
