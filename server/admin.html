@@ -14,11 +14,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 h1,h2{font-weight:900;line-height:1.05;margin:0}
-.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,calc((100vw - 1240px)/2));flex-wrap:wrap}
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,calc((100vw - var(--maxw))/2));flex-wrap:wrap}
 .bar a,.bar button{color:#fff;text-decoration:none;font-weight:700;border:2px solid rgba(255,255,255,.55);background:none;border-radius:12px;padding:8px 12px;min-height:44px;display:flex;align-items:center}
 .brand{margin-inline-end:auto;line-height:1.15}.brand b{display:block;font-size:22px;font-weight:900}.brand small{opacity:.85;font-size:13px}
-main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+main{max-width:var(--maxw);margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
 .kpi{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px}
 .kpi small{display:block;color:var(--mut);font-weight:700;font-size:13px}
 .kpi b{font-size:40px;font-weight:900;line-height:1.1}
@@ -95,6 +95,19 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .opt{display:flex!important;grid-template-columns:none!important;gap:10px;align-items:flex-start;background:var(--cell);border-radius:12px;padding:10px 12px;font-weight:500!important;cursor:pointer}
 .opt input{width:auto!important;margin-top:4px}.opt small{color:var(--mut)}
 .quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+</style>
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
 </style>
 </head>
 <body>

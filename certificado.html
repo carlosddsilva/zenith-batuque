@@ -32,6 +32,19 @@ h1{margin:0;font-size:5.6cqw;font-weight:900;line-height:1;color:var(--c)}
 .msg{max-width:560px;margin:40px auto;background:#fff;border-radius:18px;padding:24px;text-align:center}
 @media print{body{background:#fff}.tools{display:none}.sheet{width:297mm;height:210mm;margin:0;box-shadow:none}}
 </style>
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
 </head>
 <body>
 <div class="tools"><button onclick="print()">Imprimir ou salvar em PDF</button><a href="trilha.html" id="back">← Voltar às trilhas</a></div>

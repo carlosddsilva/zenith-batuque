@@ -40,6 +40,19 @@
 .tl .exp{stroke:var(--mut);stroke-width:1.5}.tl .bar{stroke:var(--ink);stroke-width:2}
 .where{font-size:14px;color:var(--mut)}
 </style>
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
 </head>
 <body>
 <header class="bar">

@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.2.0 — 2026-12-13
+Responsivo em qualquer resolução (testado de 320 px a 2560 px em todas as páginas):
+- Largura do conteúdo acompanha a tela: 1240 px até 1600, 1440 px, 1640 px e 1880 px em monitores grandes e 4K
+- Página principal: painéis Backing track, Treino e Mixer lado a lado na largura toda; campos que não cabem passam para baixo do nome; Acelerador com os três campos alinhados
+- Grade de ritmos: nomes dos instrumentos quebram linha em vez de serem cortados; coluna de nomes se ajusta à tela
+- Virada e "Quando" dividem a linha por igual; bateria desenhada não passa da altura da tela
+- Academia: blocos se reorganizam conforme a largura da coluna
+- Harpa: nomes dos hinos em até 2 linhas (antes eram cortados); campos "Repetir do compasso" não apertam no celular
+- Pentatônicas e páginas de estudo: botões de opção em grade uniforme, sem botão sobrando numa linha
+- Celular: cabeçalhos mais compactos; painel do professor com indicadores em 2 colunas
+
 ## v3.1.2 — 2026-12-13
 Revisão das levadas e ritmos:
 - Hino marcha 4/4 e Country: violão no "tum-tá" em semínimas — baixo no 1 e 3, acorde no 2 e 4 (antes estava em colcheias, o dobro)

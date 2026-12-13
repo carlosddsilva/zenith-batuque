@@ -16,6 +16,7 @@
   const css=document.createElement('style');
   css.textContent=`.zm-w{display:flex;gap:8px;align-items:center;margin-inline-start:auto;flex-wrap:wrap}
 .zm-b{color:#fff;text-decoration:none;font:700 14px Archivo,system-ui,sans-serif;border:2px solid rgba(255,255,255,.55);background:none;border-radius:12px;padding:8px 12px;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}
+@media(max-width:600px){.zm-w{gap:6px;flex:1 1 100%}.zm-b{min-height:38px;padding:6px 10px;font-size:13px}}
 .zm-n{font:600 14px Archivo,system-ui,sans-serif;color:#fff;opacity:.95;display:flex;gap:6px;align-items:center}
 .zm-badge{background:#ffcf33;color:#151515;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:inline-grid;place-items:center}
 .zm-fire{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
