@@ -288,7 +288,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   <div class="quick" id="quick"><span style="font-size:13px;color:var(--mut);align-self:center">Validade rápida:</span><button type="button" data-d="30">30 dias</button><button type="button" data-d="90">3 meses</button><button type="button" data-d="180">6 meses</button><button type="button" data-d="365">1 ano</button><button type="button" data-d="0">Sem vencimento</button></div>
   <label id="fPapelW">Tipo de conta<select id="fPapel"><option value="aluno">Aluno</option><option value="professor">Professor</option><option value="admin">Administrador (coordenação)</option></select></label>
   <div id="fInstW" hidden><b style="font-size:14px">Instrumentos que este professor ensina</b><div id="fInst" class="pick" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div></div>
-  <label id="fTurmaW">Colocar na turma<select id="fTurma"><option value="">Nenhuma por enquanto</option></select></label>
+  <label id="fTurmaW">Colocar na turma<select id="fTurmaSel"><option value="">Nenhuma por enquanto</option></select></label>
   <label>Observações<textarea id="fObs" rows="2"></textarea></label>
   <div class="err" id="eErr" hidden></div>
   <div class="row"><button type="button" id="eCancel">Cancelar</button><button class="pri" id="eSave">Salvar</button></div>
@@ -363,8 +363,8 @@ function openEdit(a){
   $('#fPapelW').hidden=ROLE!=='admin';
   $('#fInst').innerHTML='';for(const m of MODS){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=m.id;l.children[0].checked=!!(a&&(a.instrumentos||[]).includes(m.id));l.children[1].textContent=m.nome;$('#fInst').append(l)}
   const syncP=()=>{$('#fInstW').hidden=$('#fPapel').value!=='professor';$('#fTurmaW').hidden=!!a||$('#fPapel').value!=='aluno'||!TURMAS.length};syncP();$('#fPapel').onchange=syncP;
-  $('#fTurma').innerHTML='<option value="">Nenhuma por enquanto</option>'+TURMAS.map(t=>'<option value="'+t.id+'"></option>').join('');[...$('#fTurma').options].slice(1).forEach((o,i)=>o.textContent=TURMAS[i].nome+' ('+((MODS.find(m=>m.id===TURMAS[i].instrumento)||{}).nome||'')+')');
-  if(window._turmaPre){$('#fTurma').value=window._turmaPre;window._turmaPre=null}
+  $('#fTurmaSel').innerHTML='<option value="">Nenhuma por enquanto</option>'+TURMAS.map(t=>'<option value="'+t.id+'"></option>').join('');[...$('#fTurmaSel').options].slice(1).forEach((o,i)=>o.textContent=TURMAS[i].nome+' ('+((MODS.find(m=>m.id===TURMAS[i].instrumento)||{}).nome||'')+')');
+  if(window._turmaPre){$('#fTurmaSel').value=window._turmaPre;window._turmaPre=null}
   $('#dEdit').showModal();$('#fNome').focus();
 }
 $('#novo').addEventListener('click',()=>openEdit(null));
@@ -373,7 +373,7 @@ $('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if
 $('#fEdit').addEventListener('submit',async e=>{e.preventDefault();
   const b={nome:$('#fNome').value,login:$('#fLogin').value,tel:$('#fTel').value,validade:$('#fVal').value,maxAparelhos:+$('#fMax').value,obs:$('#fObs').value};
   if(ROLE==='admin'){b.papel=$('#fPapel').value;b.instrumentos=[...$('#fInst').querySelectorAll('input:checked')].map(i=>i.value)}
-  if(!editing&&$('#fTurma').value&&(b.papel||'aluno')==='aluno')b.turma=$('#fTurma').value;
+  if(!editing&&$('#fTurmaSel').value&&(b.papel||'aluno')==='aluno')b.turma=$('#fTurmaSel').value;
   try{if(editing){await api('/api/admin/alunos/'+editing.id,'PUT',b);$('#dEdit').close()}else{const r=await api('/api/admin/alunos','POST',b);$('#dEdit').close();showCred(r.aluno,r.senha)}load()}
   catch(x){$('#eErr').textContent=x.message;$('#eErr').hidden=false}});
 

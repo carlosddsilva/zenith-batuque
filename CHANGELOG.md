@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.6.1 — Correção no painel
+- Corrigido: o administrador não conseguia criar nem editar cadastros, nem usar "+ Novo aluno" dentro da turma (o painel travava ao abrir a janela de cadastro).
+
 ## v3.6.0 — Professores e turmas por instrumento
 - Novo tipo de conta **Professor**, com os instrumentos que ensina. A coordenação (administrador) cria professores em "+ Novo cadastro".
 - Aba **Turmas** no painel: cada turma tem nome, instrumento, horário, professor e os módulos liberados (ex.: turma de violão que também estuda guitarra).
