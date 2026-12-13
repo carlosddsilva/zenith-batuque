@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.0 — 2026-12-13
+- Harpa Cristã Cifrada: cifra e partitura de cada um dos 640 hinos em imagem própria (harpa/cifras/NNN.webp), recortadas do livro completo
+- Aba "Cifra e partitura" mostra só o hino selecionado; arranjos de piano, bateria e contrabaixo mostram só as páginas daquele hino
+- Removido o PDF antigo de violão (15 páginas)
+- Nomes dos 640 hinos preenchidos a partir do livro cifrado
+
 ## v1.3.0 — 2026-12-12
 - Backup e restauração no painel administrativo
 - Cópia automática diária no servidor (guarda as últimas 30) e cópia manual

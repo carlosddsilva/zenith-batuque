@@ -27,7 +27,8 @@ icon.svg
 harpa/
   indice.json     quais arquivos de conteúdo existem
   midi/001.mid … 640.mid
-  piano.pdf  bateria.pdf  contrabaixo.pdf  violao.pdf
+  cifras/001.webp … 640.webp   cifra e partitura de cada hino
+  piano.pdf  bateria.pdf  contrabaixo.pdf
 ```
 
 ## Rodar localmente

@@ -174,7 +174,7 @@ function readJson(req, max = 20000) {
 const clean = (v, n = 120) => String(v == null ? '' : v).trim().slice(0, n);
 const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.css': 'text/css; charset=utf-8', '.mid': 'audio/midi', '.midi': 'audio/midi', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css; charset=utf-8', '.mid': 'audio/midi', '.midi': 'audio/midi', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 function cacheFor(rel) {
   if (/\.html$/.test(rel) || rel === '/sw.js' || rel === '/harpa/indice.json' || rel === '/conta.js') return 'no-cache';
   if (rel.startsWith('/harpa/')) return 'private, max-age=604800';
