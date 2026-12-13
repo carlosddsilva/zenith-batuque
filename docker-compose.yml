@@ -1,8 +1,5 @@
-# Stack do Zenith Batuque para o Portainer
-# Portainer > Stacks > Add stack > Repository
-#   URL: https://github.com/carlosddsilva/zenith-batuque
-#   Reference: refs/heads/main
-#   Compose path: docker-compose.yml
+# Zenith Batuque — stack para Portainer com Traefik
+# Domínio: music.zenithsolution.app
 services:
   batuque:
     build:
@@ -11,25 +8,28 @@ services:
     image: zenith-batuque:${BATUQUE_VERSION:-1.1.0}
     container_name: zenith-batuque
     restart: unless-stopped
-    ports:
-      - "${BATUQUE_PORT:-8085}:80"
     environment:
       - TZ=America/Cuiaba
-    deploy:
-      resources:
-        limits:
-          memory: 128M
-    # Se usar Traefik, comente "ports" acima e descomente as linhas abaixo
-    # (troque o domínio e o nome da rede pelos seus):
-    # labels:
-    #   - traefik.enable=true
-    #   - traefik.http.routers.batuque.rule=Host(`batuque.seudominio.com.br`)
-    #   - traefik.http.routers.batuque.entrypoints=websecure
-    #   - traefik.http.routers.batuque.tls.certresolver=letsencrypt
-    #   - traefik.http.services.batuque.loadbalancer.server.port=80
-    # networks:
-    #   - proxy
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      # HTTPS
+      - traefik.http.routers.batuque.rule=Host(`${BATUQUE_DOMAIN:-music.zenithsolution.app}`)
+      - traefik.http.routers.batuque.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}
+      - traefik.http.routers.batuque.tls=true
+      - traefik.http.routers.batuque.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.routers.batuque.service=batuque
+      - traefik.http.services.batuque.loadbalancer.server.port=80
+      # HTTP -> HTTPS
+      - traefik.http.routers.batuque-http.rule=Host(`${BATUQUE_DOMAIN:-music.zenithsolution.app}`)
+      - traefik.http.routers.batuque-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}
+      - traefik.http.routers.batuque-http.middlewares=batuque-https
+      - traefik.http.middlewares.batuque-https.redirectscheme.scheme=https
+      - traefik.http.middlewares.batuque-https.redirectscheme.permanent=true
 
-# networks:
-#   proxy:
-#     external: true
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}

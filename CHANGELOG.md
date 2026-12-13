@@ -1,7 +1,7 @@
 # Changelog
 
 ## v1.1.0 — 2026-12-12
-- Deploy em container: Dockerfile (Nginx), configuração com cache e Range, docker-compose para Portainer
+- Deploy em container: Dockerfile (Nginx), configuração com cache e Range, stack para Portainer com Traefik em music.zenithsolution.app
 - DEPLOY.md com o passo a passo da stack
 
 ## v1.0.0 — 2026-12-12

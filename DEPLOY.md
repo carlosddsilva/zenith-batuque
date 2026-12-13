@@ -14,21 +14,22 @@ Portainer → **Stacks** → **Add stack** → **Repository**
 | Compose path | `docker-compose.yml` |
 | Authentication | ligado: usuário do GitHub + Personal Access Token (o repositório é privado; o token precisa de leitura do repositório) |
 
-Variáveis de ambiente (opcionais):
+Variáveis de ambiente (opcionais; os padrões já servem se o seu Traefik usar esses nomes):
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `BATUQUE_PORT` | `8085` | porta no servidor |
+| `BATUQUE_DOMAIN` | `music.zenithsolution.app` | domínio |
+| `TRAEFIK_NETWORK` | `traefik` | rede externa do Traefik |
+| `TRAEFIK_ENTRYPOINT_HTTPS` | `websecure` | entrypoint 443 |
+| `TRAEFIK_ENTRYPOINT_HTTP` | `web` | entrypoint 80 (redireciona para HTTPS) |
+| `TRAEFIK_CERTRESOLVER` | `letsencrypt` | certresolver do Let's Encrypt |
 | `BATUQUE_VERSION` | `1.1.0` | nome da imagem gerada |
 
-Clique em **Deploy the stack**. O Portainer clona o repositório, constrói a imagem (`Dockerfile`) e sobe o container.
+Clique em **Deploy the stack**. O Portainer clona o repositório, constrói a imagem e o Traefik publica em `https://music.zenithsolution.app` com certificado automático.
 
-## 2. HTTPS (obrigatório para o PWA)
+## 2. DNS
 
-O service worker, a instalação do app e o modo offline só funcionam em HTTPS. Coloque o container atrás do seu proxy reverso:
-
-- **Nginx Proxy Manager:** novo Proxy Host apontando para `IP_DO_SERVIDOR:8085`, com SSL Let's Encrypt.
-- **Traefik:** use as labels comentadas no `docker-compose.yml` e remova `ports`.
+Crie um registro **A** `music.zenithsolution.app` apontando para o IP do servidor do Traefik (no Cloudflare, deixe em "DNS only" até o certificado sair).
 
 ## 3. Atualizar
 
