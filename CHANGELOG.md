@@ -2,6 +2,7 @@
 
 ## v1.1.0 — 2026-12-12
 - Deploy em container: Dockerfile (Nginx), configuração com cache e Range, stack para Portainer com Traefik em music.zenithsolution.app
+- GitHub Actions publica a imagem em ghcr.io/carlosddsilva/zenith-batuque a cada push
 - DEPLOY.md com o passo a passo da stack
 
 ## v1.0.0 — 2026-12-12

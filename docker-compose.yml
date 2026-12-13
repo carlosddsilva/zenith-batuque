@@ -1,8 +1,7 @@
 # Zenith Batuque — stack para Portainer com Traefik (music.zenithsolution.app)
 services:
   batuque:
-    build: .
-    image: zenith-batuque:latest
+    image: ghcr.io/carlosddsilva/zenith-batuque:latest
     container_name: zenith-batuque
     restart: unless-stopped
     networks:
