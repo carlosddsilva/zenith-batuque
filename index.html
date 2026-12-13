@@ -188,6 +188,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
       <b id="simChord">—</b><span id="simInfo"></span>
       <label id="scL"><input type="checkbox" class="sw" id="scale" checked><span id="scT">Escala do tom</span></label>
       <label id="pwrL" hidden><input type="checkbox" class="sw" id="power">Power chord</label>
+      <a id="gtLink" hidden href="guitarra.html" style="font-weight:800;color:var(--red)">Escola de guitarra: tablaturas, base, solo e exercícios →</a>
     </div>
   </div>
   <style>
@@ -249,6 +250,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
       <a href="harpa.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Harpa Cristã</span></a>
       <a href="campo.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg><span>Campo harmônico</span></a>
       <a href="penta.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><circle cx="15" cy="14" r="1.8" fill="currentColor"/></svg><span>Pentatônicas</span></a>
+      <a href="guitarra.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4l-7 7"/><path d="M13 11c-1-1-3-1-4 0l-1 2-3 1c-2 1-2 4 0 6s5 2 6 0l1-3 2-1c1-1 1-3-1-5z"/><path d="M9 15l1 1"/></svg><span>Escola de guitarra</span></a>
       <a href="violao-ritmos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6M17 7l-6.5 6.5"/><path d="M10.5 13.5a4 4 0 1 0-1 4.5 3 3 0 0 0 4-4 4 4 0 0 0-3-.5z"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg><span>Ritmos no violão</span></a>
       <a href="trilha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="8" r="1.8" fill="currentColor"/><path d="M18 3l3 2-3 2"/></svg><span>Trilhas</span></a>
       <a href="afinador.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Afinador e microfone</span></a>
@@ -972,23 +974,28 @@ function drawKb(c){
   $('#kbm').innerHTML=h;
   $('#simInfo').textContent='Notas do acorde: '+c.iv.map(i=>tn[(c.root+i)%12]).join(' – ');
 }
-const X0=46,FW=54,sy=i=>30+(5-i)*32;
+const X0=46,sy=i=>30+(5-i)*32;let FW=54,NFR=12;
 function buildFb(){
-  let h='<rect x="'+X0+'" y="14" width="'+12*FW+'" height="192" rx="4" fill="#3d2b1f"/>';
-  for(const f of [3,5,7,9])h+='<circle cx="'+(X0+(f-.5)*FW)+'" cy="110" r="7" fill="#6e5544"/>';
-  h+='<circle cx="'+(X0+11.5*FW)+'" cy="78" r="7" fill="#6e5544"/><circle cx="'+(X0+11.5*FW)+'" cy="142" r="7" fill="#6e5544"/>';
-  for(let f=1;f<=12;f++)h+='<line x1="'+(X0+f*FW)+'" y1="14" x2="'+(X0+f*FW)+'" y2="206" stroke="#b9b9c0" stroke-width="2.5"/>';
+  const g=mode==='guitarra';NFR=g?22:12;FW=g?40:54;const W=X0+NFR*FW+12;
+  $('#fb').setAttribute('viewBox','0 0 '+W+' 230');$('#fb').setAttribute('aria-label',g?'Braço da guitarra (22 casas) com o desenho do acorde':'Braço do violão com o desenho do acorde');
+  $('#fb').style.minWidth=g?'860px':'';
+  let h='<rect x="'+X0+'" y="14" width="'+NFR*FW+'" height="192" rx="4" fill="'+(g?'#231a16':'#3d2b1f')+'"/>';
+  const inl=g?[3,5,7,9,15,17,19,21]:[3,5,7,9];
+  for(const f of inl)h+=g?'<rect x="'+(X0+(f-.5)*FW-9)+'" y="96" width="18" height="28" rx="3" fill="#d9d2c3" opacity=".75"/>':'<circle cx="'+(X0+(f-.5)*FW)+'" cy="110" r="7" fill="#6e5544"/>';
+  if(g){h+='<rect x="'+(X0+11.5*FW-9)+'" y="64" width="18" height="28" rx="3" fill="#d9d2c3" opacity=".75"/><rect x="'+(X0+11.5*FW-9)+'" y="128" width="18" height="28" rx="3" fill="#d9d2c3" opacity=".75"/>'}
+  else h+='<circle cx="'+(X0+11.5*FW)+'" cy="78" r="7" fill="#6e5544"/><circle cx="'+(X0+11.5*FW)+'" cy="142" r="7" fill="#6e5544"/>';
+  for(let f=1;f<=NFR;f++)h+='<line x1="'+(X0+f*FW)+'" y1="14" x2="'+(X0+f*FW)+'" y2="206" stroke="#b9b9c0" stroke-width="'+(g?2:2.5)+'"/>';
   h+='<rect x="'+(X0-4)+'" y="12" width="7" height="196" fill="#efe9dc"/>';
-  for(const f of [1,3,5,7,9,12])h+='<text class="fn" x="'+(X0+(f-.5)*FW)+'" y="224">'+f+'</text>';
-  for(let i=0;i<6;i++)h+='<line class="str" x1="'+(X0-34)+'" y1="'+sy(i)+'" x2="'+(X0+12*FW)+'" y2="'+sy(i)+'" stroke-width="'+(1+(5-i)*.45)+'"/><text class="sn" x="0" y="'+(sy(i)+4)+'">'+NOTES[TUN[i]%12]+'</text>';
+  for(const f of (g?[1,3,5,7,9,12,15,17,19,21]:[1,3,5,7,9,12]))h+='<text class="fn" x="'+(X0+(f-.5)*FW)+'" y="224">'+f+'</text>';
+  for(let i=0;i<6;i++)h+='<line class="str" x1="'+(X0-34)+'" y1="'+sy(i)+'" x2="'+(X0+NFR*FW)+'" y2="'+sy(i)+'" stroke-width="'+(g?(.8+(5-i)*.35):(1+(5-i)*.45))+'"/><text class="sn" x="0" y="'+(sy(i)+4)+'">'+NOTES[TUN[i]%12]+'</text>';
   h+='<g id="fbm"></g>';
-  for(let i=0;i<6;i++)for(let f=0;f<=12;f++)h+='<rect class="hz" data-s="'+i+'" data-f="'+f+'" x="'+(f?X0+(f-1)*FW:X0-34)+'" y="'+(sy(i)-16)+'" width="'+(f?FW:34)+'" height="32"/>';
+  for(let i=0;i<6;i++)for(let f=0;f<=NFR;f++)h+='<rect class="hz" data-s="'+i+'" data-f="'+f+'" x="'+(f?X0+(f-1)*FW:X0-34)+'" y="'+(sy(i)-16)+'" width="'+(f?FW:34)+'" height="32"/>';
   $('#fb').innerHTML=h;
 }
 function drawFb(c){
   const sh=shape(c),sc=scaleSet(),used=new Set(),tn=tones(c);let h='';
   sh.forEach((f,i)=>{if(f!=null)used.add(i+':'+f)});
-  if(opt.scale)for(let i=0;i<6;i++)for(let f=0;f<=12;f++)if(sc.includes((TUN[i]+f)%12)&&!used.has(i+':'+f))h+='<circle class="sc" cx="'+(f?X0+(f-.5)*FW:X0-20)+'" cy="'+sy(i)+'" r="5"/>';
+  if(opt.scale)for(let i=0;i<6;i++)for(let f=0;f<=NFR;f++)if(sc.includes((TUN[i]+f)%12)&&!used.has(i+':'+f))h+='<circle class="sc" cx="'+(f?X0+(f-.5)*FW:X0-20)+'" cy="'+sy(i)+'" r="5"/>';
   const fr=sh.filter(f=>f>0),mn=fr.length?Math.min(...fr):0,bar=sh.map((f,i)=>f===mn?i:-1).filter(i=>i>=0);
   const barre=mn>0&&bar.length>=3;
   if(barre){const a=Math.min(...bar),b=Math.max(...bar);h+='<rect class="barre" x="'+(X0+(mn-.5)*FW-10)+'" y="'+(sy(b)-10)+'" width="20" height="'+(sy(a)-sy(b)+20)+'" rx="10"/>'}
@@ -1012,7 +1019,8 @@ function setMode(m){
   const v=m==='violao'||m==='guitarra'?'cordas':m;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   $('#simbar').hidden=m==='bateria';$('#pwrL').hidden=m!=='guitarra';
-  $('#scT').textContent=m==='guitarra'?'Pentatônica do tom':'Escala do tom';
+  $('#scT').textContent=m==='guitarra'?'Pentatônica do tom (braço todo)':'Escala do tom';
+  buildFb();$('#gtLink').hidden=m!=='guitarra';
   if(MI[m]){opt.inst=MI[m];$('#inst').value=opt.inst}
   renderGrid();updateSim();if(cur)save();
 }

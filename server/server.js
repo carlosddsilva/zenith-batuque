@@ -155,13 +155,13 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'outros'];
 
 /* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
 let TRILHAS = [];
 function loadTrilhas() { try { TRILHAS = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'trilhas.json'), 'utf8')).trilhas.map(t => ({ id: t.id, nome: t.nome, instrumento: t.instrumento, licoes: t.licoes.map(l => l.id) })); } catch (e) { TRILHAS = []; } }
 loadTrilhas();
-const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica' };
+const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)' };
 function ativ(uid) { const a = db.atividades[uid] = db.atividades[uid] || {}; a.licoes = a.licoes || {}; a.treinos = a.treinos || {}; a.certificados = a.certificados || {}; return a; }
 function trilhaResumo(uid) {
   const a = db.atividades[uid] || {}, L = a.licoes || {};

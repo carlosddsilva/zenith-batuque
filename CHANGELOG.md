@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.4.0 — 2026-12-13
+Guitarra com aula própria:
+- Página principal, modo Guitarra: braço de guitarra com 22 casas, marcações e a pentatônica no braço todo, com link para a Escola de guitarra
+- Nova "Escola de guitarra" (Academia):
+  - Do violão à guitarra: palheta, timbre, abafamento, o papel da guitarra na banda e como ler tablatura
+  - Guitarra base: power chords na 6ª e 5ª corda, palm mute, galope, tríades de louvor, arpejo com eco, funk e hino na guitarra
+  - Solo: técnicas (hammer-on, pull-off, slide, bend, vibrato), pentatônica de Lá menor, escala de Sol maior e 5 licks
+  - Exercícios com meta de andamento: aranha cromática, palhetada alternada, legato, pulo de cordas, sequência de 3, abafado com acentos e troca de power chords; o app guarda o andamento de cada aluno
+  - Tablatura que toca: som de guitarra limpo, crunch ou distorção, eco, metrônomo, repetir, contagem, ritmo nas hastes, H/P, slide, bend, vibrato e PM
+  - Braço de 22 casas mostrando as notas da tablatura enquanto toca
+  - Mapa do braço: escalas (pentatônicas, blues, maior, menor) e todas as notas em qualquer tom, e teste "encontre a nota no braço"
+- Nova trilha com certificado: "Guitarra para quem já toca violão" (8 lições)
+- Painel do professor mostra os treinos de guitarra e o tempo de estudo em Guitarra e Ritmos no violão
+
 ## v3.3.0 — 2026-12-13
 - Nova área "Ritmos no violão" (Academia): os 14 ritmos do guia — dedilhado 6/8, arpejo 4/4, valsa, marcha 2/4, valsa em arpejo, guarânia, marcha-rancho, canção, balada, jovem, valsa rancheira, dedilhados nº 2 e nº 3 e country
 - Braço do violão animado: mão esquerda com o desenho do acorde e os dedos, aviso do próximo acorde, mão direita com polegar (P), dedos (i, m, a) e batidas ↓ ↑, cordas vibrando
