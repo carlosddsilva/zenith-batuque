@@ -1,4 +1,4 @@
-const C='batuque-v11';
+const C='batuque-v12';
 const STATIC=['icon.svg','manifest.json','harpa-core.js'];
 const MIDI=Array.from({length:640},(_,i)=>'harpa/midi/'+String(i+1).padStart(3,'0')+'.mid');
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all([...STATIC,'harpa/indice.json',...MIDI].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});

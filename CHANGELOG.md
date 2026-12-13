@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.0 — 2026-12-13
+- Novas progressões com o 6º grau nos backing tracks
+  - Ritmos: Anos 50 I–vi–ii–V, Pop vi–IV–I–V, Louvor I–IV–vi–V, Deceptiva I–IV–V–vi, Hino I–IV–I–vi–ii–V7, Menor i–VI–iv–V7, Menor i–iv–VI–V7
+  - Pentatônicas (maior): Anos 50, Pop vi–IV–I–V, Deceptiva, Hino; (menor): i–VI–iv–V, i–iv–VI–V, Épico i–VI–VII–i
+
 ## v1.4.0 — 2026-12-13
 - Harpa Cristã Cifrada: cifra e partitura de cada um dos 640 hinos em imagem própria (harpa/cifras/NNN.webp), recortadas do livro completo
 - Aba "Cifra e partitura" mostra só o hino selecionado; arranjos de piano, bateria e contrabaixo mostram só as páginas daquele hino
