@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola Harpa Cristã — Batuque</title>
+<meta name="claude:search" content="Escola de música para aprender os hinos da Harpa Cristã: escolha o hino pelo número ou nome, ouça o MIDI com controle de velocidade e tom, silencie a melodia ou o baixo para tocar junto, veja a cifra gerada, as notas caindo no teclado, o acorde no braço do violão e a partitura. Parece um player de estudo estilo Synthesia com trilha de níveis e progresso.">
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#111113);--ink:light-dark(#151515,#f2f1ed);--mut:light-dark(#66655f,#9b9a95);--pan:light-dark(#fff,#1b1b1f);--line:light-dark(#e3e1da,#2b2b31);--cell:light-dark(#ecebe5,#25252b);--red:#e23b2e;--yel:#ffcf33;--blu:#4cc9f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2{font-weight:900;line-height:1.05;margin:0}
+.scroll{overflow-x:auto}
+.sw{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--cell);position:relative;cursor:pointer;flex:none;border:1px solid var(--line);margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.sw:checked{background:var(--red)}.sw:checked::after{left:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc((100vw - 1240px)/2));flex-wrap:wrap}
+.back{color:#fff;text-decoration:none;font-weight:700;border:2px solid rgba(255,255,255,.55);border-radius:12px;padding:8px 12px;min-height:44px;display:flex;align-items:center}
+.brand{margin-inline-end:auto;line-height:1.15}
+.brand b{display:block;font-size:22px;font-weight:900}
+.brand small{opacity:.85;font-size:13px}
+.ghost{border:2px solid rgba(255,255,255,.7);background:#fff;color:var(--red);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
+.banner{max-width:1240px;margin:16px auto 0;padding:0 16px}
+.banner div{background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.banner p{margin:0;flex:1 1 380px}
+.banner b{font-size:20px;display:block;margin-bottom:4px}
+.banner button{background:var(--yel);color:#151515;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:800}
+.stat{font-size:13px;color:var(--mut);max-width:1240px;margin:10px auto 0;padding:0 16px}
+</style>
+<header class="bar">
+  <a class="back" href="index.html">← Batuque</a>
+  <div class="brand"><small>Gospel › Harpa Cristã</small><b>Escola Harpa Cristã</b></div>
+  <a class="back" href="campo.html">Campo harmônico</a>
+  <button class="ghost" id="imp">Importar arquivos</button>
+  <input type="file" id="file" multiple accept=".zip,.mid,.midi,.pdf" hidden>
+</header>
+<section class="banner" id="banner" hidden>
+  <div>
+    <p><b>Comece importando os hinos</b>Selecione o .zip com os 640 MIDIs e os PDFs de partitura (piano, bateria, contrabaixo, violão). Os arquivos ficam guardados só neste aparelho.</p>
+    <button id="imp2">Escolher arquivos</button>
+  </div>
+</section>
+<p class="stat" id="stat"></p>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.wrap{grid-template-columns:330px minmax(0,1fr)}}
+.lib{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+@media(min-width:980px){.lib{position:sticky;top:90px;max-height:calc(100vh - 106px)}}
+.lib h2{font-size:20px}
+.trail{display:grid;gap:6px}
+.lv{border:0;background:var(--cell);border-radius:12px;padding:8px 10px;text-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;font-weight:700}
+.lv small{font-weight:500;color:var(--mut)}
+.lv i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:block}
+.lv i span{display:block;height:100%;background:var(--red)}
+.lv[aria-pressed=true]{outline:2px solid var(--red)}
+.lib input[type=search]{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;min-height:34px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{overflow:auto;display:grid;gap:2px;max-height:420px;align-content:start}
+@media(min-width:980px){.list{max-height:none}}
+.it{border:0;background:none;text-align:start;padding:8px 10px;border-radius:12px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 8px;align-items:center;min-height:52px}
+.it:hover{background:var(--cell)}
+.it[aria-current=true]{background:var(--red);color:#fff}
+.it b{font-size:15px;font-weight:900}
+.it span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{grid-column:2;font-size:12px;opacity:.7}
+.it em{grid-row:1/3;grid-column:3;font-style:normal;font-size:12px;font-weight:800}
+.dots{letter-spacing:1px}
+</style>
+<main class="wrap">
+<aside class="lib">
+  <h2>Sua trilha</h2>
+  <div class="trail" id="trail"></div>
+  <input type="search" id="q" placeholder="Número ou nome do hino" aria-label="Buscar hino">
+  <div class="chips" id="flt"></div>
+  <div class="list" id="list"></div>
+</aside>
+
+<style>
+.player{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.fam{margin:0 0 4px;color:var(--red);font-weight:800;font-size:14px}
+.head h1{font-size:clamp(30px,4.6vw,48px)}
+.head h1 input{font:inherit;width:100%;border:2px solid var(--red);border-radius:10px;padding:2px 8px;background:var(--bg)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meta span{background:var(--cell);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.chord{background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;min-width:140px;text-align:center}
+.chord small{display:block;font-size:13px;opacity:.7}
+.chord b{display:block;font-size:42px;font-weight:900;line-height:1.1}
+.stb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stb button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px}
+.stb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stb span{font-size:13px;color:var(--mut);margin-inline-start:auto}
+.tp{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.play{width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:26px;height:26px}
+.sm{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 12px;font-weight:700}
+.pos{font-size:14px;color:var(--mut);white-space:nowrap}.pos b{color:var(--ink);font-size:18px}
+.tp input[type=range]{flex:1 1 200px;accent-color:var(--red)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;font-weight:600;background:var(--cell);border-radius:16px;padding:12px 14px}
+.ctl label,.ctl .g{display:flex;gap:8px;align-items:center;min-height:40px}
+.ctl input[type=range]{width:150px;accent-color:var(--red)}
+.ctl input[type=number]{width:62px;font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.ctl output{font-weight:800;min-width:2ch;text-align:center}
+.ctl .g button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:900;font-size:18px}
+.voices{display:grid;gap:8px}
+.vr{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,140px);gap:10px;align-items:center;font-size:14px;font-weight:700}
+.vr i{width:14px;height:14px;border-radius:4px}
+.vr input,.voices input[type=range]{accent-color:var(--red);width:100%}
+.vr select,.pdfb select{font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.pre{display:flex;gap:6px;flex-wrap:wrap}
+.pre button{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;padding:0 12px;font-weight:700;font-size:13px}
+.pre button.on{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:600px){.player{padding:14px}.vr{grid-template-columns:auto minmax(0,1fr)}.vr select{grid-column:2}}
+</style>
+<section class="player">
+  <div class="head">
+    <div>
+      <p class="fam" id="hnum">Hino</p>
+      <h1 id="htit">Escolha um hino</h1>
+      <div class="meta" id="hmeta"></div>
+    </div>
+    <div class="chord"><small>Acorde</small><b id="chNow">—</b><small id="chNext"></small></div>
+  </div>
+  <div class="stb">
+    <button id="fav" aria-pressed="false">☆ Favorito</button>
+    <button data-st="estudando" aria-pressed="false">Estudando</button>
+    <button data-st="aprendido" aria-pressed="false">Aprendi</button>
+    <button id="ren">Dar nome</button>
+    <span id="ptime"></span>
+  </div>
+  <div class="tp">
+    <button class="play" id="play" aria-label="Tocar"><svg id="picon" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+    <button class="sm" id="rst">Do início</button>
+    <div class="pos"><b id="pbar">1</b> / <span id="pbars">–</span> compassos</div>
+    <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Posição no hino">
+  </div>
+  <div class="ctl">
+    <label>Velocidade <input type="range" id="spd" min="40" max="150" step="5" value="100"> <output id="spdv">100%</output></label>
+    <div class="g">Tom <button id="tm" aria-label="Baixar meio tom">−</button><output id="trv">0</output><button id="tp" aria-label="Subir meio tom">+</button></div>
+    <label><input type="checkbox" class="sw" id="cin" checked>Contagem</label>
+    <label><input type="checkbox" class="sw" id="met">Metrônomo</label>
+    <label><input type="checkbox" class="sw" id="drm">Bateria</label>
+    <label><input type="checkbox" class="sw" id="lp">Repetir do compasso <input type="number" id="la" value="1" min="1"> ao <input type="number" id="lb" value="4" min="1"></label>
+  </div>
+  <div class="voices">
+    <div class="vr"><i style="background:var(--red)"></i><label for="vS">Melodia (soprano)</label><select id="tS" aria-label="Timbre da melodia"><option value="piano">Piano</option><option value="flauta">Flauta</option><option value="orgao">Órgão</option><option value="coral">Coral</option></select></div>
+    <input type="range" id="vS" min="0" max="1" step=".05" value="1" aria-label="Volume da melodia">
+    <div class="vr"><i style="background:var(--yel)"></i><label for="vM">Contralto e tenor</label><select id="tM" aria-label="Timbre das vozes do meio"><option value="piano">Piano</option><option value="orgao">Órgão</option><option value="coral">Coral</option></select></div>
+    <input type="range" id="vM" min="0" max="1" step=".05" value=".8" aria-label="Volume das vozes do meio">
+    <div class="vr"><i style="background:var(--blu)"></i><label for="vB">Baixo</label><select id="tB" aria-label="Timbre do baixo"><option value="piano">Piano</option><option value="baixo">Contrabaixo</option><option value="orgao">Órgão</option></select></div>
+    <input type="range" id="vB" min="0" max="1" step=".05" value=".9" aria-label="Volume do baixo">
+    <div class="pre" id="pre">
+      <button data-p="all" class="on">Ouvir tudo</button>
+      <button data-p="mel">Eu toco a melodia</button>
+      <button data-p="bai">Eu toco o baixo</button>
+      <button data-p="acc">Eu faço o acompanhamento (só a melodia toca)</button>
+    </div>
+  </div>
+
+<style>
+.tabs{display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:14px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;min-height:44px;font-weight:800;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--pan);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.vw{display:none}.vw.on{display:block}
+.note{font-size:13px;color:var(--mut);margin:0 0 10px}
+.cifra{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.ms{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:64px;padding:6px 8px;text-align:start;display:flex;flex-direction:column;gap:2px}
+.ms small{font-size:11px;color:var(--mut);font-weight:700}
+.ms b{font-size:17px;font-weight:900;line-height:1.15}
+.ms.lp{border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
+.ms.on{background:var(--yel);color:#151515;border-color:var(--yel)}.ms.on small{color:#151515}
+.stage{background:#1d1d24;border-radius:16px;padding:12px;color:#f1f0ec}
+.kbw{min-width:760px;position:relative}
+#roll{display:block;width:100%;height:230px;background:#141418;border-radius:10px 10px 0 0}
+#kb{display:block;width:100%;height:auto}
+.wk{fill:#f4f3ef;stroke:#1d1d24;stroke-width:1.5}.bk{fill:#151515}
+.wk.kS,.bk.kS{fill:#e23b2e}.wk.kM,.bk.kM{fill:#ffcf33}.wk.kB,.bk.kB{fill:#4cc9f0}
+.kl{font:700 11px Archivo,sans-serif;fill:#8a8984;text-anchor:middle;pointer-events:none}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:#c9c8c2}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+#fb{display:block;width:100%;min-width:620px;height:auto}
+.mk,.sc,.barre,.mx{pointer-events:none}
+.mk circle{fill:#ffcf33}.mk.root circle{fill:#e23b2e}
+.mk text{font:800 12px Archivo,sans-serif;fill:#151515;text-anchor:middle}.mk.root text{fill:#fff}
+.mk.open circle{fill:#1d1d24;stroke:#ffcf33;stroke-width:3}.mk.open text{fill:#ffcf33}.mk.open.root circle{stroke:#e23b2e}.mk.open.root text{fill:#ff8a80}
+.barre{fill:#ffcf33;opacity:.45}.mx{fill:#ff8a80;font:800 18px Archivo,sans-serif;text-anchor:middle}
+.str{stroke:#d9d4c7}.fn,.sn{font:700 12px Archivo,sans-serif;fill:#a9a8a3}.fn{text-anchor:middle}
+.fbi{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;margin-top:10px}
+.fbi b{font-size:26px;font-weight:900}
+.fbi span{color:#c9c8c2;font-size:14px}
+.pdfb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pdfb .sm{min-height:40px}
+.pdfw{background:#fff;border-radius:12px;overflow:auto;max-height:80vh;border:1px solid var(--line)}
+#pdf{display:block;width:100%;height:auto}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+</style>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="cifra" aria-selected="true">Cifra</button>
+    <button role="tab" data-t="teclado" aria-selected="false">Teclado</button>
+    <button role="tab" data-t="violao" aria-selected="false">Violão</button>
+    <button role="tab" data-t="partitura" aria-selected="false">Partitura</button>
+  </div>
+  <div class="vw on" data-v="cifra">
+    <p class="note">Cifra gerada automaticamente a partir do MIDI, compasso a compasso. Confira com a partitura. Toque num compasso para ir até ele.</p>
+    <div class="cifra" id="cifra"></div>
+  </div>
+  <div class="vw" data-v="teclado">
+    <div class="stage">
+      <div class="scroll"><div class="kbw"><canvas id="roll"></canvas><svg id="kb" viewBox="0 0 1015 150" role="img" aria-label="Teclado com as notas tocando"></svg></div></div>
+      <div class="leg"><span><i style="background:#e23b2e"></i>Melodia</span><span><i style="background:#ffcf33"></i>Contralto e tenor</span><span><i style="background:#4cc9f0"></i>Baixo</span><span>As notas descem até a tecla que você deve tocar.</span></div>
+    </div>
+  </div>
+  <div class="vw" data-v="violao">
+    <div class="stage">
+      <div class="scroll"><svg id="fb" viewBox="0 0 710 230" role="img" aria-label="Braço do violão com o acorde atual"></svg></div>
+      <div class="fbi"><b id="fbc">—</b><span id="fbs"></span></div>
+      <div class="fbi"><span id="bat"></span></div>
+    </div>
+  </div>
+  <div class="vw" data-v="partitura">
+    <div class="pdfb">
+      <select id="book" aria-label="Livro"><option value="pia">Piano / base</option><option value="bat">Bateria</option><option value="bai">Contrabaixo</option><option value="vio">Violão (cifras)</option></select>
+      <button class="sm" id="pprev">‹ Página</button><span id="ppg" class="pos"></span><button class="sm" id="pnext">Página ›</button>
+      <button class="sm" id="pmark">Esta página é o início do hino</button>
+    </div>
+    <div class="pdfw" id="pdfw"><div class="empty" id="pempty">Importe o PDF deste livro para ver a partitura aqui.</div><canvas id="pdf" hidden></canvas></div>
+  </div>
+</section>
+</main>
+
+<script src="harpa-core.js"></script>
+<script>
+{
+const META=[[1,6,8,"Bb",56,16,34,2],[2,6,8,"C",56,32,68,2],[3,4,4,"G",96,17,42,3],[4,6,8,"Bb",52,16,37,2],[5,6,8,"D",56,17,35,3],[6,3,2,"Ab",84,21,44,3],[7,4,4,"F",84,16,62,4],[8,4,4,"F",100,16,38,4],[9,6,8,"G",56,16,34,2],[10,4,4,"Eb",100,16,38,2],[11,4,4,"F",100,17,40,3],[12,4,4,"Bb",100,17,40,2],[13,3,4,"C",96,24,44,1],[14,4,4,"Ab",100,20,47,4],[15,4,4,"G",100,9,21,4],[16,6,8,"D",56,16,34,2],[17,6,8,"F",48,9,22,2],[18,4,4,"F",96,25,62,5],[19,3,2,"Bb",96,9,16,4],[20,4,4,"F",100,16,38,2],[21,4,4,"D",80,21,62,4],[22,4,4,"Ab",88,16,43,5],[23,2,2,"D",88,16,22,5],[24,4,4,"G",100,21,50,4],[25,4,4,"C",120,1,0,0],[26,6,8,"C",48,17,42,1],[27,4,2,"Ab",92,11,28,5],[28,4,4,"Db",92,16,42,3],[29,3,4,"Ab",92,13,25,2],[30,3,4,"G",88,21,42,4],[31,4,4,"D",92,17,44,3],[32,6,8,"G",56,16,34,3],[33,2,2,"Ab",76,16,25,3],[34,4,4,"Bb",96,17,42,5],[35,4,2,"G",96,17,42,2],[36,4,4,"D",96,16,39,2],[37,4,4,"Ab",100,16,38,3],[38,4,4,"A",100,25,59,5],[39,4,2,"D",88,24,65,3],[40,4,4,"F",84,12,34,4],[41,4,4,"C",92,17,44,5],[42,3,4,"Ab",100,24,43,4],[43,4,4,"Eb",100,25,59,3],[44,6,4,"G",92,25,97,3],[45,4,4,"F",100,16,38,3],[46,4,4,"Bb",100,17,40,5],[47,4,4,"D",92,12,31,4],[48,4,2,"Ab",100,17,40,4],[49,3,4,"G",100,25,44,1],[50,2,4,"Ab",92,32,42,4],[51,4,4,"F",92,12,31,5],[52,4,4,"D",92,16,42,3],[53,3,4,"Eb",92,25,48,1],[54,3,2,"C",84,17,35,3],[55,4,4,"Ab",100,17,40,3],[56,4,4,"F",100,24,58,3],[57,3,2,"Ab",96,17,31,4],[58,6,8,"C",52,32,73,1],[59,3,4,"G",92,9,17,2],[60,2,4,"F",96,31,38,2],[61,6,8,"Bb",56,16,34,1],[62,3,4,"A",96,17,31,3],[63,4,4,"Ab",100,33,79,5],[64,4,4,"G",92,15,38,2],[65,4,4,"A",100,16,38,5],[66,9,8,"A",76,17,39,3],[67,4,4,"D",96,16,40,4],[68,4,4,"Ab",100,16,38,5],[69,4,4,"G",100,17,40,1],[70,6,4,"Eb",100,16,58,3],[71,4,4,"F",96,16,39,4],[72,4,4,"D",100,32,77,1],[73,4,4,"C",100,24,57,1],[74,3,4,"D",108,28,46,3],[75,6,8,"Bb",52,24,55,1],[76,12,8,"Bb",88,16,43,3],[77,6,8,"C",72,32,53,2],[78,4,4,"Eb",96,17,42,5],[79,6,8,"Bb",56,24,51,4],[80,6,8,"C",56,16,34,1],[81,6,8,"D",56,21,44,1],[82,4,4,"G",96,17,42,5],[83,4,4,"Bb",100,17,40,4],[84,3,4,"G",96,21,39,2],[85,9,8,"Ab",66,17,46,4],[86,6,8,"G",60,17,34,2],[87,6,8,"F",60,16,32,1],[88,12,8,"Eb",96,17,42,4],[89,6,8,"Bb",60,24,48,1],[90,2,4,"Bb",92,17,22,2],[91,3,4,"A",96,25,46,1],[92,4,4,"Bb",96,13,32,3],[93,4,4,"G",100,32,76,4],[94,4,4,"A",100,17,40,5],[95,3,4,"Bb",96,13,24,2],[96,4,4,"Ab",100,16,38,3],[97,4,4,"F",88,9,24,5],[98,4,4,"E",84,17,49,1],[99,6,4,"Ab",168,20,42,4],[100,3,4,"C",88,31,63,1],[101,6,4,"Bb",84,19,81,4],[102,6,8,"A",60,16,32,4],[103,4,4,"Eb",96,17,42,2],[104,4,4,"Eb",96,17,42,5],[105,3,4,"G",96,17,31,2],[106,4,4,"G",96,9,22,2],[107,4,4,"Bb",100,16,38,2],[108,4,4,"C",100,16,38,1],[109,4,4,"D",100,16,38,4],[110,6,8,"C",56,17,36,1],[111,4,4,"A",100,17,40,3],[112,3,4,"G",100,17,30,2],[113,3,4,"Ab",96,21,39,4],[114,6,8,"Ab",56,16,34,3],[115,4,4,"Ab",96,17,42,2],[116,4,4,"F",96,17,42,3],[117,4,4,"Ab",100,17,40,5],[118,4,4,"Bb",100,16,38,4],[119,6,8,"E",56,24,51,2],[120,6,8,"C",44,12,32,1],[121,6,8,"G",56,16,34,2],[122,6,8,"G",52,16,37,1],[123,4,4,"Ab",100,17,40,4],[124,4,4,"G",100,16,38,3],[125,6,4,"C",168,32,69,5],[126,3,4,"Bb",100,17,29,5],[127,4,4,"G",96,16,39,4],[128,6,8,"Ab",56,25,53,4],[129,4,4,"F",96,16,39,1],[130,6,4,"G",168,24,51,5],[131,3,4,"Ab",92,29,56,4],[132,4,4,"Bb",100,33,78,5],[133,4,4,"Bb",100,17,41,3],[134,6,8,"E",66,16,29,2],[135,3,4,"Bb",96,28,52,5],[136,6,4,"F",168,16,34,2],[137,4,4,"F",96,17,42,4],[138,6,8,"Eb",56,24,51,3],[139,4,4,"C",96,17,42,3],[140,3,4,"Ab",100,20,35,3],[141,3,4,"Eb",84,17,36,2],[142,9,4,"C",156,21,72,5],[143,4,4,"A",96,17,42,4],[144,4,4,"Bb",100,18,43,3],[145,6,8,"Db",56,30,64,1],[146,6,8,"G",56,24,51,3],[147,4,4,"C",100,16,38,2],[148,3,4,"Eb",168,32,34,1],[149,4,4,"G",100,17,40,5],[150,6,8,"Eb",56,16,34,3],[151,6,8,"Eb",56,32,68,2],[152,4,4,"Ab",100,17,40,3],[153,6,8,"F",53,33,74,2],[154,3,4,"C",66,17,45,2],[155,4,4,"F",104,17,39,3],[156,6,8,"G",56,24,51,2],[157,4,4,"G",100,17,40,3],[158,6,8,"D",52,16,37,3],[159,4,4,"F",100,33,78,5],[160,4,4,"Ab",96,17,42,3],[161,4,4,"F",96,16,39,3],[162,4,4,"F",76,17,53,5],[163,3,4,"F",168,34,36,5],[164,4,4,"G",100,16,38,5],[165,6,8,"F",66,25,45,2],[166,4,4,"Bb",96,18,44,2],[167,4,4,"F",96,17,41,5],[168,4,4,"G",96,24,59,5],[169,4,4,"D",96,16,39,1],[170,4,4,"G",96,16,39,3],[171,4,4,"Bb",100,16,38,4],[172,4,4,"G",100,17,40,4],[173,4,4,"Eb",96,17,42,4],[174,2,4,"F",100,32,38,1],[175,4,4,"Eb",84,17,47,4],[176,4,4,"C",75,14,45,3],[177,3,4,"G",96,16,30,2],[178,6,8,"Bb",60,16,32,5],[179,4,4,"C",96,16,40,2],[180,3,8,"G",150,33,39,4],[181,4,4,"E",96,16,40,2],[182,4,4,"Bb",96,21,51,5],[183,4,4,"F",100,21,50,5],[184,4,4,"Eb",75,17,54,2],[185,3,4,"F",80,14,32,1],[186,6,8,"F",56,17,36,2],[187,6,8,"F",56,16,34,1],[188,6,8,"G",56,17,36,1],[189,4,4,"Ab",96,16,39,2],[190,4,4,"G",96,25,62,1],[191,6,8,"C",56,17,36,1],[192,4,4,"Eb",75,17,54,5],[193,12,8,"F",72,17,55,3],[194,4,4,"F",100,24,57,5],[195,4,4,"D",66,14,49,3],[196,6,8,"C",52,25,57,2],[197,4,4,"E",96,17,42,2],[198,6,8,"F",59,49,99,1],[199,3,4,"F",88,14,28,1],[200,4,4,"F",75,16,50,1],[201,6,8,"G",60,21,42,2],[202,4,4,"C",96,17,42,4],[203,4,4,"C",96,9,22,1],[204,6,4,"Eb",156,24,55,3],[205,3,4,"Bb",92,33,63,2],[206,4,4,"F",60,17,70,3],[207,4,4,"D",92,17,44,1],[208,4,4,"Eb",92,17,44,5],[209,4,4,"Ab",96,16,40,4],[210,4,4,"G",96,17,42,3],[211,9,8,"D",66,17,45,2],[212,4,4,"Bb",96,31,77,3],[213,3,4,"C",96,17,32,1],[214,4,4,"F",75,17,54,1],[215,4,4,"Ab",92,16,41,3],[216,4,4,"F",100,16,38,5],[217,6,8,"A",56,16,34,1],[218,6,8,"F",56,16,34,1],[219,4,4,"Eb",96,25,62,3],[220,4,4,"Bb",100,17,40,5],[221,6,8,"Eb",60,16,32,1],[222,6,8,"Eb",50,16,38,3],[223,4,4,"Ab",96,17,42,5],[224,4,4,"D",96,24,60,5],[225,4,4,"Ab",96,17,42,5],[226,4,4,"G",96,16,40,1],[227,4,4,"Eb",100,25,59,4],[228,3,4,"G",96,24,45,5],[229,4,4,"E",80,9,27,3],[230,4,4,"D",88,21,56,2],[231,4,4,"C",100,16,38,4],[232,4,4,"Bb",100,17,40,3],[233,3,4,"A",92,13,24,4],[234,3,4,"C",96,25,47,1],[235,6,8,"Ab",56,17,36,1],[236,4,4,"D",92,17,44,5],[237,4,4,"G",96,17,42,1],[238,2,2,"G",40,24,70,2],[239,6,8,"G",56,16,34,1],[240,6,4,"Db",168,22,48,4],[241,4,4,"C",96,16,40,3],[242,4,4,"D",96,17,42,4],[243,4,4,"Bb",100,17,40,4],[244,4,4,"Bb",100,17,40,1],[245,6,8,"G",56,16,34,2],[246,4,4,"G",96,17,42,2],[247,4,4,"Db",92,16,40,3],[248,4,4,"Eb",92,17,44,5],[249,6,8,"G",56,16,34,2],[250,12,8,"G",60,17,66,3],[251,3,4,"Eb",84,9,18,2],[252,4,4,"A",100,33,78,5],[253,12,8,"Ab",53,17,75,5],[254,4,4,"Ab",100,16,38,3],[255,4,4,"C",96,16,39,3],[256,4,4,"Ab",96,17,44,5],[257,3,4,"Bb",92,16,31,3],[258,6,8,"D",56,19,40,2],[259,4,4,"D",100,16,38,2],[260,4,4,"G",96,27,77,5],[261,6,4,"F",156,16,37,1],[262,4,4,"Bb",96,17,42,4],[263,4,4,"Bb",84,9,24,3],[264,9,8,"Ab",56,16,64,5],[265,4,4,"Ab",96,16,40,3],[266,6,8,"Ab",56,21,46,1],[267,3,4,"G",108,33,54,3],[268,4,4,"Eb",96,26,65,2],[269,3,4,"A",76,9,21,3],[270,6,8,"G",60,24,48,4],[271,3,4,"Ab",50,17,59,1],[272,4,4,"Bb",96,14,36,5],[273,4,4,"C",96,17,42,1],[274,6,8,"F",54,17,37,1],[275,4,4,"Bb",96,17,42,4],[276,6,8,"A",56,33,70,2],[277,4,4,"Ab",96,17,42,3],[278,4,4,"Ab",96,18,44,5],[279,6,8,"A",56,25,52,2],[280,4,4,"C",84,11,31,1],[281,4,4,"Ab",84,17,48,5],[282,2,4,"G",84,17,24,1],[283,6,4,"Ab",144,24,61,5],[284,6,4,"Eb",129,10,28,1],[285,6,4,"D",176,17,35,5],[286,6,8,"Ab",48,16,40,3],[287,4,4,"C",84,17,48,3],[288,4,4,"Bb",100,33,79,5],[289,6,8,"F",43,17,47,1],[290,6,8,"F",59,17,34,1],[291,6,8,"Bb",50,17,41,2],[292,4,4,"G",104,16,37,1],[293,6,8,"E",56,21,45,2],[294,6,8,"G",56,17,36,4],[295,4,4,"G",100,17,40,4],[296,6,4,"D",84,17,72,3],[297,4,4,"G",108,17,37,5],[298,4,4,"Bb",104,17,39,2],[299,4,4,"Ab",100,16,38,3],[300,4,4,"C",112,25,53,5],[301,4,4,"C",92,17,44,4],[302,4,4,"Eb",92,25,65,5],[303,4,4,"G",100,17,40,2],[304,12,8,"Ab",66,16,58,5],[305,4,4,"G",108,33,72,4],[306,4,4,"Bb",92,16,42,4],[307,3,4,"Ab",80,18,41,2],[308,4,4,"Ab",92,17,44,4],[309,4,4,"E",92,13,34,4],[310,4,4,"A",92,17,44,4],[311,6,8,"Bb",56,32,68,3],[312,3,4,"D",104,32,55,2],[313,4,4,"C",76,9,28,2],[314,4,4,"Eb",96,16,39,3],[315,4,4,"G",80,24,72,3],[316,4,4,"C",96,17,42,3],[317,4,4,"G",104,17,39,4],[318,4,4,"F",100,17,40,2],[319,4,4,"E",100,8,19,4],[320,4,4,"F",96,8,19,1],[321,4,4,"Db",96,8,20,5],[322,4,4,"D",84,17,48,5],[323,4,4,"Bb",96,17,42,4],[324,4,4,"F",92,17,44,4],[325,4,4,"Eb",96,17,42,5],[326,6,8,"C",44,28,79,3],[327,3,4,"F",80,13,28,3],[328,6,8,"G",84,21,30,4],[329,4,4,"Ab",84,12,34,3],[330,4,4,"C",84,17,48,5],[331,2,2,"Eb",52,14,32,1],[332,4,4,"F",96,17,41,4],[333,2,4,"D",76,16,25,1],[334,6,8,"F",56,25,53,1],[335,2,4,"G",76,12,19,1],[336,4,4,"F",66,13,46,3],[337,4,4,"D",92,12,31,3],[338,4,4,"F",96,17,42,5],[339,4,4,"Eb",92,16,41,3],[340,4,4,"Bb",100,17,40,4],[341,3,4,"Ab",84,15,31,2],[342,4,4,"D",96,17,42,5],[343,4,4,"Ab",92,17,44,1],[344,6,8,"Bb",44,20,54,2],[345,3,4,"F",84,16,37,1],[346,4,4,"Eb",96,17,42,4],[347,3,4,"F",92,9,17,1],[348,6,8,"Eb",52,33,76,3],[349,6,8,"Bb",56,24,51,3],[350,3,4,"Ab",80,29,65,3],[351,4,4,"F",96,16,39,5],[352,4,4,"D",92,9,23,4],[353,6,8,"F",56,25,53,4],[354,4,4,"C",84,10,27,1],[355,4,4,"G",96,32,79,4],[356,4,4,"F",100,16,38,1],[357,6,4,"Ab",100,16,58,5],[358,4,4,"F",112,17,35,1],[359,4,4,"Bb",96,17,42,4],[360,4,4,"D",100,16,38,1],[361,4,4,"Eb",96,20,49,5],[362,6,8,"Eb",48,25,62,2],[363,3,4,"F",84,9,19,1],[364,4,4,"Eb",96,21,52,5],[365,3,4,"G",92,9,17,1],[366,3,4,"Ab",84,25,52,1],[367,3,2,"A",84,10,21,2],[368,6,8,"G",64,33,62,2],[369,6,4,"Db",72,16,79,4],[370,3,8,"F",72,32,81,2],[371,4,4,"Ab",92,17,44,5],[372,4,4,"A",92,16,42,5],[373,4,4,"Bb",92,17,44,3],[374,3,8,"Bb",184,32,31,5],[375,9,8,"Ab",84,17,36,4],[376,4,4,"F",96,16,40,5],[377,6,8,"Ab",52,16,37,4],[378,4,4,"Db",96,16,39,3],[379,4,4,"Bb",96,16,40,4],[380,4,4,"G",80,17,50,5],[381,9,8,"C",52,16,55,1],[382,4,4,"F",84,16,45,2],[383,4,4,"C",96,21,52,5],[384,6,8,"Ab",52,16,37,2],[385,6,8,"Db",52,17,40,4],[386,4,4,"Ab",92,17,44,5],[387,4,4,"D",80,12,36,3],[388,4,4,"F",96,16,39,2],[389,6,8,"Bb",56,16,36,4],[390,4,4,"D",96,9,22,4],[391,4,4,"Bb",80,25,74,4],[392,4,4,"Ab",96,20,49,2],[393,4,4,"D",88,16,43,2],[394,6,8,"Eb",52,16,37,3],[395,4,4,"Eb",80,15,44,2],[396,12,8,"G",84,18,51,5],[397,6,8,"Bb",66,32,58,2],[398,4,4,"Ab",96,17,42,2],[399,4,4,"Eb",80,17,51,3],[400,4,4,"Eb",96,8,20,5],[401,4,4,"A",100,12,28,3],[402,6,8,"Eb",52,17,39,2],[403,4,4,"Bb",96,17,42,4],[404,3,4,"A",88,31,63,4],[405,9,8,"Ab",66,16,44,3],[406,9,8,"F",66,16,44,4],[407,6,8,"F",60,33,65,2],[408,6,8,"Ab",66,16,29,5],[409,4,4,"Ab",100,29,70,5],[410,6,8,"Db",52,16,37,5],[411,4,4,"Ab",80,16,47,1],[412,4,4,"G",100,17,40,2],[413,4,4,"Bb",100,16,38,4],[414,4,4,"Bb",80,17,50,5],[415,6,8,"Eb",60,17,34,1],[416,4,4,"G",100,17,40,2],[417,3,4,"Ab",80,21,46,3],[418,4,4,"G",96,29,72,1],[419,4,4,"Ab",96,17,42,2],[420,4,4,"C",88,16,44,3],[421,6,8,"Eb",50,8,19,3],[422,6,8,"Eb",60,33,66,2],[423,9,8,"Db",63,14,38,4],[424,4,4,"Bb",84,17,48,4],[425,4,4,"Bb",96,17,42,5],[426,3,4,"A",88,17,34,2],[427,2,2,"G",72,16,27,4],[428,6,8,"C",56,18,38,2],[429,6,8,"F",56,16,35,2],[430,4,4,"Eb",88,16,43,1],[431,4,4,"F",96,24,59,5],[432,4,4,"D",84,16,45,1],[433,4,4,"Bb",96,16,39,4],[434,4,4,"F",84,16,45,1],[435,3,4,"G",76,17,40,3],[436,4,4,"Bb",100,24,58,5],[437,4,4,"F",100,25,59,4],[438,4,4,"Ab",80,9,26,4],[439,6,8,"Bb",60,16,32,3],[440,4,4,"F",84,16,46,2],[441,2,2,"Ab",48,25,62,1],[442,12,8,"C",84,17,48,2],[443,4,4,"Eb",96,17,42,5],[444,4,4,"G",96,17,42,1],[445,4,4,"C",96,17,42,2],[446,4,4,"Ab",92,25,65,4],[447,4,4,"E",92,16,42,5],[448,4,4,"Eb",92,17,43,2],[449,6,8,"C",56,16,34,3],[450,4,4,"F",92,16,41,2],[451,4,4,"G",99,24,58,5],[452,4,4,"Ab",100,8,19,4],[453,4,4,"Eb",96,17,42,3],[454,4,4,"Eb",88,20,55,5],[455,4,4,"Eb",92,12,31,5],[456,4,4,"A",96,16,39,4],[457,4,4,"F",100,16,38,5],[458,6,4,"G",156,16,37,5],[459,4,4,"Ab",100,17,40,2],[460,4,4,"Bb",100,16,38,3],[461,4,4,"Eb",76,17,52,5],[462,4,4,"Ab",96,8,19,2],[463,2,4,"Bb",96,33,41,3],[464,4,4,"G",96,8,17,3],[465,6,8,"F",48,25,62,1],[466,6,4,"Ab",88,17,69,4],[467,6,8,"G",64,17,32,3],[468,4,4,"G",96,16,39,4],[469,4,4,"Eb",96,17,42,4],[470,3,4,"F",88,17,34,2],[471,4,4,"G",96,32,79,5],[472,6,8,"Eb",48,8,20,1],[473,4,4,"Eb",96,25,62,5],[474,4,4,"C",96,10,25,2],[475,6,8,"Bb",64,16,30,4],[476,3,4,"G",76,17,39,1],[477,3,4,"F",92,32,62,1],[478,6,8,"G",56,16,34,4],[479,2,4,"C",88,32,44,1],[480,3,4,"F",88,19,39,3],[481,4,4,"F",92,17,44,2],[482,3,4,"C",92,17,32,1],[483,6,8,"Db",48,24,60,3],[484,4,4,"Eb",72,17,56,4],[485,4,4,"Eb",96,17,42,4],[486,4,4,"G",96,16,40,5],[487,4,4,"Eb",96,13,32,3],[488,4,4,"D",96,17,42,3],[489,4,4,"F",96,17,42,1],[490,6,8,"Db",56,21,45,1],[491,4,4,"Bb",96,16,39,3],[492,4,4,"D",96,17,42,4],[493,4,4,"G",96,17,42,2],[494,4,4,"Bb",92,15,39,4],[495,4,4,"C",96,16,39,1],[496,4,4,"Eb",96,17,42,4],[497,3,4,"G",96,33,65,1],[498,4,4,"Ab",92,16,41,3],[499,4,4,"Ab",92,12,31,3],[500,4,4,"Db",92,17,44,4],[501,4,4,"G",92,25,65,5],[502,3,4,"Db",84,18,39,4],[503,2,4,"Db",88,32,44,5],[504,4,4,"Eb",96,8,20,5],[505,6,8,"D",56,25,53,2],[506,3,4,"D",92,16,31,4],[507,3,4,"Ab",76,33,52,5],[508,3,4,"C",96,16,29,2],[509,4,4,"Ab",100,17,40,4],[510,6,8,"G",60,17,34,2],[511,6,8,"D",64,24,45,2],[512,6,8,"F",56,16,34,1],[513,3,4,"Bb",95,28,53,5],[514,6,4,"Eb",92,21,82,5],[515,6,8,"C",56,33,70,1],[516,4,4,"Ab",84,21,60,5],[517,6,8,"Bb",60,16,32,5],[518,6,8,"G",50,16,38,1],[519,12,8,"Bb",64,13,50,3],[520,4,4,"F",96,17,42,5],[521,6,8,"Bb",50,16,38,1],[522,4,4,"G",96,15,37,4],[523,6,8,"F",56,16,35,2],[524,6,8,"Db",48,24,60,3],[525,4,4,"Bb",96,17,42,4],[526,4,4,"Bb",96,17,42,3],[527,3,4,"G",96,9,16,1],[528,4,4,"Eb",96,9,22,4],[529,6,8,"Ab",67,8,14,4],[530,6,8,"Bb",60,24,48,4],[531,4,4,"Ab",92,16,41,2],[532,4,4,"Ab",96,8,19,2],[533,4,4,"C",96,8,20,4],[534,6,8,"Ab",69,8,14,5],[535,3,4,"Eb",80,32,72,5],[536,6,8,"G",63,17,32,1],[537,6,8,"Bb",37,8,26,4],[538,4,4,"Ab",88,9,24,3],[539,3,4,"F",72,17,42,1],[540,6,8,"Eb",33,9,30,3],[541,4,4,"F",96,17,42,2],[542,6,8,"Eb",35,17,59,1],[543,6,8,"Ab",60,8,16,2],[544,6,8,"C",36,9,28,1],[545,4,4,"Ab",100,33,77,4],[546,4,4,"G",96,8,20,3],[547,3,4,"Bb",96,39,73,5],[548,6,8,"F",60,8,16,1],[549,4,4,"Eb",84,9,25,5],[550,3,4,"G",120,16,24,1],[551,6,4,"Db",100,10,34,5],[552,4,4,"C",92,16,42,3],[553,6,4,"G",92,8,31,4],[554,6,8,"Eb",31,9,35,1],[555,4,4,"Bb",92,8,21,2],[556,4,4,"F",84,13,36,5],[557,4,4,"G",96,15,38,4],[558,4,4,"Ab",88,12,33,3],[559,4,4,"Bb",96,32,80,2],[560,3,4,"D",100,38,68,1],[561,6,8,"G",33,14,50,1],[562,3,4,"F",80,13,28,2],[563,4,4,"Eb",92,9,23,4],[564,2,4,"Eb",96,32,40,2],[565,3,4,"G",88,16,33,2],[566,4,4,"Eb",84,33,92,4],[567,4,4,"Eb",96,8,20,5],[568,6,8,"Ab",32,16,60,1],[569,6,8,"C",33,14,50,1],[570,3,4,"F",84,35,75,1],[571,4,4,"F",84,8,22,3],[572,6,8,"A",33,10,35,1],[573,4,4,"Eb",80,11,32,3],[574,3,4,"D",80,8,18,1],[575,4,4,"Eb",88,14,38,1],[576,3,4,"F",84,17,36,3],[577,3,4,"F",88,33,67,1],[578,6,8,"C",37,36,115,1],[579,4,4,"Eb",92,16,41,5],[580,4,2,"G",80,9,26,4],[581,4,4,"D",92,19,49,5],[582,6,4,"F",96,17,63,3],[583,2,4,"Ab",76,16,25,3],[584,3,4,"Bb",76,13,30,1],[585,6,4,"A",120,9,27,4],[586,6,8,"Eb",40,8,24,1],[587,6,4,"C",96,9,32,1],[588,3,4,"Ab",96,14,26,4],[589,4,4,"G",80,8,24,3],[590,6,8,"Eb",76,16,25,2],[591,4,4,"Ab",96,16,40,4],[592,3,4,"G",92,31,61,2],[593,6,4,"Ab",112,8,26,4],[594,3,2,"Ab",80,9,20,2],[595,3,4,"A",96,9,16,2],[596,6,8,"F",69,32,56,3],[597,3,4,"Bb",96,17,31,3],[598,6,4,"D",160,9,20,4],[599,4,4,"Bb",80,8,24,3],[600,4,4,"F",96,16,39,2],[601,3,4,"Eb",96,17,31,2],[602,4,2,"Bb",86,9,24,5],[603,6,4,"F",120,9,27,1],[604,4,4,"Eb",96,9,22,5],[605,4,4,"Ab",96,16,39,5],[606,4,4,"G",96,8,19,2],[607,3,4,"Eb",92,16,31,2],[608,4,4,"C",88,11,29,3],[609,3,4,"F",96,17,31,1],[610,6,8,"F",45,8,21,1],[611,4,4,"Ab",96,9,21,4],[612,4,4,"D",88,16,44,5],[613,3,4,"Eb",86,16,33,3],[614,4,4,"G",96,17,42,2],[615,4,4,"G",96,17,43,2],[616,3,4,"Ab",96,13,24,2],[617,4,4,"D",84,9,25,3],[618,4,4,"F",92,9,23,1],[619,4,4,"Eb",96,9,22,4],[620,3,4,"Bb",96,34,63,5],[621,4,4,"F",96,9,22,1],[622,6,8,"Bb",39,15,46,1],[623,3,4,"D",96,15,28,3],[624,6,4,"G",120,9,25,5],[625,6,8,"C",36,26,86,1],[626,4,4,"G",96,4,10,1],[627,6,8,"F",32,9,32,1],[628,3,4,"G",96,17,31,5],[629,4,4,"F",96,9,22,4],[630,4,4,"Bb",96,9,22,1],[631,4,4,"Bb",96,16,39,4],[632,6,8,"G",46,16,41,1],[633,4,4,"Ab",96,17,42,4],[634,4,4,"Ab",100,25,59,4],[635,4,4,"Eb",100,16,38,2],[636,4,4,"G",96,17,43,5],[637,4,4,"Ab",96,17,43,5],[638,4,4,"F",96,40,99,5],[639,4,4,"D",96,25,61,5],[640,4,4,"G",96,25,60,5]];
+const TITLES={"1":"Chuvas de Graças","2":"Saudosa Lembrança","3":"Plena Paz","4":"Deus Velará Por Ti","5":"Ó Desce Fogo Santo","6":"Na Maldição da Cruz","7":"Cristo Cura Sim!","8":"Cristo, O Fiel Amigo","10":"Eu Te Louvo","11":"Ó Cristão, Eia Avante","12":"Vem Já, Pecador","15":"Conversão","16":"Desperta Para o Trabalho","17":"Pensando em Jesus","18":"Grata Nova","20":"Olhai Para o Cordeiro de Deus","22":"Ceia do Senhor","23":"Glória a Jesus","24":"Poder Pentecostal","25":"Jesus Tu És Bom","26":"A Formosa Jerusalém","27":"Amor Que Vence","31":"Glória ao Meu Jesus","33":"Com Tua Mão Segura","36":"O Exilado","39":"Alvo Mais que a Neve","40":"A Cidade Do Bom Deus","41":"A Cristo Coroai","42":"Saudai Jesus","45":"Redentor Onipotente","46":"Um Pendão Real","48":"O Dia do triunfo","51":"Adoração Reconhecida","53":"A Esperança da Igreja","56":"Tudo em Cristo","60":"Exultação do Crente","61":"Deus Tomará Conta de Ti","63":"Acordai, Acordai","65":"Quem Irá?","75":"Em Jesus Tens a Palma da Vitória","76":"Vem, Ó Pródigo","77":"Guarda o Contato","83":"Não Posso Explicar","84":"O Grande “Eu Sou”","86":"Satisfeito Com Cristo","87":"Meu Testemunho","88":"Revela a Nós Senhor","92":"O Bondoso Salvador","93":"Há Trabalho Pronto","96":"Deixa Penetrar a Luz","100":"O Bom Consolador","101":"A Unção Real","107":"Firme Nas Promessas","108":"Pelejar Poe Jesus","111":"Que Mudança!","115":"Trabalhai e Orai","116":"Livre Estou","120":"Noite de Paz","121":"Maravilhoso é Jesus","122":"Fogo Divino","123":"Cristo Voltará","124":"Adoração","125":"Quem Dera Hoje Vir!","126":"Bem-Aventurança do Crente","127":"O Senhor Da Ceifa Chama","130":"Cristo É Meu!","131":"De Valor em Valor","132":"Obreiros do Senhor","135":"O Nome Precioso","139":"Jesus, Meu Eterno Redentor","141":"Guia-me Sempre, Meu Senhor","144":"Vem à Assembleia de Deus","145":"União do Crente Com o Seu Senhor","146":"Caminho Brilhante","147":"Servir a Jesus","148":"Bendirei a Jesus","151":"Fala Jesus Querido","154":"Doce Nome de Jesus","155":"Imploramos Teu Poder","156":"A Ovelha Perdida","160":"Deus Nos Quis Salvar","161":"Navegando","166":"Deixa Entrar o Rei da Glória","168":"Meus Irmãos, Nos Jubilemos","169":"Oh! Jesus Me Ama","171":"Um Pecador Remido","174":"Glória, Aleluia, Glória","175":"Irmãos Amados","178":"Gloriosa Paz","182":"Jesus no Getsêmane","185":"Invocação E Louvor","186":"De Valor em Valor","187":"Mais Perto Meu Deus de Ti","188":"O Gozo do Céu","192":"Pelo Sangue","193":"A Alma Abatida","194":"Jesus Me Guiara","196":"Uma Flor Gloriosa","198":"Jesus o Bom Amigo","199":"A Ceia do Senhor","200":"O Bondoso Amigo","205":"Graça, Graça","206":"O Clarim Nos Alerta","208":"Vem a Cristo","210":"Fala, Fala, Senhor","212":"Os Guerreiros se Preparam","224":"É o Tempo de Sega","225":"Sê Valente","227":"Deus Amou de Tal Maneira","231":"Não Foi Com Ouro","235":"Já Sei, Já Sei","239":"Imploramos o Consolador","241":"Marchemos Sem Temor","242":"Eu Confio Firmemente","243":"Ao Abrir o Culto","244":"Louvai a Jesus","246":"O Descanso em Jesus","252":"Santo, Santo És Tu Senhor","255":"Meu Redentor","258":"Na Rocha Eterna Firmado","259":"Creio Eu na Bíblia","266":"Resgatados Fomos","268":"Confiante Em Deus","273":"Só A Ti Recorrerei","277":"Salvo Estás? Limpo Estás?","290":"Teu Espírito Vem Derrama","291":"A Mensagem da Cruz","292":"Qual O Preço do Perdão","295":"Novo Canto de Louvor","296":"No Jardim","297":"Abundancia de Cristo","298":"Avante, Servos de Jesus","299":"Há Um Canto Novo","300":"Nossa Esperança","301":"Vem Cear","303":"Precisamos de Jesus","304":"A Face adorada de Jesus","305":"Campeões da Luz","306":"A Palavra de Deus É Um Tesouro","310":"Avante Eu Vou","311":"Jesus, Meu Salvador","318":"Ao Lar Paternal","323":"Levantai Vossos Olhos","325":"A Luz do Céu Raiou","326":"Oh! Meu Jesus","328":"O Pão da Vida","330":"A Fé dos Santos","336":"Oração de Elias","338":"Quero Jesus, Tua Luz","340":"Um Povo Forte","342":"As Cordas do Coração","344":"Um Amigo Entre Os Lírios","345":"Oh! Tenho Gozo","348":"Longe De Jesus","349":"Os Dons do Céu","350":"A História da Cruz","355":"Fala do Amor de Cristo","360":"A Preciosa Fonte","369":"Sob as Asa de Deus","370":"Grato a Ti","371":"Breve Vem o Dia","372":"Vencerá","388":"Canta, Ó Crente","390":"Um Coração Bondoso","394":"A Mão no Arado","396":"Além do Nosso Entendimento","399":"Terra de Jesus","400":"Em Jesus","401":"Jesus Voltará","407":"O Criador Bendito","409":"Trabalhadores do Evangelho","418":"Sou Um Soldado","422":"No Céu Não Entra Pecado","430":"O Evangelho Da Salvação","432":"Consagrado ao Senhor","433":"Sois Benvindos","436":"Crentes Cantai!","437":"O Dom Celeste","440":"Faze Já o Teu Querer","442":"Breve Verei o Bom Jesus","459":"As Firmes Promessa","465":"Ele Sofreu Por Mim","467":"Sobre as Ondas do Mar","469":"Ao Estrugir a Trombeta","473":"Outro Bem Não Acharei","477":"Sede Fortes","479":"Ao Raiar do Novo Ano","482":"Comunhão","484":"Meus Pecados Levou","491":"Há Poder no Sangue de Jesus","497":"Meu Bom Salvador","498":"Guia-Me, Ó Salvador","499":"Santa Bíblia","500":"Quero Ver a Jesus Cristo","502":"Ó Pastor Bendito","505":"As Palavras de Jesus","509":"Ao Passar o Jordão","511":"Glorioso Deus","515":"Se Cristo Comigo Vai","519":"Achei Jesus, Meu Salvador","523":"Cristo, a Fonte Escondida","525":"Vencendo Vem Jesus","526":"Grandioso És Tu","535":"Tu És Fiel, Senhor","541":"Calvário, Revelação de Amor","545":"Porque Ele Vive","547":"O Rei Está Voltando","559":"Bíblia Sagrada","564":"Conta As Bênçãos","569":"Morri na Cruz Por Ti","577":"Em Fervente Oração","578":"Sossegai!","581":"Castelo Forte","597":"Graças Dou","609":"Vitória Deus Dará a Mim","633":"Meu Brasil","638":"Hino Nacional Brasileiro"};
+const PAGES={"bat":{"1":5,"2":6,"3":7,"4":8,"5":10,"6":12,"8":13,"10":15,"15":17,"17":19,"18":20,"20":21,"22":22,"24":23,"26":24,"31":25,"39":26,"41":28,"42":29,"46":30,"48":31,"51":32,"53":33,"56":35,"61":36,"63":38,"65":39,"75":40,"76":41,"83":44,"86":46,"88":47,"92":49,"93":50,"96":52,"100":53,"107":54,"108":56,"111":57,"116":59,"120":61,"121":62,"122":63,"123":64,"124":65,"125":67,"126":68,"131":69,"132":71,"139":72,"144":73,"145":74,"147":75,"148":76,"151":77,"154":78,"156":79,"160":81,"166":82,"168":84,"169":86,"174":89,"175":90,"178":91,"188":97,"192":98,"193":100,"196":101,"198":102,"200":103,"205":104,"208":105,"210":106,"212":107,"224":108,"225":109,"227":110,"231":111,"235":112,"239":113,"242":114,"243":115,"244":117,"246":118,"252":119,"255":120,"258":121,"266":122,"268":123,"277":124,"290":125,"291":126,"292":127,"295":128,"296":129,"297":131,"298":132,"299":133,"300":134,"301":135,"303":136,"304":137,"305":138,"306":139,"310":140,"311":141,"318":142,"323":143,"325":144,"326":145,"330":146,"336":147,"340":149,"344":150,"345":151,"349":152,"350":153,"355":154,"370":156,"371":157,"372":158,"390":159,"394":160,"396":161,"399":162,"400":163,"401":164,"407":165,"409":166,"418":167,"422":169,"432":173,"433":175,"437":176,"442":178,"459":180,"465":181,"467":183,"469":185,"473":186,"477":188,"479":189,"482":190,"484":191,"491":193,"497":194,"499":195,"500":196,"515":198,"519":200,"525":204,"526":205,"535":207,"545":209,"559":211,"569":212,"581":213,"597":214,"638":216},"pia":{"1":5,"2":6,"3":7,"4":8,"5":10,"6":12,"8":16,"10":19,"15":21,"17":23,"18":24,"20":25,"22":26,"23":27,"24":28,"25":29,"26":30,"27":31,"31":32,"33":35,"36":37,"39":39,"41":42,"42":44,"46":46,"48":47,"51":48,"53":49,"56":53,"60":54,"61":55,"63":56,"65":57,"75":58,"76":61,"83":65,"84":67,"86":69,"88":70,"92":72,"93":74,"96":80,"100":81,"107":82,"108":85,"111":86,"116":88,"120":90,"121":91,"122":92,"123":93,"124":94,"125":97,"126":98,"131":99,"132":103,"139":104,"141":105,"144":107,"145":108,"147":109,"148":110,"151":112,"154":113,"155":114,"156":115,"160":117,"161":118,"166":119,"168":121,"169":124,"174":128,"175":129,"178":130,"188":137,"192":138,"193":141,"196":142,"198":144,"199":145,"200":146,"205":147,"208":148,"210":149,"212":150,"224":152,"225":153,"231":155,"235":156,"239":157,"242":158,"243":159,"244":160,"246":161,"252":162,"255":163,"258":164,"259":165,"266":166,"268":167,"277":168,"290":169,"291":170,"292":171,"295":172,"296":173,"297":174,"298":175,"299":176,"300":177,"301":178,"303":179,"304":180,"305":181,"306":182,"310":183,"311":184,"318":185,"323":186,"325":187,"326":188,"328":189,"330":190,"336":191,"340":193,"342":194,"344":195,"345":196,"349":197,"350":198,"355":199,"370":201,"371":203,"372":204,"388":205,"390":206,"394":207,"396":208,"400":209,"401":210,"407":211,"409":212,"422":213,"432":221,"433":223,"436":224,"437":225,"442":227,"459":228,"465":229,"467":232,"469":236,"473":237,"477":239,"479":241,"482":242,"484":244,"491":246,"497":247,"499":248,"500":250,"502":251,"509":255,"515":257,"519":258,"525":260,"526":261,"535":267,"541":269,"545":271,"547":275,"559":277,"569":278,"577":279,"578":280,"597":282,"633":284},"bai":{"1":6,"2":7,"3":9,"4":10,"7":11,"8":12,"10":13,"11":14,"16":15,"18":16,"22":17,"26":18,"33":19,"39":21,"40":22,"45":23,"46":24,"48":25,"56":26,"65":27,"83":29,"86":30,"87":31,"93":32,"101":33,"107":34,"108":35,"111":37,"127":39,"130":40,"135":41,"141":42,"146":43,"151":44,"156":46,"169":47,"178":48,"185":49,"186":50,"192":54,"193":55,"194":56,"196":57,"198":58,"199":59,"200":60,"205":61,"210":62,"212":63,"224":64,"227":65,"231":66,"235":67,"241":68,"242":69,"252":70,"258":71,"273":72,"290":73,"291":74,"295":76,"298":77,"299":78,"300":80,"301":81,"304":83,"305":84,"326":85,"328":86,"338":87,"340":88,"348":89,"360":90,"370":91,"394":92,"396":94,"400":95,"401":97,"422":98,"432":100,"433":102,"467":103,"469":104,"473":105,"477":107,"484":108,"491":109,"498":110,"509":111,"511":112,"525":114,"535":115,"541":116,"545":118,"564":119,"577":120},"vio":{"25":4,"169":5,"200":6}};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LVN=['','Iniciante','Básico','Intermediário','Avançado','Desafio'];
+const BOOKS={pia:'Piano / base',bat:'Bateria',bai:'Contrabaixo',vio:'Violão'};
+const BOOKFILE={pia:'piano.pdf',bat:'bateria.pdf',bai:'contrabaixo.pdf',vio:'violao.pdf'};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+
+/* ---------- progresso local ---------- */
+let PR={fav:{},st:{},t:{},names:{},pg:{},last:1};
+try{PR={...PR,...JSON.parse(localStorage.getItem('harpa')||'{}')}}catch(e){}
+const saveP=()=>{try{localStorage.setItem('harpa',JSON.stringify(PR))}catch(e){}};
+const title=n=>PR.names[n]||TITLES[n]||'Hino nº '+n;
+const pageOf=(b,n)=>(PR.pg[b]&&PR.pg[b][n])||(PAGES[b]&&PAGES[b][n])||null;
+
+/* ---------- armazenamento (IndexedDB, com memória como reserva) ---------- */
+const MEM={midi:new Map(),pdf:new Map()};
+const DB={db:null,
+  open(){return new Promise(res=>{try{const r=indexedDB.open('harpa-crista',1);r.onupgradeneeded=()=>{r.result.createObjectStore('midi');r.result.createObjectStore('pdf')};r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+  tx(st,mode,fn){return new Promise((res,rej)=>{try{const t=DB.db.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})},
+  async put(st,k,v){MEM[st].set(k,v);if(DB.db)try{await DB.tx(st,'readwrite',s=>s.put(v,k))}catch(e){}},
+  async get(st,k){if(MEM[st].has(k))return MEM[st].get(k);if(!DB.db)return null;try{const v=await DB.tx(st,'readonly',s=>s.get(k));if(v)MEM[st].set(k,v);return v||null}catch(e){return null}},
+  async keys(st){let k=[...MEM[st].keys()];if(DB.db)try{k=[...new Set([...k,...await DB.tx(st,'readonly',s=>s.getAllKeys())])]}catch(e){}return k}
+};
+let HAVE={midi:new Set(),pdf:new Set()};
+async function refreshHave(){
+  if(BUNDLE){HAVE.midi=new Set(META.map(x=>x[0]).filter(n=>!(BUNDLE.semMidi||[]).includes(n)));HAVE.pdf=new Set(BUNDLE.pdf||[]);renderStat();return}
+  HAVE.midi=new Set(await DB.keys('midi'));HAVE.pdf=new Set(await DB.keys('pdf'));renderStat()}
+function renderStat(){
+  if(BUNDLE){$('#banner').hidden=true;$('#stat').textContent='';$('#imp').hidden=!location.hash.includes('admin');return}
+  const nm=HAVE.midi.size;$('#banner').hidden=nm>0;
+  $('#stat').textContent=nm?'MIDIs importados: '+nm+' de 640 · Partituras: '+Object.keys(BOOKS).map(b=>BOOKS[b]+(HAVE.pdf.has(b)?' ✓':' —')).join(' · '):'';
+}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Não consegui carregar '+src));document.head.append(s)})}
+
+/* ---------- importação ---------- */
+const numOf=name=>{const m=name.match(/(\d{1,3})\.midi?$/i);return m?+m[1]:null};
+function bookOf(name){const s=name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /bateria|drum/.test(s)?'bat':/contrabaixo|baixo|bass/.test(s)?'bai':/violao|cifra|guitar/.test(s)?'vio':'pia'}
+async function importFiles(files){
+  let mid=0,pdf=[];$('#stat').textContent='Importando…';
+  for(const f of files){
+    const nm=f.name.toLowerCase();
+    try{
+      if(nm.endsWith('.zip')){
+        await loadScript(CDN+'jszip/3.10.1/jszip.min.js');
+        const z=await JSZip.loadAsync(f);const ents=Object.values(z.files).filter(e=>!e.dir&&numOf(e.name));
+        for(const e of ents){await DB.put('midi',numOf(e.name),await e.async('arraybuffer'));mid++;if(mid%40===0)$('#stat').textContent='Importando… '+mid+' MIDIs'}
+      }else if(/\.midi?$/.test(nm)&&numOf(nm)){await DB.put('midi',numOf(nm),await f.arrayBuffer());mid++}
+      else if(nm.endsWith('.pdf')){const b=bookOf(f.name);await DB.put('pdf',b,f);pdf.push(BOOKS[b]);delete PDFS[b]}
+    }catch(e){$('#stat').textContent='Erro ao importar '+f.name+': '+e.message;return}
+  }
+  await refreshHave();
+  $('#stat').textContent+=' · Importado agora: '+mid+' MIDIs'+(pdf.length?' e '+pdf.join(', '):'')+'.';
+  renderList();if(ST.n)openHymn(ST.n,true);
+}
+$('#imp').addEventListener('click',()=>$('#file').click());
+$('#imp2').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',e=>{if(e.target.files.length)importFiles([...e.target.files]);e.target.value=''});
+
+/* ---------- áudio ---------- */
+let ac,bus={},noise;
+function audio(){
+  if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  const m=ac.createGain();m.gain.value=.8;m.connect(comp);comp.connect(ac.destination);
+  for(const k of ['S','M','B','drum','click']){bus[k]=ac.createGain();bus[k].connect(m)}
+  applyVol();
+  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+function applyVol(){if(!ac)return;for(const k of ['S','M','B'])bus[k].gain.value=+$('#v'+k).value;bus.drum.gain.value=.7;bus.click.gain.value=.6}
+function env(g,t,a,pk,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(pk,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function nz(t,dur,type,f,qv,pk,dest,a=.001){const s=ac.createBufferSource();s.buffer=noise;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(qv)fl.Q.value=qv;const g=ac.createGain();env(g,t,a,pk,dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t,Math.random()*.5);s.stop(t+a+dur+.05)}
+function os(t,type,f0,f1,dur,pk,dest){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);const g=ac.createGain();env(g,t,.001,pk,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.06)}
+const VO={K:(t,v,d)=>{os(t,'sine',160,42,.42,v,d);os(t,'triangle',95,50,.07,v*.45,d)},
+  S:(t,v,d)=>{nz(t,.17,'highpass',1200,0,v*.7,d);os(t,'triangle',225,165,.09,v*.5,d)},
+  R:(t,v,d)=>{os(t,'square',1750,1700,.025,v*.18,d);nz(t,.035,'bandpass',3200,4,v*.6,d)},
+  H:(t,v,d)=>nz(t,.045,'highpass',7500,0,v*.4,d)};
+function click(t,acc){os(t,'square',acc?1800:1150,acc?1800:1150,.03,.22,bus.click)}
+const TIM={
+  piano:{w:[['triangle',1,.6,0],['sine',2,.25,0],['sine',3,.06,0]],cut:[4200,1100],att:.004,pluck:2.4,pk:.15},
+  orgao:{w:[['sine',1,.5,0],['sine',2,.3,0],['sine',3,.15,0],['sine',4,.06,0]],cut:[6000],att:.02,pk:.09},
+  flauta:{w:[['sine',1,.8,0],['triangle',2,.08,0]],cut:[3200],att:.05,pk:.14},
+  coral:{w:[['sawtooth',1,.3,-8],['sawtooth',1,.3,8],['triangle',1,.3,0]],cut:[1500],att:.1,pk:.07},
+  baixo:{w:[['sawtooth',1,.45,0],['sine',1,.6,0]],cut:[900,320],att:.006,pluck:1.8,pk:.22}
+};
+function voice(t,f,dur,c,v,dest){
+  const fl=ac.createBiquadFilter(),g=ac.createGain();fl.type='lowpass';const pk=c.pk*v;let end;
+  if(c.pluck){const d=Math.max(.08,Math.min(c.pluck,dur+.35));fl.frequency.setValueAtTime(c.cut[0],t);fl.frequency.exponentialRampToValueAtTime(c.cut[1],t+d*.6);env(g,t,c.att,pk,d);end=t+d+.05}
+  else{fl.frequency.value=c.cut[0];const hold=Math.max(t+c.att+.01,t+dur-.03);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+c.att);g.gain.setValueAtTime(pk,hold);g.gain.exponentialRampToValueAtTime(.0001,hold+.12);end=hold+.18}
+  fl.connect(g);g.connect(dest);
+  for(const [ty,mul,gn,det] of c.w){const o=ac.createOscillator(),og=ac.createGain();o.type=ty;o.frequency.value=f*mul;o.detune.value=det;og.gain.value=gn;o.connect(og);og.connect(fl);o.start(t);o.stop(end)}
+}
+const mf=n=>440*2**((n-69)/12);
+
+/* ---------- estado do hino ---------- */
+const ST={n:null,m:null,tr:0,spd:1,playing:false,drumEv:[],flats:false};
+const P={pos:0,startPos:0,startCtx:0,ni:0,bi:0,di:0,timer:null,count:0};
+const lb=(a,x,k='s')=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;if(a[m][k]<x)l=m+1;else h=m}return l};
+const songAt=ct=>P.startPos+(ct-P.startCtx)*ST.spd;
+const ctxAt=sp=>P.startCtx+(sp-P.startPos)/ST.spd;
+function barAt(s){const b=ST.m.bar0;let l=0,h=b.length-1;while(l<h){const m=(l+h+1)>>1;if(b[m]<=s)l=m;else h=m-1}return Math.min(l,ST.m.bars-1)}
+function loopRange(){if(!$('#lp').checked||!ST.m)return null;const m=ST.m;let a=Math.max(1,+$('#la').value||1),b=Math.max(a,+$('#lb').value||a);a=Math.min(a,m.bars);b=Math.min(b,m.bars);return{a:m.bar0[a-1],b:m.bar0[b],ia:a,ib:b}}
+function buildDrums(m){
+  const ev=[],per=m.comp?m.ts.n/3:m.ts.n,sub=m.comp?3:2;
+  for(let i=0;i<m.beats.length;i++){
+    const b=m.beats[i],nx=m.beats[i+1]?m.beats[i+1].s:b.s+(b.s-(m.beats[i-1]||{s:0}).s),bi=i%per;
+    for(let k=0;k<sub;k++){const s=b.s+(nx-b.s)*k/sub;ev.push({s,k:'H',v:k?.45:.7})}
+    if(bi===0||(per===4&&bi===2)||(per===6&&bi===3))ev.push({s:b.s,k:'K',v:.9});
+    const back=m.comp?bi%2===1:per===3?bi>0:bi%2===1;
+    if(back)ev.push({s:b.s,k:m.comp?'R':'S',v:.75});
+  }
+  return ev.sort((a,b)=>a.s-b.s);
+}
+
+/* ---------- abrir hino ---------- */
+/* arquivos embutidos na pasta do app (harpa/) — quando existem, o aluno não precisa importar nada */
+let BUNDLE=null;
+async function loadBundle(){try{const r=await fetch('harpa/indice.json',{cache:'no-cache'});if(r.ok)BUNDLE=await r.json()}catch(e){}}
+async function getMidi(n){
+  if(BUNDLE&&MEM.midi.has(n))return MEM.midi.get(n);
+  let b=BUNDLE?null:await DB.get('midi',n);
+  if(!b){try{const r=await fetch('harpa/midi/'+String(n).padStart(3,'0')+'.mid');if(r.ok){b=await r.arrayBuffer();MEM.midi.set(n,b)}}catch(e){}}
+  return b;
+}
+async function openHymn(n,keep){
+  if(ST.playing)pause();
+  if(!keep){P.pos=0;ST.tr=0;$('#trv').textContent='0'}
+  ST.n=n;PR.last=n;saveP();
+  const md=META[n-1];
+  $('#hnum').textContent='Hino nº '+n;$('#htit').textContent=title(n);
+  $('#ren').hidden=!!TITLES[n]&&!PR.names[n];
+  renderStatus();renderList(true);
+  ST.m=null;$('#cifra').innerHTML='';
+  const buf=await getMidi(n);
+  if(ST.n!==n)return;
+  if(!buf){renderMeta(md);$('#cifra').innerHTML='<p class="empty">O MIDI deste hino ainda não foi importado. Use "Importar arquivos" e escolha o .zip dos hinos.</p>';$('#pbars').textContent=md[5];drawStatic();showPdf();return}
+  try{ST.m=HC.parse(buf.slice?buf.slice(0):buf)}catch(e){$('#cifra').innerHTML='<p class="empty">Não consegui ler este MIDI.</p>';return}
+  const m=ST.m;
+  if(!m.notes.length){ST.m=null;renderMeta(md);$('#cifra').innerHTML='<p class="empty">Este arquivo MIDI está vazio (não tem notas). Importe outro arquivo deste hino com o nome '+String(n).padStart(3,'0')+'.mid.</p>';return}
+  ST.drumEv=buildDrums(m);
+  $('#seek').max=m.bars-1;$('#pbars').textContent=m.bars;$('#la').max=$('#lb').max=m.bars;
+  if(+$('#lb').value>m.bars)$('#lb').value=Math.min(4,m.bars);
+  renderMeta(md);renderCifra();drawStatic();showPdf();
+  $('#bat').textContent=strumHint(m);
+}
+function renderMeta(md){
+  const m=ST.m,key=m?HC.keyName(m.key,ST.tr):md[3];ST.flats=m?HC.isFlat(m.key,ST.tr):false;
+  const bpm=Math.round((m?m.bpm:md[4])*ST.spd);
+  const books=Object.keys(BOOKS).filter(b=>pageOf(b,ST.n)).map(b=>BOOKS[b]);
+  const tsT=md[1]+'/'+md[2];
+  $('#hmeta').innerHTML='';
+  for(const t of ['Tom: '+key+(ST.tr?' (original '+(m?HC.keyName(m.key,0):md[3])+')':''),'Compasso '+tsT,bpm+' BPM','Nível '+md[7]+' · '+LVN[md[7]],books.length?'Partitura: '+books.join(', '):'Sem partitura mapeada']){const s=document.createElement('span');s.textContent=t;$('#hmeta').append(s)}
+  $('#spdv').textContent=Math.round(ST.spd*100)+'%';
+}
+function strumHint(m){
+  const n=m.ts.n,d=m.ts.d;
+  if(m.comp)return 'Batida sugerida ('+n+'/'+d+'): B ↓↑ ↓ · B ↓↑ ↓ — baixo no 1 e no 4, batidas nas outras colcheias.';
+  if(n===3)return 'Batida sugerida ('+n+'/'+d+'): B ↓ ↓ — valsa: baixo no 1, batidas no 2 e no 3.';
+  if(n===2)return 'Batida sugerida ('+n+'/'+d+'): B ↓ — baixo no 1, batida no 2.';
+  return 'Batida sugerida ('+n+'/'+d+'): B ↓ B ↓ — marcha de hino: baixo no 1 e no 3, batidas no 2 e no 4.';
+}
+
+/* ---------- cifra ---------- */
+let cells=[];
+function chordsInBar(i){const m=ST.m,a=i*m.barTk,b=a+m.barTk;return m.chords.filter(c=>c.tk>=a&&c.tk<b)}
+function renderCifra(){
+  const m=ST.m,el=$('#cifra');el.innerHTML='';cells=[];let last='';
+  for(let i=0;i<m.bars;i++){
+    const cs=chordsInBar(i);let names=[...new Set(cs.map(c=>HC.name(c,ST.tr,ST.flats)))];
+    if(!names.length)names=[last?'%':'—'];else last=names[names.length-1];
+    const b=document.createElement('button');b.className='ms';b.dataset.m=i;
+    const sm=document.createElement('small');sm.textContent=i+1;const bb=document.createElement('b');bb.textContent=names.join('  ');
+    b.append(sm,bb);el.append(b);cells.push(b);
+  }
+  markLoop();
+}
+function markLoop(){const L=loopRange();cells.forEach((c,i)=>c.classList.toggle('lp',!!L&&i+1>=L.ia&&i+1<=L.ib))}
+$('#cifra').addEventListener('click',e=>{const b=e.target.closest('.ms');if(b&&ST.m)seekBar(+b.dataset.m)});
+function seekBar(i){const was=ST.playing;if(was)pause();P.pos=ST.m.bar0[i];drawStatic();if(was)play()}
+
+/* ---------- transporte ---------- */
+function play(){
+  const m=ST.m;if(!m||!m.notes.length)return;
+  audio();ac.resume();
+  const L=loopRange();
+  if(P.pos>=m.end-.05)P.pos=L?L.a:0;
+  if(L&&(P.pos<L.a||P.pos>=L.b))P.pos=L.a;
+  let lead=.12;
+  if($('#cin').checked){
+    const bi=lb(m.beats,P.pos),b=m.beats[Math.min(bi,m.beats.length-2)],sp=(m.beats[Math.min(bi,m.beats.length-2)+1].s-b.s)/ST.spd;
+    const nb=m.comp?m.ts.n/3:m.ts.n;for(let i=0;i<nb;i++)click(ac.currentTime+lead+i*sp,i===0);lead+=nb*sp;
+  }
+  P.startPos=P.pos;P.startCtx=ac.currentTime+lead;
+  P.ni=lb(m.notes,P.pos-1e-4);P.bi=lb(m.beats,P.pos-1e-4);P.di=lb(ST.drumEv,P.pos-1e-4);
+  ST.playing=true;P.timer=setInterval(tick,25);tick();
+  $('#picon').innerHTML='<path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/>';$('#play').setAttribute('aria-label','Pausar');
+  P.lastT=performance.now();requestAnimationFrame(frame);
+}
+function pause(){
+  if(!ST.playing)return;ST.playing=false;clearInterval(P.timer);
+  if(ac)P.pos=Math.max(P.startPos,Math.min(songAt(ac.currentTime),ST.m.end));
+  if(ac){for(const k in bus)bus[k].disconnect();rebuildBus()}
+  $('#picon').innerHTML='<path d="M7 4l13 8-13 8z" fill="currentColor"/>';$('#play').setAttribute('aria-label','Tocar');
+  saveP();drawStatic();
+}
+/* ao pausar, descarta as notas já agendadas trocando os canais de saída */
+function rebuildBus(){const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;const m=ac.createGain();m.gain.value=.8;m.connect(comp);comp.connect(ac.destination);for(const k of ['S','M','B','drum','click']){bus[k]=ac.createGain();bus[k].connect(m)}applyVol()}
+function tick(){
+  const m=ST.m;let hor=songAt(ac.currentTime+.25);const L=loopRange();
+  if(L&&hor>=L.b&&P.startPos<L.b){
+    schedUntil(L.b);const ct=ctxAt(L.b);P.startPos=L.a;P.startCtx=ct;
+    P.ni=lb(m.notes,L.a-1e-4);P.bi=lb(m.beats,L.a-1e-4);P.di=lb(ST.drumEv,L.a-1e-4);hor=songAt(ac.currentTime+.25);
+  }
+  schedUntil(hor);
+  if(!L&&songAt(ac.currentTime)>m.end+.4){pause();P.pos=0;drawStatic()}
+}
+function schedUntil(x){
+  const m=ST.m,tr=ST.tr,met=$('#met').checked,drm=$('#drm').checked;
+  while(P.ni<m.notes.length&&m.notes[P.ni].s<x){
+    const n=m.notes[P.ni++];if(+$('#v'+n.vo).value<=0)continue;
+    const t=Math.max(ac.currentTime,ctxAt(n.s));
+    voice(t,mf(n.n+tr),n.du/ST.spd,TIM[$('#t'+n.vo).value],.45+.55*n.v/127,bus[n.vo]);
+  }
+  while(P.bi<m.beats.length&&m.beats[P.bi].s<x){const b=m.beats[P.bi++];if(met)click(Math.max(ac.currentTime,ctxAt(b.s)),b.bar)}
+  while(P.di<ST.drumEv.length&&ST.drumEv[P.di].s<x){const e=ST.drumEv[P.di++];if(drm)VO[e.k](Math.max(ac.currentTime,ctxAt(e.s)),e.v,bus.drum)}
+}
+$('#play').addEventListener('click',()=>ST.playing?pause():play());
+$('#rst').addEventListener('click',()=>{const was=ST.playing;if(was)pause();const L=loopRange();P.pos=L?L.a:0;drawStatic();if(was)play()});
+$('#seek').addEventListener('input',e=>{if(ST.m)seekBar(+e.target.value)});
+$('#spd').addEventListener('input',e=>{
+  const v=+e.target.value/100;
+  if(ST.playing){const sp=songAt(ac.currentTime);P.startCtx=ac.currentTime;P.startPos=sp;}
+  ST.spd=v;if(ST.n)renderMeta(META[ST.n-1]);
+});
+function setTr(d){ST.tr=Math.max(-7,Math.min(7,ST.tr+d));$('#trv').textContent=(ST.tr>0?'+':'')+ST.tr;if(ST.n)renderMeta(META[ST.n-1]);if(ST.m){renderCifra();drawStatic()}}
+$('#tm').addEventListener('click',()=>setTr(-1));$('#tp').addEventListener('click',()=>setTr(1));
+for(const id of ['lp','la','lb'])$('#'+id).addEventListener('change',()=>{if(ST.m)markLoop()});
+for(const k of ['S','M','B'])$('#v'+k).addEventListener('input',()=>{applyVol();$$('#pre button').forEach(b=>b.classList.remove('on'))});
+const PRE={all:[1,.8,.9],mel:[0,.8,.9],bai:[1,.8,0],acc:[1,0,0]};
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=PRE[b.dataset.p];
+  ['S','M','B'].forEach((k,i)=>$('#v'+k).value=v[i]);
+  applyVol();$$('#pre button').forEach(x=>x.classList.toggle('on',x===b))});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();ST.playing?pause():play()}});
+
+/* ---------- desenho ao vivo ---------- */
+let curBar=-1,curChord=null,lastAct=new Set();
+function frame(){
+  if(!ST.playing)return;
+  const now=performance.now();const dt=(now-P.lastT)/1000;P.lastT=now;
+  const pos=songAt(ac.currentTime);
+  if(pos>=P.startPos){PR.t[ST.n]=(PR.t[ST.n]||0)+dt;if((P.count=(P.count||0)+1)%300===0)saveP()}
+  draw(Math.max(pos,P.startPos),pos<P.startPos);
+  requestAnimationFrame(frame);
+}
+function drawStatic(){if(ST.m)draw(P.pos,false);else{$('#chNow').textContent='—';$('#chNext').textContent=''}renderTime()}
+function chordAt(s){const c=ST.m.chords;let i=lb(c,s+1e-4)-1;return{c:c[Math.max(0,i)],n:c[i+1]}}
+function draw(pos,counting){
+  const m=ST.m,b=barAt(pos);
+  if(b!==curBar){if(cells[curBar])cells[curBar].classList.remove('on');curBar=b;if(cells[b]){cells[b].classList.add('on');if(ST.playing&&tab==='cifra')cells[b].scrollIntoView({block:'nearest'})}$('#pbar').textContent=b+1;$('#seek').value=b}
+  $('#pbar').textContent=counting?'Contagem…':b+1;
+  const {c,n}=chordAt(pos);
+  const nm=c?HC.name(c,ST.tr,ST.flats):'—';
+  if(nm!==curChord){curChord=nm;$('#chNow').textContent=nm;$('#chNext').textContent=n?'depois: '+HC.name(n,ST.tr,ST.flats):'';if(tab==='violao'&&c)drawFb(c)}
+  if(tab==='teclado'){
+    const act=new Set();let i=lb(m.notes,pos-8);
+    for(;i<m.notes.length&&m.notes[i].s<=pos;i++){const x=m.notes[i];if(x.s+x.du>pos)act.add((x.n+ST.tr)+':'+x.vo)}
+    const key=[...act].sort().join();if(key!==[...lastAct].join()){for(const k of lastAct){const el=KEYS[+k.split(':')[0]];if(el)el.classList.remove('kS','kM','kB')}for(const k of act){const [nn,v]=k.split(':');const el=KEYS[+nn];if(el)el.classList.add('k'+v)}lastAct=new Set([...act].sort())}
+    drawRoll(pos);
+  }
+}
+function renderTime(){if(!ST.n)return;const t=Math.round(PR.t[ST.n]||0);$('#ptime').textContent=t?'Você já praticou '+(t<60?t+' s':Math.round(t/60)+' min')+' este hino':''}
+
+/* ---------- teclado e rolagem ---------- */
+const LO=36,HI=84,KEYS={},KX={};const BLK=[1,3,6,8,10];
+function buildKb(){
+  let w='',b='',wi=0;const W=35;
+  for(let n=LO;n<=HI;n++){if(BLK.includes(n%12))continue;KX[n]=[wi*W,W];w+='<rect class="wk" data-n="'+n+'" x="'+wi*W+'" y="0" width="'+W+'" height="150" rx="3"/>';if(n%12===0)w+='<text class="kl" x="'+(wi*W+W/2)+'" y="142">C'+(n/12-1)+'</text>';wi++}
+  for(let n=LO;n<=HI;n++)if(BLK.includes(n%12)){const x=KX[n-1][0]+W-11;KX[n]=[x,22];b+='<rect class="bk" data-n="'+n+'" x="'+x+'" y="0" width="22" height="92" rx="2"/>'}
+  $('#kb').setAttribute('viewBox','0 0 '+wi*W+' 150');$('#kb').innerHTML=w+b;
+  $$('#kb [data-n]').forEach(r=>KEYS[+r.dataset.n]=r);KB_W=wi*W;
+}
+let KB_W=1;
+$('#kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-n]');if(!k)return;audio();ac.resume();voice(ac.currentTime+.01,mf(+k.dataset.n),.8,TIM.piano,1,bus.S)});
+function drawRoll(pos){
+  const cv=$('#roll'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const m=ST.m,win=3*ST.spd,sx=W/KB_W,y=s=>H-(s-pos)/win*H;
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;
+  for(let i=barAt(pos);i<m.bar0.length&&m.bar0[i]<pos+win;i++){const yy=y(m.bar0[i]);g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.font='11px Archivo,sans-serif';g.fillText(i+1,4,yy-3)}
+  const C={S:'#e23b2e',M:'#ffcf33',B:'#4cc9f0'};
+  for(let i=lb(m.notes,pos-8);i<m.notes.length&&m.notes[i].s<pos+win;i++){
+    const x=m.notes[i];if(x.s+x.du<pos)continue;const kx=KX[x.n+ST.tr];if(!kx)continue;
+    const y1=y(x.s),y0=y(x.s+x.du);g.globalAlpha=+$('#v'+x.vo).value>0?1:.35;g.fillStyle=C[x.vo];
+    const r=Math.min(4,(y1-y0)/2);g.beginPath();g.roundRect?g.roundRect(kx[0]*sx+1,y0,kx[1]*sx-2,Math.max(3,y1-y0-1),r):g.rect(kx[0]*sx+1,y0,kx[1]*sx-2,Math.max(3,y1-y0-1));g.fill();
+  }
+  g.globalAlpha=1;
+}
+
+/* ---------- violão ---------- */
+const NS=HC.NS,TUN=[40,45,50,55,59,64];
+const OPEN={C:[null,3,2,0,1,0],C7:[null,3,2,3,1,0],D:[null,null,0,2,3,2],Dm:[null,null,0,2,3,1],D7:[null,null,0,2,1,2],Dm7:[null,null,0,2,1,1],G:[3,2,0,0,0,3],G7:[3,2,0,0,0,1],B7:[null,2,1,2,0,2],E:[0,2,2,1,0,0],Em:[0,2,2,0,0,0],E7:[0,2,0,1,0,0],Em7:[0,2,0,0,0,0],A:[null,0,2,2,2,0],Am:[null,0,2,2,1,0],A7:[null,0,2,0,2,0],Am7:[null,0,2,0,1,0]};
+const EF={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],'°':[0,1,2,0,null,null]};
+const AF={'':[null,0,2,2,2,0],m:[null,0,2,2,1,0],'7':[null,0,2,0,2,0],m7:[null,0,2,0,1,0],'°':[null,0,1,2,1,null]};
+function shape(c){const r=(c.root+ST.tr+120)%12,nm=NS[r]+c.q;if(OPEN[nm])return OPEN[nm];const fe=(r-4+12)%12,fa=(r-9+12)%12;const [f,SH]=fa<fe?[fa,AF]:[fe,EF];return (SH[c.q]||SH['']).map(o=>o==null?null:o+f)}
+const X0=46,FW=54,sy=i=>30+(5-i)*32;
+function buildFb(){
+  let h='<rect x="'+X0+'" y="14" width="'+12*FW+'" height="192" rx="4" fill="#3d2b1f"/>';
+  for(const f of [3,5,7,9])h+='<circle cx="'+(X0+(f-.5)*FW)+'" cy="110" r="7" fill="#6e5544"/>';
+  h+='<circle cx="'+(X0+11.5*FW)+'" cy="78" r="7" fill="#6e5544"/><circle cx="'+(X0+11.5*FW)+'" cy="142" r="7" fill="#6e5544"/>';
+  for(let f=1;f<=12;f++)h+='<line x1="'+(X0+f*FW)+'" y1="14" x2="'+(X0+f*FW)+'" y2="206" stroke="#b9b9c0" stroke-width="2.5"/>';
+  h+='<rect x="'+(X0-4)+'" y="12" width="7" height="196" fill="#efe9dc"/>';
+  for(const f of [1,3,5,7,9,12])h+='<text class="fn" x="'+(X0+(f-.5)*FW)+'" y="224">'+f+'</text>';
+  for(let i=0;i<6;i++)h+='<line class="str" x1="'+(X0-34)+'" y1="'+sy(i)+'" x2="'+(X0+12*FW)+'" y2="'+sy(i)+'" stroke-width="'+(1+(5-i)*.45)+'"/><text class="sn" x="0" y="'+(sy(i)+4)+'">'+NS[TUN[i]%12]+'</text>';
+  $('#fb').innerHTML=h+'<g id="fbm"></g>';
+}
+function drawFb(c){
+  const sh=shape(c),r=(c.root+ST.tr+120)%12;let h='';
+  const fr=sh.filter(f=>f>0),mn=fr.length?Math.min(...fr):0,bar=sh.map((f,i)=>f===mn?i:-1).filter(i=>i>=0),barre=mn>0&&bar.length>=3;
+  if(barre){const a=Math.min(...bar),b=Math.max(...bar);h+='<rect class="barre" x="'+(X0+(mn-.5)*FW-10)+'" y="'+(sy(b)-10)+'" width="20" height="'+(sy(a)-sy(b)+20)+'" rx="10"/>'}
+  const N=ST.flats?HC.NF:NS;
+  sh.forEach((f,i)=>{const y=sy(i);if(f==null){h+='<text class="mx" x="'+(X0-20)+'" y="'+(y+6)+'">×</text>';return}
+    const pc=(TUN[i]+f)%12,rt=pc===r?' root':'',x=f?X0+(f-.5)*FW:X0-20;
+    h+='<g class="mk'+(f?'':' open')+rt+'"><circle cx="'+x+'" cy="'+y+'" r="'+(f?13:11)+'"/><text x="'+x+'" y="'+(y+4)+'">'+N[pc]+'</text></g>'});
+  $('#fbm').innerHTML=h;
+  $('#fbc').textContent=HC.name(c,ST.tr,ST.flats);
+  $('#fbs').textContent=(barre?'Pestana na casa '+mn:mn>3?'A partir da casa '+mn:'Posição aberta')+' · cordas (6ª→1ª): '+sh.map(f=>f==null?'x':f).join(' ')+(c.bass!==c.root?' · baixo indicado na cifra após a barra':'');
+}
+
+/* ---------- partitura (PDF) ---------- */
+const PDFS={};let pdfPage=1,pdfBook='pia',pdfBusy=false;
+async function getPdf(b){
+  if(PDFS[b])return PDFS[b];
+  const inB=BUNDLE&&(BUNDLE.pdf||[]).includes(b);
+  const blob=inB?null:await DB.get('pdf',b);
+  if(!inB&&!blob)return null;
+  await loadScript(CDN+'pdf.js/3.11.174/pdf.min.js');await loadScript(CDN+'pdf.js/3.11.174/pdf.worker.min.js');
+  /* no app hospedado, o PDF é lido em partes (só as páginas abertas são baixadas) */
+  const src=inB?{url:'harpa/'+BOOKFILE[b],disableAutoFetch:true,disableStream:true,rangeChunkSize:262144}:{data:await blob.arrayBuffer()};
+  PDFS[b]=await pdfjsLib.getDocument(src).promise;return PDFS[b];
+}
+async function showPdf(){
+  if(tab!=='partitura'||!ST.n)return;
+  pdfBook=$('#book').value;
+  const pg=pageOf(pdfBook,ST.n);
+  if(pg)pdfPage=pg;else{const ks=Object.keys({...(PAGES[pdfBook]||{}),...(PR.pg[pdfBook]||{})}).map(Number).filter(k=>k<ST.n).sort((a,b)=>b-a);pdfPage=ks.length?pageOf(pdfBook,ks[0]):1}
+  await renderPdf(pg?'':'Este hino não foi localizado no livro de '+BOOKS[pdfBook].toLowerCase()+'. Mostrando a página mais próxima: avance até ele e toque em "Esta página é o início do hino".');
+}
+async function renderPdf(msg){
+  if(pdfBusy)return;pdfBusy=true;
+  try{
+    $('#pempty').hidden=false;$('#pempty').textContent='Abrindo partitura…';
+    const doc=await getPdf(pdfBook);
+    if(!doc){$('#pempty').textContent='O PDF de '+BOOKS[pdfBook].toLowerCase()+' ainda não foi importado. Use "Importar arquivos".';$('#pdf').hidden=true;$('#ppg').textContent='';return}
+    pdfPage=Math.max(1,Math.min(doc.numPages,pdfPage));
+    const page=await doc.getPage(pdfPage),cv=$('#pdf'),w=$('#pdfw').clientWidth||800,dpr=window.devicePixelRatio||1;
+    const vp0=page.getViewport({scale:1}),vp=page.getViewport({scale:w/vp0.width*dpr});
+    cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    cv.hidden=false;$('#pempty').hidden=!msg;$('#pempty').textContent=msg||'';
+    $('#ppg').textContent='Página '+pdfPage+' de '+doc.numPages;
+  }catch(e){$('#pempty').hidden=false;$('#pempty').textContent='Não consegui abrir a partitura: '+e.message}
+  finally{pdfBusy=false}
+}
+$('#book').addEventListener('change',showPdf);
+$('#pprev').addEventListener('click',()=>{pdfPage--;renderPdf()});
+$('#pnext').addEventListener('click',()=>{pdfPage++;renderPdf()});
+$('#pmark').addEventListener('click',()=>{if(!ST.n)return;(PR.pg[pdfBook]=PR.pg[pdfBook]||{})[ST.n]=pdfPage;saveP();renderMeta(META[ST.n-1]);$('#pempty').hidden=false;$('#pempty').textContent='Guardado: o hino '+ST.n+' começa na página '+pdfPage+' deste livro.'});
+
+/* ---------- abas ---------- */
+let tab='cifra';
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;
+  $$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.vw').forEach(v=>v.classList.toggle('on',v.dataset.v===tab));
+  curChord=null;lastAct=new Set();$$('#kb .kS,#kb .kM,#kb .kB').forEach(k=>k.classList.remove('kS','kM','kB'));
+  if(tab==='partitura')showPdf();else drawStatic()});
+
+/* ---------- progresso e lista ---------- */
+function renderStatus(){
+  const n=ST.n;$('#fav').setAttribute('aria-pressed',!!PR.fav[n]);$('#fav').textContent=(PR.fav[n]?'★':'☆')+' Favorito';
+  $$('[data-st]').forEach(b=>b.setAttribute('aria-pressed',PR.st[n]===b.dataset.st));renderTime();
+}
+$('#fav').addEventListener('click',()=>{if(!ST.n)return;PR.fav[ST.n]=!PR.fav[ST.n];if(!PR.fav[ST.n])delete PR.fav[ST.n];saveP();renderStatus();renderList(true)});
+$$('[data-st]').forEach(b=>b.addEventListener('click',()=>{if(!ST.n)return;const s=b.dataset.st;if(PR.st[ST.n]===s)delete PR.st[ST.n];else PR.st[ST.n]=s;saveP();renderStatus();renderTrail();renderList(true)}));
+$('#ren').addEventListener('click',()=>{
+  if(!ST.n)return;const h=$('#htit'),inp=document.createElement('input');inp.value=PR.names[ST.n]||'';inp.placeholder='Nome do hino '+ST.n;inp.setAttribute('aria-label','Nome do hino');
+  h.textContent='';h.append(inp);inp.focus();
+  const done=()=>{const v=inp.value.trim();if(v)PR.names[ST.n]=v;else delete PR.names[ST.n];saveP();h.textContent=title(ST.n);renderList(true)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=PR.names[ST.n]||'';inp.blur()}});inp.addEventListener('blur',done,{once:true});
+});
+let flt='todos',lvl=0;
+const FLT=[['todos','Todos'],['part','Com partitura'],['fav','Favoritos'],['estudando','Estudando'],['aprendido','Aprendidos']];
+$('#flt').innerHTML=FLT.map(([k,t])=>'<button data-f="'+k+'" aria-pressed="'+(k==='todos')+'">'+t+'</button>').join('');
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;$$('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+function renderTrail(){
+  const el=$('#trail');el.innerHTML='';
+  for(let l=1;l<=5;l++){
+    const ids=META.filter(x=>x[7]===l).map(x=>x[0]),ok=ids.filter(n=>PR.st[n]==='aprendido').length;
+    const b=document.createElement('button');b.className='lv';b.setAttribute('aria-pressed',lvl===l);
+    b.innerHTML='<span></span><small></small><i><span style="width:'+(ok/ids.length*100).toFixed(1)+'%"></span></i>';
+    b.children[0].textContent='Nível '+l+' · '+LVN[l];b.children[1].textContent=ok+' de '+ids.length;
+    b.addEventListener('click',()=>{lvl=lvl===l?0:l;renderTrail();renderList()});el.append(b);
+  }
+}
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function renderList(keepScroll){
+  const q=norm($('#q').value.trim()),el=$('#list'),sc=el.scrollTop;
+  const items=META.filter(x=>{const n=x[0];
+    if(lvl&&x[7]!==lvl)return false;
+    if(flt==='part'&&!Object.keys(BOOKS).some(b=>pageOf(b,n)))return false;
+    if(flt==='fav'&&!PR.fav[n])return false;
+    if((flt==='estudando'||flt==='aprendido')&&PR.st[n]!==flt)return false;
+    if(q&&!(String(n)===q||String(n).padStart(3,'0').startsWith(q)||norm(title(n)).includes(q)))return false;
+    return true});
+  el.innerHTML='';const frag=document.createDocumentFragment();
+  for(const x of items.slice(0,700)){
+    const n=x[0],b=document.createElement('button');b.className='it';b.setAttribute('aria-current',ST.n===n);b.dataset.n=n;
+    const nb=document.createElement('b');nb.textContent=String(n).padStart(3,'0');
+    const t=document.createElement('span');t.textContent=title(n);
+    const sm=document.createElement('small');sm.textContent=x[1]+'/'+x[2]+' · '+x[3]+' · '+(x[7]?'nível '+x[7]:'sem notas')+(HAVE.midi.has(n)?'':BUNDLE?' · sem MIDI':' · não importado');
+    const em=document.createElement('em');em.textContent=(PR.fav[n]?'★ ':'')+(PR.st[n]==='aprendido'?'✓':PR.st[n]==='estudando'?'●':'');
+    b.append(nb,t,em,sm);frag.append(b);
+  }
+  el.append(frag);
+  if(!items.length)el.innerHTML='<p class="empty">Nenhum hino encontrado.</p>';
+  if(keepScroll)el.scrollTop=sc;
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openHymn(+b.dataset.n)});
+$('#q').addEventListener('input',()=>renderList());
+
+/* ---------- início ---------- */
+buildKb();buildFb();renderTrail();
+(async()=>{
+  await loadBundle();await DB.open();await refreshHave();renderList();
+  const h=parseInt(location.hash.replace(/\D/g,''));
+  await openHymn(h>=1&&h<=640?h:PR.last||1);
+  const cur=$('#list [aria-current=true]');if(cur)cur.scrollIntoView({block:'center'});
+})();
+window.addEventListener('resize',()=>{if(tab==='teclado'&&ST.m)drawRoll(ST.playing?songAt(ac.currentTime):P.pos)});
+}
+</script>
+</body>
+</html>
