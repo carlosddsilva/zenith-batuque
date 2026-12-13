@@ -8,8 +8,9 @@ ENV NODE_ENV=production PORT=8080 PUBLIC_DIR=/app/public DATA_DIR=/data TZ=Ameri
 WORKDIR /app
 
 COPY server ./server
-COPY index.html harpa.html campo.html penta.html trilha.html afinador.html ouvido.html certificado.html biblioteca.html harpa-core.js escola.js escola.css trilhas.json manifest.json sw.js icon.svg ./public/
+COPY index.html harpa.html campo.html penta.html trilha.html afinador.html ouvido.html certificado.html biblioteca.html violao-ritmos.html harpa-core.js escola.js escola.css trilhas.json manifest.json sw.js icon.svg ./public/
 COPY harpa ./public/harpa
+COPY ritmos-violao ./public/ritmos-violao
 
 RUN mkdir -p /data && chown -R node:node /data
 USER node

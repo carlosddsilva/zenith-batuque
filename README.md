@@ -14,6 +14,7 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `/trilha.html` | Trilhas de violão, teclado e bateria com certificado |
 | `/afinador.html` | Afinador, encontre a nota e precisão rítmica pelo microfone |
 | `/ouvido.html` | Percepção musical e leitura de partitura |
+| `/violao-ritmos.html` | 14 ritmos de violão do guia com braço animado e a gravação original |
 | `/biblioteca.html` | Biblioteca de áudios, MIDIs e PDFs enviados pelo professor |
 | `/admin` | Painel do professor: alunos, progresso e tempo de estudo, tarefas, backup |
 | `/login` | Entrada dos alunos e troca de senha no primeiro acesso |

@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.3.0 — 2026-12-13
+- Nova área "Ritmos no violão" (Academia): os 14 ritmos do guia — dedilhado 6/8, arpejo 4/4, valsa, marcha 2/4, valsa em arpejo, guarânia, marcha-rancho, canção, balada, jovem, valsa rancheira, dedilhados nº 2 e nº 3 e country
+- Braço do violão animado: mão esquerda com o desenho do acorde e os dedos, aviso do próximo acorde, mão direita com polegar (P), dedos (i, m, a) e batidas ↓ ↑, cordas vibrando
+- Contagem do compasso e passo a passo da mão direita acompanhando o som
+- "Som do app": o aluno escolhe o tom (9 tonalidades maiores e menores), a sequência de acordes e o andamento
+- "Gravação": toca a faixa original do guia com velocidade de 50% a 100%, e a animação segue os tempos da gravação (marcados faixa por faixa)
+- Ajustes do professor: editar a batida, andamento, compassos por acorde, sincronia com a faixa e os acordes da gravação, valendo para todos os alunos
+- No celular o braço aparece em pé, no tamanho da tela
+- Trilha de violão: lições de batida, valsa e marcha com link para a animação
+
 ## v3.2.1 — 2026-12-13
 - O bloco lateral (Academia e Ritmos) continua acompanhando a rolagem, mas para no fim da área do ritmo e não passa mais por cima dos painéis Backing track, Treino e Mixer
 

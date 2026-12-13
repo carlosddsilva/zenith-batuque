@@ -401,6 +401,7 @@ async function api(req, res, p, u) {
     const a = db.atividades[u.id] || {};
     return send(res, 200, { licoes: a.licoes || {}, treinos: a.treinos || {}, certificados: a.certificados || {}, trilhas: trilhaResumo(u.id), semana: semana(u.id), meta: meta() * 60, seguidos: streak(u.id), hoje: practiceSum(u.id, 1) });
   }
+  if (p === '/api/ritmos-violao' && m === 'GET') return send(res, 200, { ajustes: db.config.ritmosViolao || {} });
   if (p === '/api/midia' && m === 'GET') {
     const vis = db.midia.colecoes.filter(c => c.visivel !== false || u.papel === 'admin').sort((a, b) => a.ordem - b.ordem);
     const ids = new Set(vis.map(c => c.id)), est = (db.atividades[u.id] || {}).midia || {};
@@ -495,6 +496,21 @@ async function api(req, res, p, u) {
     if (b.logo === '') delete c.logo;
     else if (b.logo !== undefined) { if (!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(b.logo) || b.logo.length > 700000) return send(res, 400, { erro: 'Envie uma imagem PNG, JPG, WEBP ou SVG de até 500 KB.' }); c.logo = b.logo; }
     c.v = Date.now(); save(); return send(res, 200, marca());
+  }
+  const rv = /^\/api\/admin\/ritmos-violao\/([\w-]{1,40})$/.exec(p);
+  if (rv) {
+    const all = db.config.ritmosViolao = db.config.ritmosViolao || {};
+    if (m === 'DELETE') { delete all[rv[1]]; save(); return send(res, 200, { ok: true }); }
+    if (m === 'PUT') {
+      const b = await readJson(req), CODES = ['-', 'P', 'B', 'i', 'm', 'a', 'ima', 'ma', 'Pa', 'Pi', 'D', 'U', 'd'], o = {};
+      if (Array.isArray(b.padrao) && b.padrao.length <= 32 && b.padrao.every(c => CODES.includes(c))) o.padrao = b.padrao;
+      if (+b.bpm >= 20 && +b.bpm <= 300) o.bpm = Math.round(+b.bpm);
+      if (+b.cpa >= 1 && +b.cpa <= 8) o.cpa = Math.round(+b.cpa);
+      o.faseDelta = Math.max(-24, Math.min(24, Math.round(+b.faseDelta || 0)));
+      o.ajusteMs = Math.max(-2000, Math.min(2000, Math.round(+b.ajusteMs || 0)));
+      o.acordesFaixa = clean(b.acordesFaixa || '', 1000);
+      all[rv[1]] = o; save(); return send(res, 200, o);
+    }
   }
   if (p === '/api/admin/midia/colecao' && m === 'POST') {
     const b = await readJson(req), c = cleanCol(b); if (!c.nome) return send(res, 400, { erro: 'Dê um nome para a coleção.' });

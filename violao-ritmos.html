@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ritmos no violão — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<style>
+.lay{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:1100px){.lay{grid-template-columns:280px minmax(0,1fr)}.side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}.rsel{display:none!important}}
+@media(max-width:1099px){.side{display:none}}
+.rsel{font-size:17px;font-weight:800;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+.rl{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+@media(min-width:1100px){.rl{grid-template-columns:1fr}}
+.rl button{border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:8px 12px;text-align:start;display:flex;gap:10px;align-items:center;min-height:52px}
+.rl button:hover{border-color:var(--ink)}
+.rl button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rl .n{width:30px;height:30px;border-radius:50%;background:var(--cell);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;color:var(--ink)}
+.rl button[aria-pressed=true] .n{background:#fff;color:var(--red)}
+.rl b{display:block;font-size:15px;line-height:1.2}.rl small{font-size:12px;opacity:.8;font-weight:600}
+.pl{display:grid;gap:16px}
+.pl h1{font-size:clamp(28px,4vw,44px)}
+.meta{display:flex;gap:6px;flex-wrap:wrap}.meta span{background:var(--cell);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--cell);border-radius:16px;padding:12px}
+.ctl .lbl select{background:var(--pan)}
+.playb{width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.playb svg{width:26px;height:26px}
+.seg{display:inline-flex;background:var(--pan);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;padding:0 12px;font-weight:800;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.info{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:stretch}
+@media(max-width:640px){.info{grid-template-columns:1fr 1fr}.info .cnt{grid-column:1/-1}}
+.chd{background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 18px;text-align:center;min-width:120px}
+.chd small{display:block;font-size:12px;font-weight:700;opacity:.75}.chd b{font-size:40px;font-weight:900;line-height:1.05}
+.chd.nx{background:var(--cell);color:var(--ink)}.chd.nx b{font-size:28px}
+.chd.chg{animation:pulse .35s ease}
+@keyframes pulse{0%{transform:scale(1.08)}100%{transform:scale(1)}}
+.cnt{background:var(--cell);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.cnt small{font-size:12px;font-weight:700;color:var(--mut)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:var(--pan);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:16px;color:var(--mut);transition:transform .06s}
+.dots i.b{color:var(--ink)}
+.dots i.on{background:var(--yel);color:#151515;transform:scale(1.15)}
+.dots i.on.one{background:var(--red);color:#fff}
+.fb{width:100%;height:auto;display:block;border-radius:18px;background:#2a1b10;touch-action:manipulation}
+.fb.vert .hlab{display:none}
+.fb.vert{width:auto;max-width:100%;height:min(74vh,660px);margin:0 auto}
+@media(max-width:640px){.dots i{min-width:30px;height:32px;font-size:14px}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.pat span{min-width:36px;height:42px;font-size:15px}.chd b{font-size:32px}}
+.fb .str{stroke:#e8e2d2;stroke-linecap:round}
+.fb .vib{stroke:#ffcf33;stroke-linecap:round;opacity:0;transform-box:fill-box;transform-origin:center}
+.fb .vib.hit{animation:vib .55s ease-out}
+@keyframes vib{0%{opacity:1;transform:translateY(0)}8%{transform:translateY(-3px)}16%{transform:translateY(3px)}24%{transform:translateY(-2.4px)}32%{transform:translateY(2.4px)}44%{transform:translateY(-1.5px)}56%{transform:translateY(1.2px);opacity:.8}75%{transform:translateY(-.6px);opacity:.45}100%{opacity:0;transform:translateY(0)}}
+.fb .fg circle{fill:var(--red);stroke:#fff;stroke-width:2.5}.fb .fg text{fill:#fff;font:900 16px Archivo,sans-serif}
+.fb .fg rect{fill:var(--red);stroke:#fff;stroke-width:2.5}
+.fb .gh circle,.fb .gh rect{fill:none;stroke:#ffcf33;stroke-width:3;stroke-dasharray:5 4}
+.fb .gh text{fill:#ffcf33;font:800 13px Archivo,sans-serif}
+.fb .fg circle.op{fill:none;stroke:#e8e2d2;stroke-width:2.5}.fb .fg text.mu{fill:#e8e2d2;font:800 22px Archivo,sans-serif}
+.fb .fx{transition:opacity .25s}
+.fb .tag{animation:tag .5s ease-out forwards}
+@keyframes tag{0%{opacity:1;transform:scale(1.25)}60%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.fb .tag circle{fill:#fff}.fb .tag text{fill:#151515;font:900 15px Archivo,sans-serif}
+.fb .sw{fill:none;stroke:#ffcf33;stroke-width:7;stroke-linecap:round;animation:sw .32s ease-out forwards}
+@keyframes sw{0%{stroke-dashoffset:var(--len);opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.pat{display:flex;gap:4px;flex-wrap:wrap}
+.pat div{display:grid;justify-items:center;gap:2px}
+.pat span{min-width:44px;height:46px;padding:0 4px;border-radius:10px;background:var(--cell);display:grid;place-items:center;font-weight:900;font-size:17px}
+.pat small{font-size:11px;font-weight:700;color:var(--mut)}
+.pat div.on span{background:var(--yel);color:#151515}
+.pat div.bar1 span{box-shadow:inset 3px 0 0 var(--ink)}
+.pat.edit span{cursor:pointer;outline:2px dashed var(--line)}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg b{color:var(--ink);display:inline-block;min-width:26px}
+.prof{border:2px dashed var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.prof summary{font-weight:900;cursor:pointer}
+.prof input[type=text],.prof textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.warn{background:light-dark(#fff7d6,#2f2810);border-radius:12px;padding:10px 12px;font-size:14px}
+</style>
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Violão</small><b>Ritmos no violão</b></div>
+  <a href="trilha.html#violao-iniciante">Trilha de violão</a>
+  <a href="harpa.html">Harpa Cristã</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <h2 style="font-size:22px">Escolha o ritmo</h2>
+    <p class="note" style="margin:4px 0 12px">14 ritmos do guia, cada um com a gravação original.</p>
+    <div class="rl" id="rl"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+const $=q=>document.querySelector(q);
+const KEYS={
+ 'C':{n:'Dó maior',I:'C',IV:'Fsimp',V:'G7',vi:'Am'},'G':{n:'Sol maior',I:'G',IV:'C',V:'D7',vi:'Em'},'D':{n:'Ré maior',I:'D',IV:'G',V:'A7',vi:'Bm'},
+ 'A':{n:'Lá maior',I:'A',IV:'D',V:'E7',vi:'F#m'},'E':{n:'Mi maior',I:'E',IV:'A',V:'B7',vi:'C#m'},'F':{n:'Fá maior',I:'F',IV:'Bb',V:'C7',vi:'Dm'},
+ 'Am':{n:'Lá menor',m:1,i:'Am',iv:'Dm',V:'E7',VI:'Fsimp',VII:'G'},'Em':{n:'Mi menor',m:1,i:'Em',iv:'Am',V:'B7',VI:'C',VII:'D'},'Dm':{n:'Ré menor',m:1,i:'Dm',iv:'Gm',V:'A7',VI:'Bb',VII:'C'}};
+const PROGS={maj:[['I IV V I','I – IV – V7 – I'],['I V V I','I – V7 – V7 – I'],['I vi IV V','I – vi – IV – V7'],['I I IV IV I V I I','Hino: I I IV IV I V7 I I']],
+ min:[['i iv V i','i – iv – V7 – i'],['i V V i','i – V7 – V7 – i'],['i iv VI V','i – iv – VI – V7'],['i VI VII i','i – VI – VII – i']]};
+const CODES=['-','P','B','i','m','a','ima','ma','Pa','Pi','D','U','d'];
+const SYM=c=>c==='-'?'–':c==='D'?'↓':c==='U'?'↑':c==='d'?'↓̣':c;
+const SYMH=c=>c==='d'?'<span style="font-size:13px">↓</span>':SYM(c);
+let DATA=[],OV={},R=null,me=null;
+let st={fonte:'app',tom:'G',prog:0,bpm:0,vel:1,metro:true};
+try{Object.assign(st,JSON.parse(localStorage.getItem('zm-vr')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('zm-vr',JSON.stringify({tom:st.tom,prog:st.prog,metro:st.metro,fonte:st.fonte}))}catch(e){}};
+const rhythm=id=>{const b=DATA.find(x=>x.id===id);if(!b)return null;const o=OV[id]||{};return{...b,padrao:o.padrao&&o.padrao.length===b.padrao.length?o.padrao:b.padrao,bpm:o.bpm||b.bpm,cpa:o.cpa||b.cpa,fase:b.sync.fase+(o.faseDelta||0),ajuste:(o.ajusteMs||0)/1000,acordesFaixa:o.acordesFaixa||'',ov:o}};
+
+async function init(){
+  try{DATA=(await (await fetch('ritmos-violao/ritmos.json')).json()).ritmos}catch(e){$('#pl').innerHTML='<p>Não consegui carregar os ritmos.</p>';return}
+  try{OV=(await (await fetch('/api/ritmos-violao')).json()).ajustes||{}}catch(e){}
+  try{me=await (await fetch('/api/me')).json()}catch(e){}
+  renderList();const h=location.hash.slice(1);select(DATA.some(x=>x.id===h)?h:(localStorage.getItem('zm-vr-id')||DATA[0].id));
+}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(DATA.some(x=>x.id===h)&&(!R||R.id!==h))select(h)});
+let wasV=null;addEventListener('resize',()=>{if(R&&VERT()!==wasV){wasV=VERT();if(!playing)render()}});
+function renderList(){const el=$('#rl');el.innerHTML='';DATA.forEach((r,i)=>{const b=ZM.el('button',{'aria-pressed':String(R&&R.id===r.id),onclick:()=>{location.hash=r.id}});b.innerHTML=`<span class="n">${i+1}</span><span><b></b><small>${r.ts} · faixa ${+r.faixa}</small></span>`;b.querySelector('b').textContent=r.nome;el.append(b)})}
+function select(id){wasV=VERT();stop();R=rhythm(id);try{localStorage.setItem('zm-vr-id',id)}catch(e){}st.bpm=R.bpm;renderList();render();}
+
+/* ---------- acordes ---------- */
+function progression(){const k=KEYS[st.tom],L=(k.m?PROGS.min:PROGS.maj),p=L[Math.min(st.prog,L.length-1)][0].split(' ');return p.map(g=>k[g])}
+function faixaChords(){return R.acordesFaixa.split(/[\s,|]+/).filter(c=>ZM.ACORDES[c])}
+function seqNow(){if(st.fonte==='faixa'){const f=faixaChords();if(f.length)return{seq:f,cpa:1,faixa:true}}return{seq:progression(),cpa:R.cpa,faixa:false}}
+const SH=n=>ZM.ACORDES[n];
+const nomeAc=n=>(SH(n)&&SH(n).nome)||n;
+const shortNm=n=>n==='Fsimp'?'F':n;
+function rootString(n){const c=SH(n).c;for(let k=0;k<6;k++)if(c[k]>=0)return 6-k;return 6}
+function altString(n){const r=rootString(n);return r>=5?4:5}
+function fretOf(n,s){const f=SH(n).c[6-s];return f<0?0:f}
+function midiOf(n,s){return ZM.TUNING[6-s]+fretOf(n,s)}
+
+/* ---------- desenho do braço ---------- */
+const SX=s=>0,SY=s=>48+(6-s)*46,NUT=118,NW=540,BR=962;
+const FX=n=>NUT+NW*(1-Math.pow(.5,n/12))/(1-Math.pow(.5,6/12));
+const FC=f=>(FX(f-1)+FX(f))/2;
+const RH=800;
+const VERT=()=>innerWidth<700;
+function fbSvg(){
+  const V=VERT();let g=`<svg class="fb${V?' vert':''}" viewBox="${V?'0 0 330 1000':'0 0 1000 330'}" role="img" aria-label="Braço do violão animado"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffcf33"/></marker></defs><g${V?' transform="matrix(0,1,1,0,0,0)"':''}>`;
+  g+=`<rect x="${NUT}" y="22" width="${FX(6)+30-NUT}" height="286" fill="#5a3a20"/><rect x="${FX(6)+30}" y="0" width="${1000-FX(6)-30}" height="330" fill="#d6a15a"/>`;
+  g+=`<circle cx="${RH-30}" cy="165" r="104" fill="#1e140c"/><circle cx="${RH-30}" cy="165" r="116" fill="none" stroke="#7a4b22" stroke-width="8"/><rect x="${BR-8}" y="30" width="22" height="270" rx="6" fill="#3a2614"/>`;
+  for(const f of [3,5])g+=`<circle cx="${FC(f)}" cy="165" r="9" fill="#e9dfc7" opacity=".55"/>`;
+  g+=`<rect x="${NUT-10}" y="22" width="12" height="286" fill="#efe6d2"/>`;
+  for(let n=1;n<=6;n++)g+=`<line x1="${FX(n)}" x2="${FX(n)}" y1="22" y2="308" stroke="#c8b897" stroke-width="3"/>`;
+  for(let n=1;n<=5;n++)g+=`<text x="${FC(n)}" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="#c8b897">${n}</text>`;
+  for(let s=6;s>=1;s--){const w=[0,1.4,1.8,2.3,2.9,3.5,4.1][s];g+=`<line class="str" x1="${NUT-4}" x2="${BR}" y1="${SY(s)}" y2="${SY(s)}" stroke-width="${w}"/><text x="${BR+24}" y="${SY(s)+5}" font-size="13" font-weight="800" fill="#3a2614" text-anchor="middle">${s}ª</text>`}
+  g+='<g id="vibs"></g><g id="lh"></g><g id="gh" class="gh"></g><g id="rh"></g>';
+  g+=`<text class="hlab" x="${RH-30}" y="316" text-anchor="middle" font-size="12" font-weight="800" fill="#3a2614">mão direita</text><text class="hlab" x="${(NUT+FX(5))/2}" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#c8b897">mão esquerda</text>`;
+  return g+'</g></svg>';
+}
+function fixTexts(root){if(!VERT())return;for(const t of root.querySelectorAll('text')){if(t.dataset.fx)continue;t.dataset.fx=1;const x=+t.getAttribute('x'),y=+t.getAttribute('y')-5;t.setAttribute('transform',`translate(${x} ${y}) matrix(0,1,1,0,0,0) translate(${-x} ${-y})`)}}
+function drawShape(el,n,ghost){
+  const a=SH(n);let g='';if(!a){el.innerHTML='';return}
+  if(a.pestana&&!ghost){const x=FC(a.pestana);g+=`<rect x="${x-14}" y="${SY(6)-16}" width="28" height="${SY(1)-SY(6)+32}" rx="14"/>`}
+  else if(a.pestana){const x=FC(a.pestana);g+=`<rect x="${x-14}" y="${SY(6)-16}" width="28" height="${SY(1)-SY(6)+32}" rx="14"/>`}
+  for(let s=6;s>=1;s--){const f=a.c[6-s],d=a.d[6-s];
+    if(f<0){if(!ghost)g+=`<text class="mu" x="${NUT-34}" y="${SY(s)+8}" text-anchor="middle">×</text>`}
+    else if(f===0){if(!ghost)g+=`<circle class="op" cx="${NUT-34}" cy="${SY(s)}" r="9"/>`}
+    else if(!(a.pestana&&f===a.pestana&&d===1)){g+=`<circle cx="${FC(f)}" cy="${SY(s)}" r="17"/>`+(d?`<text x="${FC(f)}" y="${SY(s)+6}" text-anchor="middle">${d}</text>`:'')}
+    else if(!ghost&&s===1){g+=`<text x="${FC(f)}" y="${SY(3)+6}" text-anchor="middle">1</text>`}}
+  el.innerHTML=g;el.setAttribute('class',ghost?'gh':'fg');fixTexts(el);
+}
+function vibLines(n){const el=$('#vibs');let g='';for(let s=6;s>=1;s--){const f=fretOf(n,s),x0=f?FX(f):NUT,w=[0,2.4,2.8,3.3,3.9,4.5,5.1][s];g+=`<line class="vib" id="v${s}" x1="${x0}" x2="${BR}" y1="${SY(s)}" y2="${SY(s)}" stroke-width="${w}"/>`}el.innerHTML=g}
+function hitString(s,lab){const v=$('#v'+s);if(v){v.classList.remove('hit');void v.getBBox();v.classList.add('hit')}
+  if(lab){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','tag');g.style.transformOrigin=`${RH+40}px ${SY(s)}px`;g.innerHTML=`<circle cx="${RH+40}" cy="${SY(s)}" r="15"/><text x="${RH+40}" y="${SY(s)+5}" text-anchor="middle">${lab}</text>`;$('#rh').append(g);fixTexts(g);setTimeout(()=>g.remove(),520)}}
+function sweep(from,to){const p=document.createElementNS('http://www.w3.org/2000/svg','path'),x=RH+10,y1=SY(from),y2=SY(to),len=Math.abs(y2-y1)+20;
+  p.setAttribute('d',`M${x} ${y1+(y2>y1?-10:10)} L${x} ${y2+(y2>y1?10:-10)}`);p.setAttribute('class','sw');p.setAttribute('marker-end','url(#ah)');p.style.setProperty('--len',len);p.style.strokeDasharray=len;$('#rh').append(p);setTimeout(()=>p.remove(),340)}
+
+/* ---------- interpretação dos códigos da mão direita ---------- */
+function events(code,ch){const ev=[];if(!code||code==='-')return ev;const r=rootString(ch);
+  if(code==='D'){for(let s=r;s>=1;s--)ev.push({s,dt:(r-s)*.012,v:.5});ev.sweep=[r,1];return ev}
+  if(code==='U'){for(let s=1;s<=4;s++)ev.push({s,dt:(s-1)*.011,v:.34});ev.sweep=[4,1].reverse();ev.sweep=[1,4];return ev}
+  if(code==='d'){for(let s=4;s>=1;s--)ev.push({s,dt:(4-s)*.011,v:.4});ev.sweep=[4,1];return ev}
+  for(const c of code){if(c==='P')ev.push({s:r,dt:0,v:.75,lab:'P'});else if(c==='B')ev.push({s:altString(ch),dt:0,v:.7,lab:'P'});else if(c==='i')ev.push({s:3,dt:.004,v:.5,lab:'i'});else if(c==='m')ev.push({s:2,dt:.008,v:.48,lab:'m'});else if(c==='a')ev.push({s:1,dt:.012,v:.46,lab:'a'})}
+  return ev}
+function soundStep(code,ch,t){for(const e of events(code,ch))ZM.tone(midiOf(ch,e.s),t+e.dt,1.2,'violao',e.v)}
+function showStep(code,ch){const ev=events(code,ch);for(const e of ev)hitString(e.s,e.lab);if(ev.sweep)sweep(ev.sweep[0],ev.sweep[1])}
+
+/* ---------- tela ---------- */
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>'};
+let audio=null;
+function render(){
+  const p=$('#pl');p.innerHTML='';const isAdm=me&&me.papel==='admin';
+  const rs=ZM.el('select',{class:'rsel','aria-label':'Ritmo'});DATA.forEach((r,i)=>rs.append(ZM.el('option',{value:r.id,text:(i+1)+'. '+r.nome+' ('+r.ts+')'})));rs.value=R.id;rs.addEventListener('change',()=>location.hash=rs.value);p.append(rs);
+  p.append(ZM.el('div',{class:'meta'},ZM.el('span',{text:'Compasso '+R.ts}),ZM.el('span',{text:'Faixa '+(+R.faixa)+' do guia'}),ZM.el('span',{text:'Gravação ~'+R.bpm+' BPM'})),ZM.el('h1',{text:R.nome}),ZM.el('p',{class:'lead',text:R.desc}));
+  // controles
+  const c=ZM.el('div',{class:'ctl'});
+  const pb=ZM.el('button',{class:'playb','aria-label':'Tocar',id:'pb'});pb.innerHTML=IC.play;pb.addEventListener('click',()=>playing?stop():play());
+  const fs=ZM.el('div',{class:'seg',role:'group','aria-label':'Som'});
+  for(const [v,t] of [['app','Som do app (seu tom)'],['faixa','Gravação (faixa '+(+R.faixa)+')']]){const b=ZM.el('button',{'aria-pressed':String(st.fonte===v),text:t});b.addEventListener('click',()=>{if(st.fonte===v)return;stop();st.fonte=v;save();render()});fs.append(b)}
+  const ks=ZM.el('select',{'aria-label':'Tom'});const og1=ZM.el('optgroup',{label:'Maiores'}),og2=ZM.el('optgroup',{label:'Menores'});for(const k in KEYS)(KEYS[k].m?og2:og1).append(ZM.el('option',{value:k,text:KEYS[k].n}));ks.append(og1,og2);ks.value=st.tom;
+  const ps=ZM.el('select',{'aria-label':'Progressão'});const fillP=()=>{ps.innerHTML='';(KEYS[st.tom].m?PROGS.min:PROGS.maj).forEach(([,t],i)=>ps.append(ZM.el('option',{value:i,text:t})));ps.value=Math.min(st.prog,3)};fillP();
+  ks.addEventListener('change',()=>{st.tom=ks.value;fillP();save();refreshChords()});ps.addEventListener('change',()=>{st.prog=+ps.value;save();refreshChords()});
+  c.append(pb,fs);
+  if(st.fonte==='app'){const bs=ZM.el('input',{type:'range',min:Math.max(30,Math.round(R.bpm*.4)),max:Math.round(R.bpm*1.4),value:st.bpm,'aria-label':'Andamento'}),bv=ZM.el('span',{text:st.bpm+' BPM'});
+    bs.addEventListener('input',()=>{st.bpm=+bs.value;bv.textContent=st.bpm+' BPM';if(playing){const ph=phaseNow();stop();play(ph)}});
+    const mc=ZM.el('input',{type:'checkbox'});mc.checked=st.metro;mc.addEventListener('change',()=>{st.metro=mc.checked;save()});
+    c.append(ZM.el('label',{class:'lbl'},'Tom ',ks),ZM.el('label',{class:'lbl'},'Acordes ',ps),ZM.el('label',{class:'lbl'},'Andamento ',bs,bv),ZM.el('label',{class:'lbl'},mc,' Metrônomo'))}
+  else{const vs=ZM.el('select',{'aria-label':'Velocidade'});for(const v of [.5,.6,.7,.75,.8,.9,1])vs.append(ZM.el('option',{value:v,text:Math.round(v*100)+'%'}));vs.value=String(st.vel);vs.addEventListener('change',()=>{st.vel=+vs.value;if(audio)audio.playbackRate=st.vel});
+    c.append(ZM.el('label',{class:'lbl'},'Velocidade ',vs));if(!faixaChords().length)c.append(ZM.el('label',{class:'lbl'},'Acordes na tela ',ks),ZM.el('label',{class:'lbl'},ps))}
+  p.append(c);
+  if(st.fonte==='faixa')p.append(ZM.el('div',{class:'warn',text:faixaChords().length?'A animação segue a gravação: os tempos, a mão direita e os acordes marcados pelo professor.':'A animação segue os tempos da gravação. A mão esquerda mostra os acordes que você escolheu; a gravação pode estar em outro tom. Para treinar no seu tom, use "Som do app".'}));
+  // info
+  const info=ZM.el('div',{class:'info'});info.innerHTML=`<div class="chd" id="cA"><small>Acorde</small><b>–</b></div><div class="chd nx" id="cN"><small>Próximo</small><b>–</b></div><div class="cnt"><small id="cTx">Contagem</small><div class="dots" id="dots"></div></div>`;p.append(info);
+  const dots=info.querySelector('#dots');R.conta.forEach((l,i)=>dots.append(ZM.el('i',{class:(i%R.ppb===0?'b ':'')+(i===0?'one':''),text:l})));
+  const fw=ZM.el('div');fw.innerHTML=fbSvg();p.append(fw);fixTexts(fw);
+  // padrão
+  const pat=ZM.el('div',{class:'pat',id:'pat'});p.append(ZM.el('h3',{text:'Mão direita, passo a passo',style:'font-size:17px'}),pat);drawPattern();
+  p.append(ZM.el('div',{class:'leg',html:''}));
+  p.lastChild.innerHTML='<span><b>P</b> polegar no baixo do acorde</span><span><b>P</b> (2º) polegar no outro baixo</span><span><b>i</b> indicador — 3ª corda</span><span><b>m</b> médio — 2ª corda</span><span><b>a</b> anelar — 1ª corda</span><span><b>ima</b> os três dedos juntos (pinça)</span><span><b>↓</b> batida para baixo (todas)</span><span><b style="font-size:13px">↓</b> batida curta, só as agudas</span><span><b>↑</b> batida para cima</span><span><b>–</b> pausa (a mão espera)</span>';
+  if(isAdm)p.append(profPanel());
+  refreshChords();
+}
+function drawPattern(){const pat=$('#pat');pat.innerHTML='';const isEdit=pat.classList.contains('edit');
+  R.padrao.forEach((cd,i)=>{const lab=i%R.spp===0?R.conta[i/R.spp]:'';const d=ZM.el('div',{class:i===0?'bar1':''});const s=ZM.el('span');s.innerHTML=SYMH(cd==='B'?'P':cd==='Pa'?'P+a':cd==='Pi'?'P+i':cd);if(cd==='B')s.title='Polegar no outro baixo';d.append(s,ZM.el('small',{text:lab}));pat.append(d);
+    s.addEventListener('click',()=>{if(!pat.classList.contains('edit'))return;const k=(CODES.indexOf(cd)+1)%CODES.length;R.padrao=R.padrao.slice();R.padrao[i]=CODES[k];drawPattern()})})}
+let curChord=null;
+function refreshChords(){const {seq}=seqNow();curChord=seq[0];drawShape($('#lh'),curChord);vibLines(curChord);$('#gh').innerHTML='';setChordBoxes(0,seq,R.cpa)}
+function setChordBoxes(idx,seq,cpa){const a=seq[((idx%seq.length)+seq.length)%seq.length],n=seq[(((idx+1)%seq.length)+seq.length)%seq.length];const A=$('#cA b'),N=$('#cN b');if(A.textContent!==shortNm(a)){A.textContent=shortNm(a);$('#cA').classList.remove('chg');void $('#cA').offsetWidth;$('#cA').classList.add('chg')}N.textContent=shortNm(n)}
+
+/* ---------- motor: som do app ---------- */
+let playing=false,timer=null,raf=null,t0=0,lastStep=null,stepDur=0;
+function phaseNow(){return playing&&st.fonte==='app'?(ZM.now()-t0)/stepDur:0}
+function play(startStep){
+  ZM.ac();playing=true;$('#pb').innerHTML=IC.stop;$('#pb').setAttribute('aria-label','Parar');lastStep=null;
+  if(st.fonte==='faixa')return playFaixa();
+  stepDur=60/st.bpm/R.ppb/R.spp;const N=R.padrao.length,pulse=stepDur*R.spp;
+  const pre=startStep?0:R.G;// um compasso de contagem
+  t0=ZM.now()+.12+pre*pulse-(startStep||0)*stepDur;let next=Math.floor(startStep||0)-(pre*R.spp);
+  $('#cTx').textContent=pre?'Contagem…':'Contagem';
+  for(let k=0;k<pre;k++)if(k%R.ppb===0)ZM.click(t0-(pre-k)*pulse,k===0);
+  timer=setInterval(()=>{const now=ZM.now();while(t0+next*stepDur<now+.15){if(next>=0){const t=t0+next*stepDur,{seq,cpa}=seqNow(),bar=Math.floor(next/N),ch=seq[Math.floor(bar/cpa)%seq.length],pos=next%N;
+      soundStep(R.padrao[pos],ch,t);if(st.metro&&pos%(R.spp*R.ppb)===0)ZM.click(t,pos===0)}next++}},25);
+  const loop=()=>{if(!playing)return;raf=requestAnimationFrame(loop);const f=(ZM.now()-t0)/stepDur;frame(Math.floor(f),f)};loop();
+}
+/* ---------- motor: gravação ---------- */
+function playFaixa(){
+  if(!audio){audio=new Audio('ritmos-violao/faixa'+R.faixa+'.mp3');audio.preservesPitch=audio.mozPreservesPitch=audio.webkitPreservesPitch=true;audio.addEventListener('ended',()=>{stop()})}
+  audio.playbackRate=st.vel;audio.play().catch(()=>{stop()});
+  const P=R.sync.pulsos;
+  const loop=()=>{if(!playing)return;raf=requestAnimationFrame(loop);const t=audio.currentTime-R.ajuste;
+    let lo=0,hi=P.length-1;if(t<P[0]){frame(Math.floor((t-P[0])/(P[1]-P[0])*R.spp)-(R.fase*R.spp),null);return}
+    while(lo<hi){const m=(lo+hi+1)>>1;if(P[m]<=t)lo=m;else hi=m-1}const per=(P[lo+1]||P[lo]+(P[lo]-P[lo-1]))-P[lo],fr=Math.min(.999,(t-P[lo])/per);
+    const g=(lo-R.fase)*R.spp+Math.floor(fr*R.spp);frame(g,null)};loop();
+}
+function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);if(audio){audio.pause();audio=null}const pb=$('#pb');if(pb){pb.innerHTML=IC.play;pb.setAttribute('aria-label','Tocar')}document.querySelectorAll('#dots i,#pat div').forEach(x=>x.classList.remove('on'));const t=$('#cTx');if(t)t.textContent='Contagem'}
+window.zmPlaying=()=>playing;
+function frame(g){
+  if(g===lastStep)return;lastStep=g;const N=R.padrao.length,{seq,cpa}=seqNow();
+  if(g<0){const pi=Math.floor(((g%N)+N)%N/R.spp);document.querySelectorAll('#dots i').forEach((x,i)=>x.classList.toggle('on',i===pi));$('#cTx').textContent='Prepare-se…';return}
+  $('#cTx').textContent='Contagem';
+  const bar=Math.floor(g/N),ci=Math.floor(bar/cpa),ch=seq[ci%seq.length],pos=g%N;
+  if(ch!==curChord){curChord=ch;drawShape($('#lh'),ch);vibLines(ch)}
+  setChordBoxes(ci,seq,cpa);
+  const lastBarOfChord=(bar%cpa)===cpa-1,nextCh=seq[(ci+1)%seq.length],nearEnd=lastBarOfChord&&pos>=N-R.spp*Math.max(1,R.ppb);
+  if(nearEnd&&nextCh!==ch)drawShape($('#gh'),nextCh,true);else $('#gh').innerHTML='';
+  const pi=Math.floor(pos/R.spp);document.querySelectorAll('#dots i').forEach((x,i)=>x.classList.toggle('on',i===pi));
+  document.querySelectorAll('#pat div').forEach((x,i)=>x.classList.toggle('on',i===pos));
+  showStep(R.padrao[pos],ch);
+}
+
+/* ---------- ajustes do professor ---------- */
+function profPanel(){
+  const d=ZM.el('details',{class:'prof'});d.append(ZM.el('summary',{text:'Ajustes do professor (só você vê)'}));
+  const o=R.ov||{};
+  const ed=ZM.el('button',{class:'btn',text:'Editar a batida'});ed.addEventListener('click',()=>{const p=$('#pat');p.classList.toggle('edit');ed.textContent=p.classList.contains('edit')?'Pronto (toque nas casas para trocar)':'Editar a batida'});
+  const bpm=ZM.el('input',{type:'number',min:30,max:240,value:R.bpm,style:'width:90px'}),cpa=ZM.el('input',{type:'number',min:1,max:8,value:R.cpa,style:'width:70px'});
+  let fd=o.faseDelta||0,aj=o.ajusteMs||0;const fv=ZM.el('span',{class:'note'}),upd=()=>fv.textContent='Início do compasso: '+(fd>0?'+':'')+fd+' pulso(s) · atraso '+aj+' ms';upd();
+  const nud=(t,fn)=>ZM.el('button',{class:'btn',text:t,onclick:()=>{fn();upd();R.fase=R.sync.fase+fd;R.ajuste=aj/1000}});
+  const ac=ZM.el('input',{type:'text',value:o.acordesFaixa||'',placeholder:'Ex.: Dm Dm A7 A7 Dm Dm Gm A7 (um acorde por compasso)'});
+  const msg=ZM.el('span',{class:'note'});
+  const sv=ZM.el('button',{class:'btn pri',text:'Salvar para todos os alunos'});
+  sv.addEventListener('click',async()=>{const b={padrao:R.padrao,bpm:+bpm.value,cpa:+cpa.value,faseDelta:fd,ajusteMs:aj,acordesFaixa:ac.value.trim()};
+    try{const r=await fetch('/api/admin/ritmos-violao/'+R.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.erro);OV[R.id]=j;const id=R.id;R=rhythm(id);msg.textContent='Salvo!';render()}catch(e){msg.textContent='Não consegui salvar: '+e.message}});
+  const rs=ZM.el('button',{class:'btn',text:'Voltar ao padrão'});rs.addEventListener('click',async()=>{if(!confirm('Voltar este ritmo ao padrão original?'))return;await fetch('/api/admin/ritmos-violao/'+R.id,{method:'DELETE'});delete OV[R.id];R=rhythm(R.id);render()});
+  d.append(ZM.el('p',{class:'note',text:'Ajuste aqui se algo não bater com a gravação. Use "Gravação da faixa" para conferir e salve quando estiver certo.'}),
+    ZM.el('div',{class:'row'},ed,ZM.el('label',{class:'lbl'},'Andamento padrão ',bpm),ZM.el('label',{class:'lbl'},'Compassos por acorde ',cpa)),
+    ZM.el('div',{class:'row'},ZM.el('b',{text:'Sincronia com a faixa:',style:'font-size:14px'}),nud('◀ 1 pulso',()=>fd--),nud('1 pulso ▶',()=>fd++),nud('−20 ms',()=>aj-=20),nud('+20 ms',()=>aj+=20),fv),
+    ZM.el('label',{class:'lbl',style:'display:grid;gap:4px'},'Acordes da gravação (opcional — faz a mão esquerda seguir a faixa)',ac),
+    ZM.el('div',{class:'row'},sv,rs,msg));
+  return d;
+}
+init();
+</script>
+<script src="conta.js" defer></script>
+</body>
+</html>
