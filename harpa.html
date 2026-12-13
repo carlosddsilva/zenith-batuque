@@ -264,7 +264,19 @@ const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 /* ---------- progresso local ---------- */
 let PR={fav:{},st:{},t:{},names:{},pg:{},last:1};
 try{PR={...PR,...JSON.parse(localStorage.getItem('harpa')||'{}')}}catch(e){}
-const saveP=()=>{try{localStorage.setItem('harpa',JSON.stringify(PR))}catch(e){}};
+const saveP=noSync=>{if(!noSync){PR.atualizado=Date.now();syncUp()}try{localStorage.setItem('harpa',JSON.stringify(PR))}catch(e){}};
+/* progresso também guardado no servidor (o professor acompanha e o aluno não perde ao trocar de aparelho) */
+let syncT=null;
+function syncUp(){clearTimeout(syncT);syncT=setTimeout(()=>{fetch('/api/progresso',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({fav:PR.fav,st:PR.st,t:PR.t})}).catch(()=>{})},1500)}
+async function syncDown(){
+  try{const r=await fetch('/api/progresso',{credentials:'same-origin'});if(!r.ok)return;const s=await r.json();
+    if(s.atualizado){
+      if(!PR.atualizado||s.atualizado>PR.atualizado){PR.fav=s.fav||{};PR.st=s.st||{}}
+      for(const [k,v] of Object.entries(s.t||{}))PR.t[k]=Math.max(PR.t[k]||0,v);
+      PR.atualizado=Math.max(PR.atualizado||0,s.atualizado);saveP(true);
+    }else if(Object.keys(PR.st).length||Object.keys(PR.fav).length||Object.keys(PR.t).length)syncUp();
+  }catch(e){}
+}
 const title=n=>PR.names[n]||TITLES[n]||'Hino nº '+n;
 const pageOf=(b,n)=>b==='cif'?(BUNDLE&&BUNDLE.cifras?1:null):(PR.pg[b]&&PR.pg[b][n])||(PAGES[b]&&PAGES[b][n])||null;
 /* páginas do hino dentro do livro: do início dele até antes do próximo hino do mesmo livro */
@@ -505,6 +517,7 @@ $('#pre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!
   applyVol();$$('#pre button').forEach(x=>x.classList.toggle('on',x===b))});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();ST.playing?pause():play()}});
 
+window.zmPlaying=()=>ST.playing;
 /* ---------- desenho ao vivo ---------- */
 let curBar=-1,curChord=null,lastAct=new Set();
 function frame(){
@@ -712,11 +725,12 @@ $('#q').addEventListener('input',()=>renderList());
 /* ---------- início ---------- */
 buildKb();buildFb();renderTrail();
 (async()=>{
-  await loadBundle();await DB.open();await refreshHave();renderList();
+  await loadBundle();await DB.open();await refreshHave();await syncDown();renderTrail();renderList();
   const h=parseInt(location.hash.replace(/\D/g,''));
   await openHymn(h>=1&&h<=640?h:PR.last||1);
   const cur=$('#list [aria-current=true]');if(cur)cur.scrollIntoView({block:'center'});
 })();
+window.addEventListener('hashchange',()=>{const h=parseInt(location.hash.replace(/\D/g,''));if(h>=1&&h<=640&&h!==ST.n)openHymn(h)});
 window.addEventListener('resize',()=>{if(tab==='teclado'&&ST.m)drawRoll(ST.playing?songAt(ac.currentTime):P.pos)});
 }
 </script>

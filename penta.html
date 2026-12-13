@@ -253,6 +253,7 @@ function chord(sym){
 }
 const dist=(p,i)=>{for(let j=i+1;j<p.length;j++)if(p[j]!=='.')return j-i;return p.length-i};
 
+window.zmPlaying=()=>TR.on;
 /* ---------- transporte ---------- */
 const TR={on:false,step:0,bar:0,next:0,timer:null,mode:'base',lick:null,q:[]};
 const sty=()=>STY[st.sty],prog=()=>PROG[st.prg][1];

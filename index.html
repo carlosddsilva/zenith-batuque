@@ -678,6 +678,7 @@ function playHarm(t,c,dur,ch){
   ch3.forEach(n=>voice(t,mf(n),dur,T,acc));
 }
 
+window.zmPlaying=()=>S.playing;
 /* ---------- sequenciador ---------- */
 const sd=()=>60/bpm/cur.div;
 function prog(){return PROG[progId][1]}

@@ -16,8 +16,10 @@ const HERE = __dirname;
 
 /* ---------------- banco (arquivo JSON com gravação atômica) ---------------- */
 fs.mkdirSync(DATA, { recursive: true });
-let db = { users: [], sessions: [] };
+let db = { users: [], sessions: [], progress: {}, practice: {}, tasks: [], taskDone: {} };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DBF, 'utf8')) }; } catch (e) { /* primeiro uso */ }
+for (const k of ['progress', 'practice', 'taskDone']) if (!db[k] || typeof db[k] !== 'object') db[k] = {};
+if (!Array.isArray(db.tasks)) db.tasks = [];
 let saveTimer = null;
 function save() {
   if (saveTimer) return;
@@ -98,7 +100,7 @@ function newSession(req, res, u) {
 const BKDIR = path.join(DATA, 'backups');
 fs.mkdirSync(BKDIR, { recursive: true });
 const KEEP = 30;
-function snapshot(motivo) { return { app: 'zenith-batuque', versao: 1, criado: new Date().toISOString(), motivo, users: db.users }; }
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone }; }
 function writeBackup(motivo) {
   const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
   const name = 'backup-' + stamp + '-' + motivo + '.json';
@@ -130,20 +132,59 @@ function validUsers(arr) {
   if (!arr.some(u => u.papel === 'admin' && u.ativo !== false)) return 'O backup não tem nenhum administrador ativo.';
   return null;
 }
-function restoreUsers(arr, modo) {
+function restoreUsers(arr, modo, extra) {
   writeBackup('antes-restaurar');
   const pick = u => ({ id: String(u.id), nome: clean(u.nome), login: clean(u.login, 80).toLowerCase(), tel: clean(u.tel, 30), papel: u.papel === 'admin' ? 'admin' : 'aluno', senha: u.senha, ativo: u.ativo !== false, validade: validDate(u.validade || ''), maxAparelhos: Math.min(10, Math.max(1, +u.maxAparelhos || 2)), obs: clean(u.obs, 500), criado: u.criado || new Date().toISOString(), trocarSenha: !!u.trocarSenha, ultimoAcesso: u.ultimoAcesso || null, acessos: +u.acessos || 0 });
   let add = 0;
   if (modo === 'mesclar') {
-    for (const u of arr) if (!db.users.some(z => z.login === String(u.login).toLowerCase() || z.id === u.id)) { db.users.push(pick(u)); add++; }
+    for (const u of arr) if (!db.users.some(z => z.login === String(u.login).toLowerCase() || z.id === u.id)) {
+      db.users.push(pick(u)); add++;
+      if (extra) { if (extra.progress && extra.progress[u.id]) db.progress[u.id] = extra.progress[u.id]; if (extra.practice && extra.practice[u.id]) db.practice[u.id] = extra.practice[u.id]; }
+    }
+    if (extra && Array.isArray(extra.tasks)) for (const t of extra.tasks) if (t && t.id && !db.tasks.some(x => x.id === t.id)) { db.tasks.push(t); if (extra.taskDone && extra.taskDone[t.id]) db.taskDone[t.id] = extra.taskDone[t.id]; }
   } else {
     db.users = arr.map(pick); add = db.users.length;
     const ids = new Set(db.users.map(u => u.id));
     db.sessions = db.sessions.filter(x => ids.has(x.uid));
+    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; }
   }
   save(); flushSync();
   return add;
 }
+
+/* ---------------- progresso, prática e tarefas ---------------- */
+const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'outros'];
+function practiceSum(uid, days) {
+  const P = db.practice[uid] || {}; let t = 0;
+  for (let i = 0; i < days; i++) { const d = P[daysAgo(i)]; if (d) t += d.total || 0; }
+  return t;
+}
+function streak(uid) {
+  const P = db.practice[uid] || {}; let n = 0, i = (P[daysAgo(0)] && P[daysAgo(0)].total >= 60) ? 0 : 1;
+  for (; i < 400; i++) { const d = P[daysAgo(i)]; if (d && d.total >= 60) n++; else break; }
+  return n;
+}
+function tasksFor(uid) { return db.tasks.filter(t => t.alvo === 'todos' || (Array.isArray(t.alvo) && t.alvo.includes(uid))); }
+function progSummary(u) {
+  const pr = db.progress[u.id] || {}, st = pr.st || {}, tk = tasksFor(u.id);
+  return {
+    id: u.id, nome: u.nome, login: u.login, ultimoAcesso: u.ultimoAcesso || null,
+    hoje: practiceSum(u.id, 1), d7: practiceSum(u.id, 7), d30: practiceSum(u.id, 30),
+    total: Object.values(db.practice[u.id] || {}).reduce((a, d) => a + (d.total || 0), 0),
+    seguidos: streak(u.id),
+    aprendidos: Object.values(st).filter(v => v === 'aprendido').length,
+    estudando: Object.values(st).filter(v => v === 'estudando').length,
+    tarefas: tk.length, feitas: tk.filter(t => (db.taskDone[t.id] || {})[u.id]).length
+  };
+}
+const cleanTask = (b, old = {}) => ({
+  id: old.id || crypto.randomUUID(), titulo: clean(b.titulo ?? old.titulo, 120), desc: clean(b.desc ?? old.desc, 1500),
+  link: (() => { const l = clean(b.link ?? old.link ?? '', 300); return /^\/[\w\-./#?=&%]*$/.test(l) || /^https:\/\//.test(l) ? l : ''; })(),
+  prazo: validDate(b.prazo ?? old.prazo ?? ''),
+  alvo: b.alvo === undefined ? (old.alvo || 'todos') : b.alvo === 'todos' ? 'todos' : (Array.isArray(b.alvo) ? b.alvo.filter(id => db.users.some(u => u.id === id)).slice(0, 2000) : 'todos'),
+  criado: old.criado || new Date().toISOString(), por: old.por || b.por || ''
+});
 
 function killSessions(uid) { db.sessions = db.sessions.filter(s => s.uid !== uid); save(); }
 const pub = u => ({ id: u.id, nome: u.nome, login: u.login, tel: u.tel || '', papel: u.papel, ativo: u.ativo, validade: u.validade || '', maxAparelhos: u.maxAparelhos || 2, obs: u.obs || '', trocarSenha: !!u.trocarSenha, criado: u.criado, ultimoAcesso: u.ultimoAcesso || null, acessos: u.acessos || 0, aparelhos: db.sessions.filter(s => s.uid === u.id && s.exp > Date.now()).length, expirado: expired(u) });
@@ -251,6 +292,39 @@ async function api(req, res, p, u) {
     db.sessions = db.sessions.filter(s => s.uid !== u.id || s === req.session); save();
     return send(res, 200, { ok: true });
   }
+  if (p === '/api/progresso' && m === 'GET') return send(res, 200, db.progress[u.id] || {});
+  if (p === '/api/progresso' && m === 'PUT') {
+    const b = await readJson(req, 200000), cur = db.progress[u.id] || {};
+    const okKey = k => /^\d{1,3}$/.test(k) && +k >= 1 && +k <= 640;
+    const fav = {}, st = {}, t = { ...(cur.t || {}) };
+    for (const [k, v] of Object.entries(b.fav || {})) if (okKey(k) && v) fav[k] = 1;
+    for (const [k, v] of Object.entries(b.st || {})) if (okKey(k) && (v === 'estudando' || v === 'aprendido')) st[k] = v;
+    for (const [k, v] of Object.entries(b.t || {})) if (okKey(k) && +v > 0) t[k] = Math.max(+t[k] || 0, Math.min(+v, 1e7));
+    db.progress[u.id] = { fav, st, t, atualizado: Date.now() };
+    save();
+    return send(res, 200, db.progress[u.id]);
+  }
+  if (p === '/api/pratica' && m === 'POST') {
+    const b = await readJson(req);
+    const seg = Math.max(0, Math.min(120, Math.round(+b.seg || 0))), area = AREAS.includes(b.area) ? b.area : 'outros';
+    if (seg) {
+      const P = db.practice[u.id] = db.practice[u.id] || {}, d = P[today()] = P[today()] || { total: 0, areas: {} };
+      d.total += seg; d.areas[area] = (d.areas[area] || 0) + seg;
+      const keys = Object.keys(P).sort(); while (keys.length > 400) delete P[keys.shift()];
+      save();
+    }
+    return send(res, 200, { ok: true, hoje: practiceSum(u.id, 1), seguidos: streak(u.id) });
+  }
+  if (p === '/api/tarefas' && m === 'GET') {
+    return send(res, 200, tasksFor(u.id).map(t => ({ id: t.id, titulo: t.titulo, desc: t.desc, link: t.link, prazo: t.prazo, criado: t.criado, feita: (db.taskDone[t.id] || {})[u.id] || null })).sort((a, b) => (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (a.prazo || '9').localeCompare(b.prazo || '9')));
+  }
+  const tf = /^\/api\/tarefas\/([\w-]+)\/feita$/.exec(p);
+  if (tf && m === 'POST') {
+    const t = tasksFor(u.id).find(x => x.id === tf[1]); if (!t) return send(res, 404, { erro: 'Tarefa não encontrada.' });
+    const b = await readJson(req); const D = db.taskDone[t.id] = db.taskDone[t.id] || {};
+    if (b.feita) D[u.id] = new Date().toISOString(); else delete D[u.id];
+    save(); return send(res, 200, { ok: true });
+  }
   // ---- administrador ----
   if (!p.startsWith('/api/admin/')) return send(res, 404, { erro: 'Rota não encontrada.' });
   if (u.papel !== 'admin') return send(res, 403, { erro: 'Somente administradores.' });
@@ -274,6 +348,32 @@ async function api(req, res, p, u) {
     db.users.push(a); save();
     return send(res, 200, { aluno: pub(a), senha });
   }
+  if (p === '/api/admin/progresso' && m === 'GET') return send(res, 200, db.users.filter(z => z.papel === 'aluno').map(progSummary).sort((a, b) => b.d7 - a.d7 || a.nome.localeCompare(b.nome, 'pt-BR')));
+  const pd = /^\/api\/admin\/progresso\/([\w-]+)$/.exec(p);
+  if (pd && m === 'GET') {
+    const a = db.users.find(z => z.id === pd[1]); if (!a) return send(res, 404, { erro: 'Aluno não encontrado.' });
+    const P = db.practice[a.id] || {}, dias = [];
+    for (let i = 29; i >= 0; i--) { const d = daysAgo(i); dias.push({ d, s: (P[d] && P[d].total) || 0 }); }
+    const areas = {}; for (const d of Object.values(P)) for (const [k, v] of Object.entries(d.areas || {})) areas[k] = (areas[k] || 0) + v;
+    const pr = db.progress[a.id] || {};
+    return send(res, 200, { ...progSummary(a), dias, areas, hinos: pr.st || {}, favoritos: Object.keys(pr.fav || {}), tempoHinos: pr.t || {},
+      tarefasLista: tasksFor(a.id).map(t => ({ titulo: t.titulo, prazo: t.prazo, feita: (db.taskDone[t.id] || {})[a.id] || null })) });
+  }
+  if (p === '/api/admin/tarefas' && m === 'GET') {
+    return send(res, 200, db.tasks.map(t => { const alvo = t.alvo === 'todos' ? db.users.filter(z => z.papel === 'aluno').map(z => z.id) : t.alvo; const D = db.taskDone[t.id] || {};
+      return { ...t, total: alvo.length, feitas: alvo.filter(id => D[id]).length, quem: alvo.map(id => { const z = db.users.find(x => x.id === id); return z ? { id, nome: z.nome, feita: D[id] || null } : null; }).filter(Boolean) }; }).sort((a, b) => b.criado.localeCompare(a.criado)));
+  }
+  if (p === '/api/admin/tarefas' && m === 'POST') {
+    const b = await readJson(req); const t = cleanTask({ ...b, por: u.nome });
+    if (!t.titulo) return send(res, 400, { erro: 'Dê um título para a tarefa.' });
+    db.tasks.push(t); save(); return send(res, 200, t);
+  }
+  const ta = /^\/api\/admin\/tarefas\/([\w-]+)$/.exec(p);
+  if (ta) {
+    const i = db.tasks.findIndex(t => t.id === ta[1]); if (i < 0) return send(res, 404, { erro: 'Tarefa não encontrada.' });
+    if (m === 'PUT') { const b = await readJson(req); const t = cleanTask(b, db.tasks[i]); if (!t.titulo) return send(res, 400, { erro: 'Dê um título para a tarefa.' }); db.tasks[i] = t; save(); return send(res, 200, t); }
+    if (m === 'DELETE') { delete db.taskDone[db.tasks[i].id]; db.tasks.splice(i, 1); save(); return send(res, 200, { ok: true }); }
+  }
   if (p === '/api/admin/backup' && m === 'GET') {
     const name = 'zenith-music-backup-' + today() + '.json';
     return send(res, 200, snapshot('download'), { 'Content-Disposition': 'attachment; filename="' + name + '"' });
@@ -289,7 +389,7 @@ async function api(req, res, p, u) {
       const b = await readJson(req);
       let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return send(res, 400, { erro: 'Arquivo de backup danificado.' }); }
       const er = validUsers(data.users); if (er) return send(res, 400, { erro: er });
-      const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir');
+      const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir', data);
       return send(res, 200, { ok: true, cadastros: n, voceContinua: db.users.some(z => z.id === u.id) });
     }
   }
@@ -298,7 +398,7 @@ async function api(req, res, p, u) {
     const data = b.dados || {};
     if (data.app !== 'zenith-batuque') return send(res, 400, { erro: 'Este arquivo não é um backup do Zenith Music.' });
     const er = validUsers(data.users); if (er) return send(res, 400, { erro: er });
-    const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir');
+    const n = restoreUsers(data.users, b.modo === 'mesclar' ? 'mesclar' : 'substituir', data);
     return send(res, 200, { ok: true, cadastros: n, voceContinua: db.users.some(z => z.id === u.id) });
   }
   const mm = /^\/api\/admin\/alunos\/([\w-]+)(\/senha|\/sair)?$/.exec(p);
@@ -326,7 +426,7 @@ async function api(req, res, p, u) {
     if (!mm[2] && m === 'DELETE') {
       if (a.id === u.id) return send(res, 400, { erro: 'Você não pode excluir o próprio cadastro.' });
       if (a.papel === 'admin' && admins().length === 1) return send(res, 400, { erro: 'Precisa existir pelo menos um administrador.' });
-      db.users = db.users.filter(z => z !== a); killSessions(a.id); save();
+      db.users = db.users.filter(z => z !== a); delete db.progress[a.id]; delete db.practice[a.id]; for (const D of Object.values(db.taskDone)) delete D[a.id]; killSessions(a.id); save();
       return send(res, 200, { ok: true });
     }
   }

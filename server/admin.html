@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Administração — Zenith Music</title>
+<title>Painel do professor — Zenith Music</title>
 <meta name="theme-color" content="#e23b2e">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
@@ -55,7 +55,29 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .cred{background:var(--cell);border-radius:14px;padding:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
 .cred b{font-size:22px;letter-spacing:1px}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
-.bk h2{font-size:24px}.note{color:var(--mut);margin:6px 0 12px;max-width:75ch}
+.bk h2{font-size:24px}
+.tabs{display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:14px;flex-wrap:wrap}
+.tabs button{flex:1 1 120px;border:0;background:none;border-radius:10px;min-height:44px;font-weight:800;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--pan);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tabp h2{font-size:24px}
+.sub{font-size:15px;font-weight:800;margin:6px 0 0}
+.gk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.gk div{background:var(--cell);border-radius:12px;padding:8px 10px}.gk small{display:block;color:var(--mut);font-size:12px;font-weight:700}.gk b{font-size:22px;font-weight:900}
+.chart{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);padding-top:6px}
+.chart i{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.chart i.z{background:var(--line)}
+.bars{display:grid;gap:6px}.bars div{display:grid;grid-template-columns:120px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:14px}
+.bars span{height:10px;background:var(--cell);border-radius:6px;overflow:hidden;display:block}.bars span i{display:block;height:100%;background:var(--red)}
+.hl{display:flex;gap:6px;flex-wrap:wrap}.hl span{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--cell)}.hl span.ok{background:#e3f6ee;color:#1d6b4f}
+.tl{display:grid;gap:10px}
+.tk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.tk b{font-size:17px}.tk p{margin:0;color:var(--mut);font-size:14px;white-space:pre-wrap}
+.tk .prog{height:8px;background:var(--cell);border-radius:6px;overflow:hidden}.tk .prog i{display:block;height:100%;background:var(--grn)}
+.tk details{font-size:14px}.tk summary{cursor:pointer;color:var(--mut);font-weight:700}
+.tk ul{margin:6px 0 0;padding-left:18px;columns:2}
+.pick{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:2px}
+.pick label{display:flex!important;gap:8px;align-items:center;font-weight:500!important}
+.pick input{width:auto!important}.note{color:var(--mut);margin:6px 0 12px;max-width:75ch}
 .lnk{display:inline-flex;align-items:center;text-decoration:none}
 .sec{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:800}
 .opt{display:flex!important;grid-template-columns:none!important;gap:10px;align-items:flex-start;background:var(--cell);border-radius:12px;padding:10px 12px;font-weight:500!important;cursor:pointer}
@@ -66,12 +88,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <body>
 <header class="bar">
   <a href="/">← App</a>
-  <div class="brand"><small>Zenith Music</small><b>Administração</b></div>
+  <div class="brand"><small>Zenith Music</small><b>Painel do professor</b></div>
   <button id="sair">Sair</button>
 </header>
 <main>
   <section class="kpis" id="kpis"></section>
-  <section class="card">
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-t="alunos" aria-selected="true">Alunos</button>
+    <button role="tab" data-t="progresso" aria-selected="false">Progresso</button>
+    <button role="tab" data-t="tarefas" aria-selected="false">Tarefas</button>
+    <button role="tab" data-t="backup" aria-selected="false">Backup</button>
+  </nav>
+  <section class="card tabp" data-p="alunos">
     <div class="tools">
       <input type="search" id="q" placeholder="Buscar por nome, usuário ou telefone" aria-label="Buscar">
       <button class="pri" id="novo">+ Novo aluno</button>
@@ -82,7 +110,21 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <tbody id="tb"></tbody>
     </table></div>
   </section>
-  <section class="card bk">
+  <section class="card tabp" data-p="progresso" hidden>
+    <h2>Progresso dos alunos</h2>
+    <p class="note">Tempo de estudo contado enquanto o aluno está com o app aberto tocando ou praticando. "Dias seguidos" conta os dias com pelo menos 1 minuto de estudo.</p>
+    <div class="tools"><input type="search" id="pq" placeholder="Buscar aluno" aria-label="Buscar aluno"><div class="chips" id="pflt"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="parados" aria-pressed="false">Sem estudar há 7 dias</button><button data-f="ativos" aria-pressed="false">Estudaram esta semana</button></div></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Aluno</th><th>Hoje</th><th>7 dias</th><th>30 dias</th><th>Dias seguidos</th><th>Hinos aprendidos</th><th>Tarefas</th><th>Último acesso</th><th></th></tr></thead>
+      <tbody id="ptb"></tbody>
+    </table></div>
+  </section>
+  <section class="card tabp" data-p="tarefas" hidden>
+    <div class="tools" style="justify-content:space-between"><h2 style="font-size:24px">Tarefas</h2><button class="pri" id="tnovo">+ Nova tarefa</button></div>
+    <p class="note">Passe tarefas para todos os alunos ou para alguns. O aluno vê no botão "Tarefas" do app e marca quando terminar.</p>
+    <div id="tlist" class="tl"></div>
+  </section>
+  <section class="card bk tabp" data-p="backup" hidden>
     <h2>Backup e restauração</h2>
     <p class="note">O servidor guarda uma cópia automática por dia (as últimas 30). Baixe um backup de vez em quando e guarde fora do servidor. Senhas ficam salvas de forma criptografada.</p>
     <div class="tools">
@@ -97,6 +139,35 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </table></div>
   </section>
 </main>
+
+<dialog id="dProg"><div class="dlg">
+  <h2 id="gNome">Aluno</h2>
+  <div class="gk" id="gKpi"></div>
+  <h3 class="sub">Estudo nos últimos 30 dias</h3>
+  <div class="chart" id="gChart"></div>
+  <h3 class="sub">Onde estudou</h3>
+  <div id="gAreas"></div>
+  <h3 class="sub">Harpa Cristã</h3>
+  <div id="gHinos" class="hl"></div>
+  <h3 class="sub">Tarefas</h3>
+  <div id="gTar"></div>
+  <div class="row"><button type="button" id="gOk">Fechar</button></div>
+</div></dialog>
+
+<dialog id="dTask"><form class="dlg" id="fTask" method="dialog">
+  <h2 id="tTit">Nova tarefa</h2>
+  <label>Título<input id="tT" required maxlength="120" placeholder="Ex.: Estudar o hino 15 até sexta"></label>
+  <label>Instruções<textarea id="tD" rows="3" maxlength="1500" placeholder="O que o aluno deve fazer"></textarea></label>
+  <div class="grid2">
+    <label>Prazo<input id="tP" type="date"></label>
+    <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="hino">Hino específico…</option></select></label>
+  </div>
+  <label id="tHw" hidden>Número do hino<input id="tH" type="number" min="1" max="640"></label>
+  <label>Para quem<select id="tA"><option value="todos">Todos os alunos</option><option value="alguns">Escolher alunos</option></select></label>
+  <div id="tW" class="pick" hidden></div>
+  <div class="err" id="tErr" hidden></div>
+  <div class="row"><button type="button" id="tCancel">Cancelar</button><button class="pri" id="tSave">Salvar tarefa</button></div>
+</form></dialog>
 
 <dialog id="dRest"><div class="dlg">
   <h2>Restaurar backup</h2>
@@ -217,6 +288,84 @@ function confirm2(t,txt,fn){$('#kTit').textContent=t;$('#kTxt').textContent=txt;
 $('#kNo').addEventListener('click',()=>$('#dConf').close());
 $('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn()}catch(x){$('#kTit').textContent='Erro';$('#kTxt').textContent=x.message;kFn=null;$('#dConf').showModal()}});
 
+/* ---- abas ---- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+  [...$('#tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
+  if(t==='progresso')loadProg();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
+
+/* ---- progresso ---- */
+const dur=s=>{s=Math.round(s||0);if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+let PROG=[],pflt='todos';
+async function loadProg(){PROG=await api('/api/admin/progresso');renderProg()}
+$('#pq').addEventListener('input',renderProg);
+$('#pflt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;pflt=b.dataset.f;[...$('#pflt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderProg()});
+function renderProg(){
+  const q=$('#pq').value.trim().toLowerCase(),tb=$('#ptb');tb.innerHTML='';
+  const rows=PROG.filter(a=>(!q||(a.nome+' '+a.login).toLowerCase().includes(q))&&(pflt==='todos'||(pflt==='parados'?a.d7<60:a.d7>=60)));
+  if(!rows.length){tb.innerHTML='<tr><td colspan="9" class="empty">Nenhum aluno aqui.</td></tr>';return}
+  for(const a of rows){const tr=document.createElement('tr');
+    tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><div class="acts"><button>Ver</button></div></td>';
+    const c=tr.children;c[0].children[0].textContent=a.nome;c[0].children[1].textContent=a.login;
+    c[1].textContent=dur(a.hoje);c[2].textContent=dur(a.d7);c[3].textContent=dur(a.d30);c[4].textContent=a.seguidos?a.seguidos+(a.seguidos>1?' dias':' dia'):'—';
+    c[5].textContent=a.aprendidos+(a.estudando?' (+'+a.estudando+' estudando)':'');c[6].textContent=a.tarefas?a.feitas+' de '+a.tarefas:'—';c[7].textContent=fmtT(a.ultimoAcesso);
+    if(a.d7<60){c[2].innerHTML='<span class="bd no"></span>';c[2].firstChild.textContent=dur(a.d7)==='—'?'Parado':dur(a.d7)}
+    tr.querySelector('button').addEventListener('click',()=>openProg(a.id));tb.append(tr)}
+}
+async function openProg(id){
+  const d=await api('/api/admin/progresso/'+id);$('#gNome').textContent=d.nome;
+  $('#gKpi').innerHTML='';for(const [t,v] of [['Hoje',dur(d.hoje)],['7 dias',dur(d.d7)],['30 dias',dur(d.d30)],['Total',dur(d.total)],['Dias seguidos',d.seguidos||'—']]){const x=document.createElement('div');x.innerHTML='<small></small><b></b>';x.children[0].textContent=t;x.children[1].textContent=v;$('#gKpi').append(x)}
+  const mx=Math.max(60,...d.dias.map(x=>x.s));$('#gChart').innerHTML='';
+  for(const x of d.dias){const i=document.createElement('i');i.style.height=(x.s/mx*100).toFixed(1)+'%';if(!x.s)i.className='z';i.title=x.d.split('-').reverse().join('/')+': '+dur(x.s);$('#gChart').append(i)}
+  const AN={ritmos:'Ritmos',harpa:'Harpa Cristã',campo:'Campo harmônico',penta:'Pentatônicas',outros:'Outros'},tot=Object.values(d.areas).reduce((a,b)=>a+b,0)||1;
+  const ga=$('#gAreas');ga.className='bars';ga.innerHTML='';
+  for(const [k,v] of Object.entries(d.areas).sort((a,b)=>b[1]-a[1])){const r=document.createElement('div');r.innerHTML='<b></b><span><i></i></span><small></small>';r.children[0].textContent=AN[k]||k;r.querySelector('i').style.width=(v/tot*100).toFixed(1)+'%';r.children[2].textContent=dur(v);ga.append(r)}
+  if(!ga.children.length)ga.innerHTML='<p class="note">Ainda sem tempo de estudo registrado.</p>';
+  const gh=$('#gHinos');gh.innerHTML='';const H=Object.entries(d.hinos).sort((a,b)=>a[0]-b[0]);
+  for(const [n,stt] of H){const sp=document.createElement('span');sp.className=stt==='aprendido'?'ok':'';sp.textContent='Hino '+n+(stt==='aprendido'?' ✓':' · estudando');gh.append(sp)}
+  if(!H.length)gh.innerHTML='<p class="note">Nenhum hino marcado ainda.</p>';
+  const gt=$('#gTar');gt.innerHTML='';for(const t of d.tarefasLista){const p=document.createElement('div');p.className='hl';const sp=document.createElement('span');sp.className=t.feita?'ok':'';sp.textContent=(t.feita?'✓ ':'○ ')+t.titulo+(t.prazo?' · até '+fmtD(t.prazo):'');p.append(sp);gt.append(p)}
+  if(!d.tarefasLista.length)gt.innerHTML='<p class="note">Nenhuma tarefa para este aluno.</p>';
+  $('#dProg').showModal();
+}
+$('#gOk').addEventListener('click',()=>$('#dProg').close());
+
+/* ---- tarefas ---- */
+let TASKS=[],tEdit=null;
+async function loadTasks(){TASKS=await api('/api/admin/tarefas');const el=$('#tlist');el.innerHTML='';
+  if(!TASKS.length){el.innerHTML='<p class="empty">Nenhuma tarefa ainda. Toque em "+ Nova tarefa".</p>';return}
+  for(const t of TASKS){const d=document.createElement('div');d.className='tk';
+    d.innerHTML='<b></b><p></p><div class="prog"><i></i></div><small class="note" style="margin:0"></small><details><summary>Quem já fez</summary><ul></ul></details><div class="acts"><button data-a="e">Editar</button><button data-a="x">Excluir</button></div>';
+    d.querySelector('b').textContent=t.titulo;const p=d.querySelector('p');p.textContent=t.desc;p.hidden=!t.desc;
+    d.querySelector('.prog i').style.width=(t.total?t.feitas/t.total*100:0).toFixed(1)+'%';
+    d.querySelector('small').textContent=t.feitas+' de '+t.total+' alunos concluíram'+(t.prazo?' · prazo '+fmtD(t.prazo):'')+(t.alvo==='todos'?' · para todos':' · para '+t.total+' aluno(s)')+(t.link?' · abre '+t.link:'');
+    const ul=d.querySelector('ul');for(const q of t.quem){const li=document.createElement('li');li.textContent=(q.feita?'✓ ':'○ ')+q.nome;ul.append(li)}
+    d.querySelector('[data-a=e]').addEventListener('click',()=>openTask(t));
+    d.querySelector('[data-a=x]').addEventListener('click',()=>confirm2('Excluir tarefa?','A tarefa "'+t.titulo+'" some para todos os alunos.',async()=>{await api('/api/admin/tarefas/'+t.id,'DELETE',{});loadTasks()}));
+    el.append(d)}
+}
+async function openTask(t){
+  tEdit=t||null;$('#tTit').textContent=t?'Editar tarefa':'Nova tarefa';$('#tErr').hidden=true;
+  $('#tT').value=t?t.titulo:'';$('#tD').value=t?t.desc:'';$('#tP').value=t?t.prazo:addDays(7);
+  const hm=t&&/^\/harpa\.html#(\d+)$/.exec(t.link||'');$('#tL').value=hm?'hino':(t?t.link:'');$('#tH').value=hm?hm[1]:'';$('#tHw').hidden=!hm;
+  $('#tA').value=t&&t.alvo!=='todos'?'alguns':'todos';
+  if(!LIST.length)await load();
+  const sel=new Set(t&&Array.isArray(t.alvo)?t.alvo:[]);const w=$('#tW');w.innerHTML='';
+  for(const a of LIST.filter(x=>x.papel==='aluno')){const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.children[0].value=a.id;l.children[0].checked=sel.has(a.id);l.children[1].textContent=a.nome;w.append(l)}
+  if(!w.children.length)w.innerHTML='<p class="note">Cadastre alunos primeiro.</p>';
+  w.hidden=$('#tA').value!=='alguns';$('#dTask').showModal();$('#tT').focus();
+}
+$('#tnovo').addEventListener('click',()=>openTask(null));
+$('#tCancel').addEventListener('click',()=>$('#dTask').close());
+$('#tA').addEventListener('change',()=>$('#tW').hidden=$('#tA').value!=='alguns');
+$('#tL').addEventListener('change',()=>$('#tHw').hidden=$('#tL').value!=='hino');
+$('#fTask').addEventListener('submit',async e=>{e.preventDefault();
+  let link=$('#tL').value;if(link==='hino'){const n=+$('#tH').value;if(!(n>=1&&n<=640)){$('#tErr').textContent='Informe o número do hino (1 a 640).';$('#tErr').hidden=false;return}link='/harpa.html#'+n}
+  const alvo=$('#tA').value==='todos'?'todos':[...$('#tW').querySelectorAll('input:checked')].map(i=>i.value);
+  if(alvo!=='todos'&&!alvo.length){$('#tErr').textContent='Escolha pelo menos um aluno.';$('#tErr').hidden=false;return}
+  const b={titulo:$('#tT').value,desc:$('#tD').value,prazo:$('#tP').value,link,alvo};
+  try{if(tEdit)await api('/api/admin/tarefas/'+tEdit.id,'PUT',b);else await api('/api/admin/tarefas','POST',b);$('#dTask').close();loadTasks()}
+  catch(x){$('#tErr').textContent=x.message;$('#tErr').hidden=false}});
+
 /* ---- backup ---- */
 const MOT={diario:'Automático (diário)',manual:'Manual','antes-restaurar':'Antes de restaurar'};
 const kb=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
@@ -249,7 +398,7 @@ $('#rYes').addEventListener('click',async()=>{
   catch(x){$('#rErr').textContent=x.message;$('#rErr').hidden=false}finally{$('#rYes').disabled=false}});
 
 $('#sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.href='/login'});
-loadBk().catch(()=>{});
+try{const t=localStorage.getItem('zm-aba');if(t&&t!=='alunos')$('#tabs [data-t="'+t+'"]').click()}catch(e){}
 load().catch(e=>{if(e.message!=='login')$('#tb').innerHTML='<tr><td colspan="6" class="empty"></td></tr>',$('#tb td').textContent=e.message});
 setInterval(()=>load().catch(()=>{}),60000);
 }

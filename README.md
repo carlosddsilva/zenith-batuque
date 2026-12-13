@@ -11,7 +11,7 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `campo.html` | Campo harmônico de todas as tonalidades maiores e menores (natural, harmônica, melódica), funções, cadências, dominantes secundárias e treino |
 | `penta.html` | Pentatônicas maiores e menores para guitarra e violão: 5 desenhos, backing tracks, exercícios e exemplos de solo em tablatura |
 
-| `/admin` | Painel administrativo: cadastro de alunos, validade, bloqueio, senhas e aparelhos |
+| `/admin` | Painel do professor: alunos, progresso e tempo de estudo, tarefas, backup |
 | `/login` | Entrada dos alunos e troca de senha no primeiro acesso |
 
 Todos os sons são sintetizados no navegador (Web Audio API). O servidor (`server/server.js`) é Node 22 sem dependências: serve o app, controla o acesso e guarda os cadastros em `/data/db.json`.

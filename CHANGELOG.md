@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.0 — 2026-12-13
+- Painel do professor com abas: Alunos, Progresso, Tarefas e Backup
+- Progresso dos alunos guardado no servidor: hinos aprendidos/estudando, favoritos e tempo de prática por hino (o aluno não perde ao trocar de aparelho)
+- Tempo de estudo diário por área (Ritmos, Harpa, Campo harmônico, Pentatônicas), dias seguidos e gráfico dos últimos 30 dias por aluno
+- Filtros: quem não estuda há 7 dias e quem estudou na semana
+- Tarefas: o professor passa para todos ou para alunos escolhidos, com prazo e link para a página ou o hino; o aluno vê no botão "Tarefas" e marca como feita
+- Contador de dias seguidos no cabeçalho do aluno
+- Backup passa a incluir progresso, prática e tarefas
+
 ## v1.8.0 — 2026-12-13
 - Backing track da tela principal: o seletor de Tom agora tem as 12 tonalidades menores (Cm a Bm), separadas das maiores
 - A lista de progressões mostra só as que combinam com o tipo de tom escolhido; ao trocar entre maior e menor, a progressão muda sozinha
