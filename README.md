@@ -11,6 +11,9 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `campo.html` | Campo harmônico de todas as tonalidades maiores e menores (natural, harmônica, melódica), funções, cadências, dominantes secundárias e treino |
 | `penta.html` | Pentatônicas maiores e menores para guitarra e violão: 5 desenhos, backing tracks, exercícios e exemplos de solo em tablatura |
 
+| `/trilha.html` | Trilhas de violão, teclado e bateria com certificado |
+| `/afinador.html` | Afinador, encontre a nota e precisão rítmica pelo microfone |
+| `/ouvido.html` | Percepção musical e leitura de partitura |
 | `/admin` | Painel do professor: alunos, progresso e tempo de estudo, tarefas, backup |
 | `/login` | Entrada dos alunos e troca de senha no primeiro acesso |
 

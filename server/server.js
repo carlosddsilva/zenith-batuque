@@ -16,9 +16,9 @@ const HERE = __dirname;
 
 /* ---------------- banco (arquivo JSON com gravação atômica) ---------------- */
 fs.mkdirSync(DATA, { recursive: true });
-let db = { users: [], sessions: [], progress: {}, practice: {}, tasks: [], taskDone: {} };
+let db = { users: [], sessions: [], progress: {}, practice: {}, tasks: [], taskDone: {}, atividades: {}, config: {} };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DBF, 'utf8')) }; } catch (e) { /* primeiro uso */ }
-for (const k of ['progress', 'practice', 'taskDone']) if (!db[k] || typeof db[k] !== 'object') db[k] = {};
+for (const k of ['progress', 'practice', 'taskDone', 'atividades', 'config']) if (!db[k] || typeof db[k] !== 'object') db[k] = {};
 if (!Array.isArray(db.tasks)) db.tasks = [];
 let saveTimer = null;
 function save() {
@@ -100,7 +100,7 @@ function newSession(req, res, u) {
 const BKDIR = path.join(DATA, 'backups');
 fs.mkdirSync(BKDIR, { recursive: true });
 const KEEP = 30;
-function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone }; }
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config }; }
 function writeBackup(motivo) {
   const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
   const name = 'backup-' + stamp + '-' + motivo + '.json';
@@ -139,14 +139,14 @@ function restoreUsers(arr, modo, extra) {
   if (modo === 'mesclar') {
     for (const u of arr) if (!db.users.some(z => z.login === String(u.login).toLowerCase() || z.id === u.id)) {
       db.users.push(pick(u)); add++;
-      if (extra) { if (extra.progress && extra.progress[u.id]) db.progress[u.id] = extra.progress[u.id]; if (extra.practice && extra.practice[u.id]) db.practice[u.id] = extra.practice[u.id]; }
+      if (extra) { if (extra.progress && extra.progress[u.id]) db.progress[u.id] = extra.progress[u.id]; if (extra.practice && extra.practice[u.id]) db.practice[u.id] = extra.practice[u.id]; if (extra.atividades && extra.atividades[u.id]) db.atividades[u.id] = extra.atividades[u.id]; }
     }
     if (extra && Array.isArray(extra.tasks)) for (const t of extra.tasks) if (t && t.id && !db.tasks.some(x => x.id === t.id)) { db.tasks.push(t); if (extra.taskDone && extra.taskDone[t.id]) db.taskDone[t.id] = extra.taskDone[t.id]; }
   } else {
     db.users = arr.map(pick); add = db.users.length;
     const ids = new Set(db.users.map(u => u.id));
     db.sessions = db.sessions.filter(x => ids.has(x.uid));
-    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; }
+    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; }
   }
   save(); flushSync();
   return add;
@@ -154,7 +154,24 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'outros'];
+
+/* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
+let TRILHAS = [];
+function loadTrilhas() { try { TRILHAS = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'trilhas.json'), 'utf8')).trilhas.map(t => ({ id: t.id, nome: t.nome, instrumento: t.instrumento, licoes: t.licoes.map(l => l.id) })); } catch (e) { TRILHAS = []; } }
+loadTrilhas();
+const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica' };
+function ativ(uid) { const a = db.atividades[uid] = db.atividades[uid] || {}; a.licoes = a.licoes || {}; a.treinos = a.treinos || {}; a.certificados = a.certificados || {}; return a; }
+function trilhaResumo(uid) {
+  const a = db.atividades[uid] || {}, L = a.licoes || {};
+  return TRILHAS.map(t => { const feitas = t.licoes.filter(id => (L[t.id] || {})[id]).length; return { id: t.id, nome: t.nome, feitas, total: t.licoes.length, concluida: (a.certificados || {})[t.id] || null }; });
+}
+function semana(uid) { return practiceSum(uid, 7); }
+const meta = () => Math.max(10, Math.min(1200, +db.config.metaSemanal || 60));
+function marca() {
+  const c = db.config || {};
+  return { igreja: c.igreja || '', app: c.app || 'Zenith Music', cor: /^#[0-9a-f]{6}$/i.test(c.cor || '') ? c.cor : '#e23b2e', logo: c.logo ? '/marca/logo' : '', boasVindas: c.boasVindas || '', professor: c.professor || '', metaSemanal: meta(), v: c.v || 0 };
+}
 function practiceSum(uid, days) {
   const P = db.practice[uid] || {}; let t = 0;
   for (let i = 0; i < days; i++) { const d = P[daysAgo(i)]; if (d) t += d.total || 0; }
@@ -175,7 +192,9 @@ function progSummary(u) {
     seguidos: streak(u.id),
     aprendidos: Object.values(st).filter(v => v === 'aprendido').length,
     estudando: Object.values(st).filter(v => v === 'estudando').length,
-    tarefas: tk.length, feitas: tk.filter(t => (db.taskDone[t.id] || {})[u.id]).length
+    tarefas: tk.length, feitas: tk.filter(t => (db.taskDone[t.id] || {})[u.id]).length,
+    semana: semana(u.id), meta: meta() * 60,
+    licoes: trilhaResumo(u.id).reduce((n, t) => n + t.feitas, 0), certificados: trilhaResumo(u.id).filter(t => t.concluida).length
   };
 }
 const cleanTask = (b, old = {}) => ({
@@ -244,13 +263,14 @@ async function serveFile(req, res, file, rel) {
 }
 
 /* ---------------- rotas ---------------- */
-const OPEN = new Set(['/login', '/healthz', '/icon.svg', '/manifest.json', '/sw.js', '/api/login', '/api/logout', '/api/setup']);
+const OPEN = new Set(['/login', '/healthz', '/icon.svg', '/manifest.json', '/sw.js', '/api/login', '/api/logout', '/api/setup', '/api/marca', '/marca/logo']);
 const wantsHtml = (req, p) => (req.headers.accept || '').includes('text/html') || p === '/' || p.endsWith('.html');
 
 async function api(req, res, p, u) {
   const m = req.method;
   // ---- público ----
   if (p === '/api/setup' && m === 'GET') return send(res, 200, { necessario: admins().length === 0 });
+  if (p === '/api/marca' && m === 'GET') return send(res, 200, marca());
   if (p === '/api/setup' && m === 'POST') {
     if (admins().length) return send(res, 403, { erro: 'O administrador já foi criado.' });
     if (limited(req)) return send(res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
@@ -315,6 +335,38 @@ async function api(req, res, p, u) {
     }
     return send(res, 200, { ok: true, hoje: practiceSum(u.id, 1), seguidos: streak(u.id) });
   }
+  if (p === '/api/atividades' && m === 'GET') {
+    const a = db.atividades[u.id] || {};
+    return send(res, 200, { licoes: a.licoes || {}, treinos: a.treinos || {}, certificados: a.certificados || {}, trilhas: trilhaResumo(u.id), semana: semana(u.id), meta: meta() * 60, seguidos: streak(u.id), hoje: practiceSum(u.id, 1) });
+  }
+  if (p === '/api/atividades/licao' && m === 'POST') {
+    const b = await readJson(req), t = TRILHAS.find(x => x.id === b.trilha);
+    if (!t || !t.licoes.includes(b.licao)) return send(res, 400, { erro: 'Lição desconhecida.' });
+    const a = ativ(u.id), L = a.licoes[t.id] = a.licoes[t.id] || {};
+    if (b.feita) L[b.licao] = L[b.licao] || new Date().toISOString(); else delete L[b.licao];
+    const completa = t.licoes.every(id => L[id]);
+    if (completa && !a.certificados[t.id]) a.certificados[t.id] = new Date().toISOString();
+    if (!completa) delete a.certificados[t.id];
+    save(); return send(res, 200, { ok: true, licoes: L, concluida: a.certificados[t.id] || null });
+  }
+  if (p === '/api/atividades/treino' && m === 'POST') {
+    const b = await readJson(req); if (!TREINOS[b.tipo]) return send(res, 400, { erro: 'Treino desconhecido.' });
+    const tot = Math.max(0, Math.min(500, Math.round(+b.total || 0))), ac = Math.max(0, Math.min(tot, Math.round(+b.acertos || 0))), pts = Math.max(0, Math.min(100, Math.round(+b.pontos || (tot ? ac / tot * 100 : 0))));
+    if (!tot) return send(res, 400, { erro: 'Treino vazio.' });
+    const a = ativ(u.id), T = a.treinos[b.tipo] = a.treinos[b.tipo] || { vezes: 0, total: 0, acertos: 0, melhor: 0, ultimo: 0, hist: [] };
+    T.vezes++; T.total += tot; T.acertos += ac; T.melhor = Math.max(T.melhor, pts); T.ultimo = pts; T.em = new Date().toISOString();
+    T.hist = [...(T.hist || []), { d: today(), p: pts, n: clean(b.nivel || '', 30) }].slice(-30);
+    save(); return send(res, 200, T);
+  }
+  const ce = /^\/api\/certificado\/([\w-]+)$/.exec(p);
+  if (ce && m === 'GET') {
+    const q = new URL(req.url, 'http://x').searchParams.get('aluno'), alvo = q && u.papel === 'admin' ? db.users.find(z => z.id === q) : u;
+    const t = TRILHAS.find(x => x.id === ce[1]); if (!t || !alvo) return send(res, 404, { erro: 'Certificado não encontrado.' });
+    const data = ((db.atividades[alvo.id] || {}).certificados || {})[t.id];
+    if (!data) return send(res, 403, { erro: 'Conclua todas as lições da trilha para liberar o certificado.' });
+    const code = sha(alvo.id + t.id + data).slice(0, 10).toUpperCase();
+    return send(res, 200, { nome: alvo.nome, trilha: t.nome, instrumento: t.instrumento, licoes: t.licoes.length, data, codigo: code, ...marca() });
+  }
   if (p === '/api/tarefas' && m === 'GET') {
     return send(res, 200, tasksFor(u.id).map(t => ({ id: t.id, titulo: t.titulo, desc: t.desc, link: t.link, prazo: t.prazo, criado: t.criado, feita: (db.taskDone[t.id] || {})[u.id] || null })).sort((a, b) => (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (a.prazo || '9').localeCompare(b.prazo || '9')));
   }
@@ -357,7 +409,20 @@ async function api(req, res, p, u) {
     const areas = {}; for (const d of Object.values(P)) for (const [k, v] of Object.entries(d.areas || {})) areas[k] = (areas[k] || 0) + v;
     const pr = db.progress[a.id] || {};
     return send(res, 200, { ...progSummary(a), dias, areas, hinos: pr.st || {}, favoritos: Object.keys(pr.fav || {}), tempoHinos: pr.t || {},
+      trilhas: trilhaResumo(a.id), treinos: Object.entries((db.atividades[a.id] || {}).treinos || {}).map(([k, v]) => ({ tipo: k, nome: TREINOS[k] || k, vezes: v.vezes, melhor: v.melhor, ultimo: v.ultimo, media: v.total ? Math.round(v.acertos / v.total * 100) : 0, em: v.em })),
       tarefasLista: tasksFor(a.id).map(t => ({ titulo: t.titulo, prazo: t.prazo, feita: (db.taskDone[t.id] || {})[a.id] || null })) });
+  }
+  if (p === '/api/admin/marca' && m === 'PUT') {
+    const b = await readJson(req, 900000), c = db.config;
+    if (b.igreja !== undefined) c.igreja = clean(b.igreja, 120);
+    if (b.app !== undefined) c.app = clean(b.app, 40) || 'Zenith Music';
+    if (b.professor !== undefined) c.professor = clean(b.professor, 120);
+    if (b.boasVindas !== undefined) c.boasVindas = clean(b.boasVindas, 400);
+    if (b.cor !== undefined) c.cor = /^#[0-9a-f]{6}$/i.test(b.cor) ? b.cor.toLowerCase() : '#e23b2e';
+    if (b.metaSemanal !== undefined) c.metaSemanal = Math.max(10, Math.min(1200, Math.round(+b.metaSemanal || 60)));
+    if (b.logo === '') delete c.logo;
+    else if (b.logo !== undefined) { if (!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(b.logo) || b.logo.length > 700000) return send(res, 400, { erro: 'Envie uma imagem PNG, JPG, WEBP ou SVG de até 500 KB.' }); c.logo = b.logo; }
+    c.v = Date.now(); save(); return send(res, 200, marca());
   }
   if (p === '/api/admin/tarefas' && m === 'GET') {
     return send(res, 200, db.tasks.map(t => { const alvo = t.alvo === 'todos' ? db.users.filter(z => z.papel === 'aluno').map(z => z.id) : t.alvo; const D = db.taskDone[t.id] || {};
@@ -426,7 +491,7 @@ async function api(req, res, p, u) {
     if (!mm[2] && m === 'DELETE') {
       if (a.id === u.id) return send(res, 400, { erro: 'Você não pode excluir o próprio cadastro.' });
       if (a.papel === 'admin' && admins().length === 1) return send(res, 400, { erro: 'Precisa existir pelo menos um administrador.' });
-      db.users = db.users.filter(z => z !== a); delete db.progress[a.id]; delete db.practice[a.id]; for (const D of Object.values(db.taskDone)) delete D[a.id]; killSessions(a.id); save();
+      db.users = db.users.filter(z => z !== a); delete db.progress[a.id]; delete db.practice[a.id]; delete db.atividades[a.id]; for (const D of Object.values(db.taskDone)) delete D[a.id]; killSessions(a.id); save();
       return send(res, 200, { ok: true });
     }
   }
@@ -443,6 +508,16 @@ const server = http.createServer(async (req, res) => {
     const u = currentUser(req);
     if (p.startsWith('/api/')) return await api(req, res, p, u);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método não permitido');
+    if (p === '/marca/logo') {
+      const lg = db.config.logo; if (!lg) return send(res, 302, '', { Location: '/icon.svg' });
+      const mm = /^data:([^;]+);base64,(.*)$/.exec(lg), buf = Buffer.from(mm[2], 'base64');
+      res.writeHead(200, { 'Content-Type': mm[1], 'Content-Length': buf.length, 'Cache-Control': 'no-cache', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" }); return res.end(buf);
+    }
+    if (p === '/manifest.json') {
+      const mk = marca();
+      return send(res, 200, { name: mk.app + (mk.igreja ? ' — ' + mk.igreja : ' — academia de música'), short_name: mk.app, start_url: './', display: 'standalone', background_color: '#111113', theme_color: mk.cor, lang: 'pt-BR',
+        icons: mk.logo ? [{ src: '/marca/logo?v=' + mk.v, sizes: 'any', type: (/^data:([^;]+)/.exec(db.config.logo) || [])[1] || 'image/png', purpose: 'any' }, { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }] : [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] });
+    }
     if (p === '/login' || p === '/login.html') return serveFile(req, res, path.join(HERE, 'login.html'), '/login.html');
     if (p === '/admin' || p === '/admin.html') {
       if (!u) return send(res, 302, '', { Location: '/login?next=/admin' });

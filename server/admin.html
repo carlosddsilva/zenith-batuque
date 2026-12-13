@@ -56,6 +56,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .cred b{font-size:22px;letter-spacing:1px}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 .bk h2{font-size:24px}
+.mk{display:grid;gap:12px}.mk label{display:grid;gap:4px;font-size:14px;font-weight:700}.mk input:not([type=color]):not([type=file]){width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.mk button{border:1px solid var(--line);background:var(--cell);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700}.mk button.pri{background:var(--red);color:#fff;border-color:var(--red);min-height:46px;padding:0 20px}.mk textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.corw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:500}.corw input[type=color]{width:56px;height:44px;padding:2px;border-radius:10px}
+#mLogoP{height:56px;max-width:140px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);padding:3px}
+.okm{background:#e3f6ee;color:#1d6b4f;border-radius:10px;padding:10px 12px;font-weight:700}
 .tabs{display:flex;gap:4px;background:var(--cell);padding:4px;border-radius:14px;flex-wrap:wrap}
 .tabs button{flex:1 1 120px;border:0;background:none;border-radius:10px;min-height:44px;font-weight:800;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--pan);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -97,6 +102,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button role="tab" data-t="alunos" aria-selected="true">Alunos</button>
     <button role="tab" data-t="progresso" aria-selected="false">Progresso</button>
     <button role="tab" data-t="tarefas" aria-selected="false">Tarefas</button>
+    <button role="tab" data-t="igreja" aria-selected="false">Igreja</button>
     <button role="tab" data-t="backup" aria-selected="false">Backup</button>
   </nav>
   <section class="card tabp" data-p="alunos">
@@ -115,7 +121,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <p class="note">Tempo de estudo contado enquanto o aluno está com o app aberto tocando ou praticando. "Dias seguidos" conta os dias com pelo menos 1 minuto de estudo.</p>
     <div class="tools"><input type="search" id="pq" placeholder="Buscar aluno" aria-label="Buscar aluno"><div class="chips" id="pflt"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="parados" aria-pressed="false">Sem estudar há 7 dias</button><button data-f="ativos" aria-pressed="false">Estudaram esta semana</button></div></div>
     <div class="scroll"><table>
-      <thead><tr><th>Aluno</th><th>Hoje</th><th>7 dias</th><th>30 dias</th><th>Dias seguidos</th><th>Hinos aprendidos</th><th>Tarefas</th><th>Último acesso</th><th></th></tr></thead>
+      <thead><tr><th>Aluno</th><th>Hoje</th><th>7 dias</th><th>30 dias</th><th>Dias seguidos</th><th>Hinos aprendidos</th><th>Lições</th><th>Tarefas</th><th>Último acesso</th><th></th></tr></thead>
       <tbody id="ptb"></tbody>
     </table></div>
   </section>
@@ -123,6 +129,25 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="tools" style="justify-content:space-between"><h2 style="font-size:24px">Tarefas</h2><button class="pri" id="tnovo">+ Nova tarefa</button></div>
     <p class="note">Passe tarefas para todos os alunos ou para alguns. O aluno vê no botão "Tarefas" do app e marca quando terminar.</p>
     <div id="tlist" class="tl"></div>
+  </section>
+  <section class="card tabp" data-p="igreja" hidden>
+    <h2>Igreja e aparência</h2>
+    <p class="note">Coloque o nome e a logo da sua igreja. Eles aparecem na tela de entrada, no topo do app, no ícone do celular e nos certificados. A cor escolhida vira a cor principal do app.</p>
+    <form id="fMarca" class="mk">
+      <div class="grid2">
+        <label>Nome da igreja<input id="mIg" maxlength="120" placeholder="Ex.: Igreja Evangélica Assembleia de Deus"></label>
+        <label>Nome do app<input id="mApp" maxlength="40" placeholder="Zenith Music"></label>
+        <label>Professor(a) responsável (sai no certificado)<input id="mProf" maxlength="120"></label>
+        <label>Meta semanal de estudo (minutos)<input id="mMeta" type="number" min="10" max="1200" step="5"></label>
+      </div>
+      <label>Mensagem de boas-vindas na tela de entrada<textarea id="mBv" rows="2" maxlength="400" placeholder="Ex.: Bem-vindo à escola de música da nossa igreja!"></textarea></label>
+      <div class="grid2">
+        <label>Cor principal<span class="corw"><input id="mCor" type="color" value="#e23b2e"><span id="mCorV">#e23b2e</span><button type="button" id="mCorR">Voltar ao vermelho</button></span></label>
+        <label>Logo (PNG, JPG, WEBP ou SVG, até 500 KB)<span class="corw"><img id="mLogoP" alt="" hidden><input id="mLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button type="button" id="mLogoX" hidden>Remover logo</button></span></label>
+      </div>
+      <div class="err" id="mErr" hidden></div><div class="okm" id="mOk" hidden>Salvo! Os alunos veem a mudança ao abrir o app.</div>
+      <div class="row" style="justify-content:flex-start"><button class="pri" id="mSave">Salvar</button></div>
+    </form>
   </section>
   <section class="card bk tabp" data-p="backup" hidden>
     <h2>Backup e restauração</h2>
@@ -149,6 +174,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div id="gAreas"></div>
   <h3 class="sub">Harpa Cristã</h3>
   <div id="gHinos" class="hl"></div>
+  <h3 class="sub">Trilhas</h3>
+  <div id="gTri" class="bars"></div>
+  <h3 class="sub">Treinos (afinador e percepção)</h3>
+  <div id="gTre"></div>
   <h3 class="sub">Tarefas</h3>
   <div id="gTar"></div>
   <div class="row"><button type="button" id="gOk">Fechar</button></div>
@@ -160,7 +189,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <label>Instruções<textarea id="tD" rows="3" maxlength="1500" placeholder="O que o aluno deve fazer"></textarea></label>
   <div class="grid2">
     <label>Prazo<input id="tP" type="date"></label>
-    <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="hino">Hino específico…</option></select></label>
+    <label>Abrir em<select id="tL"><option value="">Nenhum link</option><option value="/">Ritmos</option><option value="/harpa.html">Harpa Cristã</option><option value="/campo.html">Campo harmônico</option><option value="/penta.html">Pentatônicas</option><option value="/trilha.html">Trilhas</option><option value="/trilha.html#violao-iniciante">Trilha Violão Iniciante</option><option value="/trilha.html#teclado-iniciante">Trilha Teclado Iniciante</option><option value="/trilha.html#bateria-iniciante">Trilha Bateria Iniciante</option><option value="/afinador.html">Afinador</option><option value="/afinador.html#nt">Encontre a nota</option><option value="/afinador.html#rt">Precisão rítmica</option><option value="/ouvido.html#intervalos">Percepção: intervalos</option><option value="/ouvido.html#acordes">Percepção: acordes</option><option value="/ouvido.html#leitura">Leitura de notas</option><option value="/ouvido.html#leiturarit">Leitura rítmica</option><option value="hino">Hino específico…</option></select></label>
   </div>
   <label id="tHw" hidden>Número do hino<input id="tH" type="number" min="1" max="640"></label>
   <label>Para quem<select id="tA"><option value="todos">Todos os alunos</option><option value="alguns">Escolher alunos</option></select></label>
@@ -291,7 +320,7 @@ $('#kYes').addEventListener('click',async()=>{$('#dConf').close();try{await kFn(
 /* ---- abas ---- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   [...$('#tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
-  if(t==='progresso')loadProg();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
+  if(t==='progresso')loadProg();if(t==='igreja')loadMarca();if(t==='tarefas')loadTasks();if(t==='backup')loadBk().catch(()=>{});try{localStorage.setItem('zm-aba',t)}catch(e){}});
 
 /* ---- progresso ---- */
 const dur=s=>{s=Math.round(s||0);if(s<60)return s?'<1 min':'—';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -302,21 +331,22 @@ $('#pflt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(
 function renderProg(){
   const q=$('#pq').value.trim().toLowerCase(),tb=$('#ptb');tb.innerHTML='';
   const rows=PROG.filter(a=>(!q||(a.nome+' '+a.login).toLowerCase().includes(q))&&(pflt==='todos'||(pflt==='parados'?a.d7<60:a.d7>=60)));
-  if(!rows.length){tb.innerHTML='<tr><td colspan="9" class="empty">Nenhum aluno aqui.</td></tr>';return}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="10" class="empty">Nenhum aluno aqui.</td></tr>';return}
   for(const a of rows){const tr=document.createElement('tr');
-    tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><div class="acts"><button>Ver</button></div></td>';
+    tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><div class="acts"><button>Ver</button></div></td>';
     const c=tr.children;c[0].children[0].textContent=a.nome;c[0].children[1].textContent=a.login;
     c[1].textContent=dur(a.hoje);c[2].textContent=dur(a.d7);c[3].textContent=dur(a.d30);c[4].textContent=a.seguidos?a.seguidos+(a.seguidos>1?' dias':' dia'):'—';
-    c[5].textContent=a.aprendidos+(a.estudando?' (+'+a.estudando+' estudando)':'');c[6].textContent=a.tarefas?a.feitas+' de '+a.tarefas:'—';c[7].textContent=fmtT(a.ultimoAcesso);
+    c[5].textContent=a.aprendidos+(a.estudando?' (+'+a.estudando+' estudando)':'');c[6].textContent=(a.licoes||0)+(a.certificados?' · '+a.certificados+' 🎓':'');c[7].textContent=a.tarefas?a.feitas+' de '+a.tarefas:'—';c[8].textContent=fmtT(a.ultimoAcesso);
+    if(a.semana>=a.meta)c[2].textContent+=' ✓';
     if(a.d7<60){c[2].innerHTML='<span class="bd no"></span>';c[2].firstChild.textContent=dur(a.d7)==='—'?'Parado':dur(a.d7)}
     tr.querySelector('button').addEventListener('click',()=>openProg(a.id));tb.append(tr)}
 }
 async function openProg(id){
   const d=await api('/api/admin/progresso/'+id);$('#gNome').textContent=d.nome;
-  $('#gKpi').innerHTML='';for(const [t,v] of [['Hoje',dur(d.hoje)],['7 dias',dur(d.d7)],['30 dias',dur(d.d30)],['Total',dur(d.total)],['Dias seguidos',d.seguidos||'—']]){const x=document.createElement('div');x.innerHTML='<small></small><b></b>';x.children[0].textContent=t;x.children[1].textContent=v;$('#gKpi').append(x)}
+  $('#gKpi').innerHTML='';for(const [t,v] of [['Hoje',dur(d.hoje)],['7 dias',dur(d.d7)+(d.semana>=d.meta?' ✓':'')],['Meta da semana',dur(d.meta)],['30 dias',dur(d.d30)],['Total',dur(d.total)],['Dias seguidos',d.seguidos||'—']]){const x=document.createElement('div');x.innerHTML='<small></small><b></b>';x.children[0].textContent=t;x.children[1].textContent=v;$('#gKpi').append(x)}
   const mx=Math.max(60,...d.dias.map(x=>x.s));$('#gChart').innerHTML='';
   for(const x of d.dias){const i=document.createElement('i');i.style.height=(x.s/mx*100).toFixed(1)+'%';if(!x.s)i.className='z';i.title=x.d.split('-').reverse().join('/')+': '+dur(x.s);$('#gChart').append(i)}
-  const AN={ritmos:'Ritmos',harpa:'Harpa Cristã',campo:'Campo harmônico',penta:'Pentatônicas',outros:'Outros'},tot=Object.values(d.areas).reduce((a,b)=>a+b,0)||1;
+  const AN={ritmos:'Ritmos',harpa:'Harpa Cristã',campo:'Campo harmônico',penta:'Pentatônicas',trilha:'Trilhas',afinador:'Afinador',ouvido:'Percepção',outros:'Outros'},tot=Object.values(d.areas).reduce((a,b)=>a+b,0)||1;
   const ga=$('#gAreas');ga.className='bars';ga.innerHTML='';
   for(const [k,v] of Object.entries(d.areas).sort((a,b)=>b[1]-a[1])){const r=document.createElement('div');r.innerHTML='<b></b><span><i></i></span><small></small>';r.children[0].textContent=AN[k]||k;r.querySelector('i').style.width=(v/tot*100).toFixed(1)+'%';r.children[2].textContent=dur(v);ga.append(r)}
   if(!ga.children.length)ga.innerHTML='<p class="note">Ainda sem tempo de estudo registrado.</p>';
@@ -325,9 +355,30 @@ async function openProg(id){
   if(!H.length)gh.innerHTML='<p class="note">Nenhum hino marcado ainda.</p>';
   const gt=$('#gTar');gt.innerHTML='';for(const t of d.tarefasLista){const p=document.createElement('div');p.className='hl';const sp=document.createElement('span');sp.className=t.feita?'ok':'';sp.textContent=(t.feita?'✓ ':'○ ')+t.titulo+(t.prazo?' · até '+fmtD(t.prazo):'');p.append(sp);gt.append(p)}
   if(!d.tarefasLista.length)gt.innerHTML='<p class="note">Nenhuma tarefa para este aluno.</p>';
+  const gtr=$('#gTri');gtr.innerHTML='';
+  for(const t of d.trilhas||[]){const r=document.createElement('div');r.innerHTML='<b></b><span><i></i></span><small></small>';r.children[0].textContent=t.nome;r.querySelector('i').style.width=(t.feitas/t.total*100)+'%';r.children[2].textContent=t.feitas+'/'+t.total;
+    if(t.concluida){const a=document.createElement('a');a.href='/certificado.html?t='+t.id+'&aluno='+d.id;a.target='_blank';a.textContent='🎓';a.title='Ver certificado';r.children[2].append(' ',a)}gtr.append(r)}
+  const gte=$('#gTre');gte.innerHTML='';
+  if(!(d.treinos||[]).length)gte.innerHTML='<p class="note">Nenhum treino feito ainda.</p>';
+  else{const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Treino</th><th>Vezes</th><th>Melhor</th><th>Último</th><th>Acertos</th></tr></thead><tbody></tbody>';for(const t of d.treinos){const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td></td><td></td>';tr.children[0].textContent=t.nome;tr.children[1].textContent=t.vezes;tr.children[2].textContent=t.melhor;tr.children[3].textContent=t.ultimo;tr.children[4].textContent=t.media+'%';tb.tBodies[0].append(tr)}gte.append(tb)}
   $('#dProg').showModal();
 }
 $('#gOk').addEventListener('click',()=>$('#dProg').close());
+
+/* ---- igreja ---- */
+let MK=null,logoData;
+async function loadMarca(){MK=await (await fetch('/api/marca')).json();logoData=undefined;$('#mIg').value=MK.igreja;$('#mApp').value=MK.app;$('#mProf').value=MK.professor;$('#mMeta').value=MK.metaSemanal;$('#mBv').value=MK.boasVindas;$('#mCor').value=MK.cor;$('#mCorV').textContent=MK.cor;
+  $('#mLogoP').hidden=!MK.logo;$('#mLogoX').hidden=!MK.logo;if(MK.logo)$('#mLogoP').src=MK.logo+'?v='+MK.v;$('#mLogo').value='';$('#mErr').hidden=$('#mOk').hidden=true}
+$('#mCor').addEventListener('input',()=>$('#mCorV').textContent=$('#mCor').value);
+$('#mCorR').addEventListener('click',()=>{$('#mCor').value='#e23b2e';$('#mCorV').textContent='#e23b2e'});
+$('#mLogo').addEventListener('change',()=>{const f=$('#mLogo').files[0];if(!f)return;if(f.size>500*1024){$('#mErr').textContent='A imagem passa de 500 KB. Diminua e tente de novo.';$('#mErr').hidden=false;$('#mLogo').value='';return}
+  const r=new FileReader();r.onload=()=>{logoData=r.result;$('#mLogoP').src=logoData;$('#mLogoP').hidden=false;$('#mLogoX').hidden=false};r.readAsDataURL(f)});
+$('#mLogoX').addEventListener('click',()=>{logoData='';$('#mLogoP').hidden=true;$('#mLogoX').hidden=true;$('#mLogo').value=''});
+$('#fMarca').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidden=$('#mOk').hidden=true;
+  const b={igreja:$('#mIg').value,app:$('#mApp').value,professor:$('#mProf').value,metaSemanal:+$('#mMeta').value,boasVindas:$('#mBv').value,cor:$('#mCor').value};if(logoData!==undefined)b.logo=logoData;
+  try{MK=await api('/api/admin/marca','PUT',b);logoData=undefined;$('#mOk').hidden=false;applyAdminMarca(MK);try{localStorage.setItem('zm-marca',JSON.stringify(MK))}catch(x){}}catch(x){$('#mErr').textContent=x.message;$('#mErr').hidden=false}});
+function applyAdminMarca(m){if(m.cor)document.documentElement.style.setProperty('--red',m.cor);const sm=document.querySelector('.brand small');if(sm)sm.textContent=(m.igreja?m.igreja+' · ':'')+m.app}
+fetch('/api/marca').then(r=>r.json()).then(applyAdminMarca).catch(()=>{});
 
 /* ---- tarefas ---- */
 let TASKS=[],tEdit=null;

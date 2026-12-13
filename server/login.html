@@ -14,7 +14,8 @@
 body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
 .box{width:100%;max-width:420px;background:var(--pan);border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;margin-bottom:4px}
-.logo svg{width:40px;height:40px}
+.logo svg,.logo img{width:40px;height:40px}.logo img{object-fit:contain;width:auto;max-width:120px;height:48px}
+.igr{color:var(--mut);font-weight:700;font-size:14px}.bv{margin:10px 0 0;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:14px}
 h1{font-size:30px;font-weight:900;line-height:1.1;margin:18px 0 6px}
 p{margin:0 0 18px;color:var(--mut)}
 label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
@@ -29,7 +30,9 @@ small{display:block;margin-top:16px;color:var(--mut);text-align:center}
 </head>
 <body>
 <main class="box">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="11" rx="12" ry="5" fill="#e23b2e"/><path d="M4 11v10c0 2.8 5.4 5 12 5s12-2.2 12-5V11c0 2.8-5.4 5-12 5S4 13.8 4 11z" fill="#ffcf33"/><path d="M20 2l6 7M27 3l-3 8" stroke="#e23b2e" stroke-width="2.2" stroke-linecap="round"/></svg>Zenith Music</div>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="11" rx="12" ry="5" fill="#e23b2e"/><path d="M4 11v10c0 2.8 5.4 5 12 5s12-2.2 12-5V11c0 2.8-5.4 5-12 5S4 13.8 4 11z" fill="#ffcf33"/><path d="M20 2l6 7M27 3l-3 8" stroke="#e23b2e" stroke-width="2.2" stroke-linecap="round"/></svg><span id="appName">Zenith Music</span></div>
+  <div id="igreja" class="igr" hidden></div>
+  <p id="bv" class="bv" hidden></p>
 
   <form id="fLogin" hidden>
     <h1>Entrar na academia</h1>
@@ -63,6 +66,14 @@ small{display:block;margin-top:16px;color:var(--mut);text-align:center}
   </form>
 </main>
 <script>
+fetch('/api/marca').then(r=>r.json()).then(m=>{
+  if(m.cor){document.documentElement.style.setProperty('--red',m.cor)}
+  if(m.app){document.getElementById('appName').textContent=m.app;document.title=document.title.replace('Zenith Music',m.app)}
+  if(m.igreja){const e=document.getElementById('igreja');e.textContent=m.igreja;e.hidden=false}
+  if(m.boasVindas){const e=document.getElementById('bv');e.textContent=m.boasVindas;e.hidden=false}
+  if(m.logo){const sv=document.querySelector('.logo svg'),im=document.createElement('img');im.src=m.logo+'?v='+m.v;im.alt='';sv.replaceWith(im)}
+}).catch(()=>{});
+
 {
 const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);

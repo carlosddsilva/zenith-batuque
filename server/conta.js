@@ -1,5 +1,14 @@
 /* Zenith Music — conta do aluno no cabeçalho: nome, tarefas, tempo de estudo e sair */
 (async()=>{
+  /* ---- marca da igreja (nome, cor e logo definidos pelo professor) ---- */
+  const applyMarca=m=>{if(!m)return;const r=document.documentElement;if(m.cor&&m.cor!=='#e23b2e'){r.style.setProperty('--red',m.cor);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m.cor}
+    if(m.app&&m.app!=='Zenith Music'){document.title=document.title.replace(/Zenith Music/g,m.app);for(const a of document.querySelectorAll('.bar a,.bar small,.bar b'))if(a.children.length===0&&a.textContent.includes('Zenith Music'))a.textContent=a.textContent.replace('Zenith Music',m.app)}
+    const bar=document.querySelector('.bar');
+    if(m.app&&m.app!=='Zenith Music'&&bar){const br=bar.querySelector('.brand');if(br)for(const n of br.childNodes)if(n.nodeType===3&&n.textContent.includes('Zenith Music'))n.textContent=n.textContent.replace('Zenith Music',m.app)}
+    if(m.logo&&bar&&!bar.querySelector('.zm-logo')){const im=document.createElement('img');im.className='zm-logo';im.src=m.logo+'?v='+m.v;im.alt='';im.style.cssText='height:40px;width:auto;max-width:90px;object-fit:contain;border-radius:8px;background:#fff;padding:3px';const br=bar.querySelector('.brand');if(br)br.before(im)}
+    const sm=bar&&bar.querySelector('.brand small');if(m.igreja&&sm&&!sm.dataset.zi){sm.dataset.zi=1;sm.textContent=m.igreja+' · '+sm.textContent}};
+  try{applyMarca(JSON.parse(localStorage.getItem('zm-marca')||'null'))}catch(e){}
+  fetch('/api/marca').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;try{localStorage.setItem('zm-marca',JSON.stringify(m))}catch(e){}applyMarca(m)}).catch(()=>{});
   let me;
   try{const r=await fetch('/api/me',{credentials:'same-origin'});if(!r.ok)return;me=await r.json()}catch(e){return}
   const bar=document.querySelector('.bar');if(!bar)return;
@@ -25,7 +34,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   document.head.append(css);
 
   const w=document.createElement('div');w.className='zm-w';
-  const nm=document.createElement('span');nm.className='zm-n';nm.textContent=me.nome.split(' ')[0];
+  const nm=document.createElement('button');nm.className='zm-b zm-n';nm.title='Meu progresso';nm.textContent=me.nome.split(' ')[0];
   const fire=document.createElement('span');fire.className='zm-fire';fire.hidden=true;fire.title='Dias seguidos estudando';nm.append(fire);
   const tb=document.createElement('button');tb.className='zm-b';tb.textContent='Tarefas';const badge=document.createElement('span');badge.className='zm-badge';badge.hidden=true;tb.append(badge);
   w.append(nm,tb);
@@ -59,7 +68,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   loadTasks();
 
   /* ---- tempo de estudo: conta enquanto a página está aberta e o aluno está tocando ou mexendo ---- */
-  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':'ritmos';
+  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':'ritmos';
   let acc=0,last=Date.now(),act=Date.now();
   for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>act=Date.now(),{passive:true});
   setInterval(()=>{
@@ -73,6 +82,28 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
     try{const r=await fetch('/api/pratica',{method:'POST',headers:J,body:JSON.stringify({area,seg}),keepalive:true});if(r.ok){const j=await r.json();showFire(j.seguidos)}}catch(e){}
   }
   function showFire(n){fire.hidden=!n;fire.textContent=n+(n===1?' dia':' dias')}
+
+  /* ---- meu progresso: meta da semana, trilhas, certificados e treinos ---- */
+  const pd=document.createElement('dialog');pd.className='zm-d';pd.innerHTML='<div class="zm-in"><h2>Meu progresso</h2><div id="zmP"></div><button class="zm-close">Fechar</button></div>';
+  document.body.append(pd);pd.querySelector('.zm-close').addEventListener('click',()=>pd.close());
+  const css2=document.createElement('style');css2.textContent=`.zm-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.zm-k div{background:#f5f4f0;border-radius:12px;padding:8px 10px}.zm-k small{display:block;color:#66655f;font-size:12px;font-weight:700}.zm-k b{font-size:22px;font-weight:900}
+.zm-pb{height:12px;background:#ecebe5;border-radius:6px;overflow:hidden}.zm-pb i{display:block;height:100%;background:#1f9d6b}
+.zm-h{font-size:15px;font-weight:800;margin:4px 0 0}.zm-li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid #eee;padding:6px 0}.zm-li a{color:#151515;font-weight:800}`;document.head.append(css2);
+  const fm=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+  const TN={afinador:'Afinador',notas:'Encontre a nota',ritmo:'Precisão rítmica',intervalos:'Intervalos',acordes:'Tipos de acorde',graus:'Graus da escala',melodia:'Repita a melodia',leitura:'Leitura de notas',leiturarit:'Leitura rítmica'};
+  nm.addEventListener('click',async()=>{
+    const box=pd.querySelector('#zmP');box.innerHTML='<p class="zm-empty">Carregando…</p>';pd.showModal();
+    let a;try{const r=await fetch('/api/atividades');a=await r.json()}catch(e){box.innerHTML='<p class="zm-empty">Sem conexão agora.</p>';return}
+    const pct=Math.min(100,Math.round(a.semana/a.meta*100));
+    let h=`<div class="zm-k"><div><small>Hoje</small><b>${fm(a.hoje)}</b></div><div><small>7 dias</small><b>${fm(a.semana)}</b></div><div><small>Dias seguidos</small><b>${a.seguidos}</b></div></div>
+    <div class="zm-h">Meta da semana: ${fm(a.meta)} ${pct>=100?'✓':''}</div><div class="zm-pb"><i style="width:${pct}%"></i></div><div style="font-size:13px;color:#66655f">${pct>=100?'Meta cumprida! Continue assim.':'Faltam '+fm(Math.max(0,a.meta-a.semana))+' nos últimos 7 dias.'}</div>
+    <div class="zm-h">Trilhas</div>`;
+    for(const t of a.trilhas)h+=`<div class="zm-li"><a href="/trilha.html#${t.id}">${t.nome}</a><span>${t.feitas}/${t.total}${t.concluida?' · <a href="/certificado.html?t='+t.id+'">Certificado</a>':''}</span></div>`;
+    const tr=Object.entries(a.treinos||{});h+='<div class="zm-h">Treinos</div>';
+    if(!tr.length)h+='<div style="font-size:14px;color:#66655f">Faça um treino no Afinador ou na Percepção para ver seus resultados aqui.</div>';
+    for(const [k,v] of tr)h+=`<div class="zm-li"><span>${TN[k]||k}</span><span>melhor ${v.melhor} · último ${v.ultimo} · ${v.vezes}x</span></div>`;
+    box.innerHTML=h;
+  });
   addEventListener('pagehide',send);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send()});
   send();

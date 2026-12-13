@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.0.0 — 2026-12-13
+Academia completa (sem cobrança): progresso, microfone, trilhas, percepção, leitura e modo igreja.
+- Tudo da v2.0.0: progresso no servidor, painel do professor com Progresso e Tarefas, dias seguidos
+- Afinador pelo microfone (violão, guitarra, baixo, ukulele, cavaquinho e cromático) com ajuste do Lá de referência
+- Encontre a nota: o app pede uma nota e escuta se o aluno tocou certo (violão, teclado, baixo ou voz)
+- Precisão rítmica: mede em milissegundos se o aluno adianta ou atrasa, por toque na tela ou pelo microfone, com calibração de atraso do aparelho
+- Trilhas guiadas com lições, exercícios tocáveis, lista de conferência e teste: Violão Iniciante (12), Teclado Iniciante (10) e Bateria Iniciante (8)
+- Certificado de conclusão para imprimir ou salvar em PDF, com nome e logo da igreja e código de verificação
+- Percepção musical: intervalos, tipos de acorde, graus da escala e repita a melodia, em 3 níveis
+- Leitura de partitura: notas na clave de sol e de fá, e leitura rítmica tocando junto
+- Modo igreja: nome da igreja, nome do app, cor, logo, mensagem de boas-vindas, professor e meta semanal
+- "Meu progresso" no nome do aluno: meta da semana, trilhas, certificados e resultados dos treinos
+- Painel do professor mostra lições, certificados e treinos de cada aluno
+- Links diretos para ritmo, modo e andamento (index.html#ritmo=louvor&modo=violao&bpm=72) e para hinos (harpa.html#69)
+
 ## v2.0.0 — 2026-12-13
 - Painel do professor com abas: Alunos, Progresso, Tarefas e Backup
 - Progresso dos alunos guardado no servidor: hinos aprendidos/estudando, favoritos e tempo de prática por hino (o aluno não perde ao trocar de aparelho)

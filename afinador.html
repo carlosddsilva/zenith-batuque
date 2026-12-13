@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afinador e treino com microfone — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<style>
+.tun{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.tun{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.gauge svg{width:100%;max-width:440px;height:auto}
+.gauge .nt{font-size:clamp(64px,12vw,104px);font-weight:900;line-height:1}
+.gauge .nt small{font-size:.38em;color:var(--mut);margin-inline-start:4px}
+.gauge .st{font-weight:800;font-size:18px;min-height:28px}
+.gauge .st.ok{color:var(--grn)}.gauge .st.lo,.gauge .st.hi{color:var(--err)}
+#needle{transition:transform .08s linear;transform-origin:220px 220px}
+.strs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.strs button{width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--pan);font-weight:900;font-size:18px;display:grid;place-items:center;line-height:1}
+.strs button small{font-size:11px;font-weight:700;color:var(--mut)}
+.strs button.on{border-color:var(--red);color:var(--red)}
+.strs button.ok{background:var(--grn);border-color:var(--grn);color:#fff}.strs button.ok small{color:#fff}
+.mic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lvl{flex:1 1 120px;height:10px;background:var(--cell);border-radius:6px;overflow:hidden;max-width:220px}.lvl i{display:block;height:100%;width:0;background:var(--grn);transition:width .08s}
+.big{font-size:clamp(48px,10vw,88px);font-weight:900;line-height:1;text-align:center}
+.tgt{display:grid;gap:14px;justify-items:center;text-align:center}
+.tgt .staffw{width:min(320px,100%)}
+.hold{width:min(320px,100%);height:12px;background:var(--cell);border-radius:6px;overflow:hidden}.hold i{display:block;height:100%;width:0;background:var(--grn)}
+.prog{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.prog i{width:22px;height:8px;border-radius:4px;background:var(--cell)}.prog i.ok{background:var(--grn)}.prog i.no{background:var(--err)}.prog i.cur{background:var(--yel)}
+.beats{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.beats i{width:26px;height:26px;border-radius:50%;background:var(--cell);transition:transform .05s}
+.beats i.on{background:var(--red);transform:scale(1.25)}.beats i.one.on{background:var(--yel)}
+.tap{width:100%;min-height:150px;border-radius:20px;border:2px dashed var(--line);background:var(--cell);font-size:22px;font-weight:900;touch-action:manipulation;user-select:none}
+.tap:active,.tap.hit{background:var(--red);color:#fff;border-color:var(--red)}
+.tl{width:100%;height:auto;display:block}
+.tl .exp{stroke:var(--mut);stroke-width:1.5}.tl .bar{stroke:var(--ink);stroke-width:2}
+.where{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Microfone</small><b>Afinador e treinos</b></div>
+  <a href="ouvido.html">Percepção</a>
+  <a href="trilha.html">Trilhas</a>
+</header>
+<main>
+  <section class="card">
+    <h1 style="font-size:clamp(30px,5vw,46px)">Afinador, notas e ritmo</h1>
+    <p class="lead">O app escuta seu instrumento pelo microfone. Afine, encontre notas no braço ou no teclado e meça se você está tocando no tempo. Use em lugar silencioso e deixe o celular perto do instrumento. O som não sai do aparelho: nada é gravado.</p>
+    <div class="modes" role="tablist" id="tabs" style="margin-top:14px">
+      <button role="tab" aria-selected="true" data-t="af">Afinador</button>
+      <button role="tab" aria-selected="false" data-t="nt">Encontre a nota</button>
+      <button role="tab" aria-selected="false" data-t="rt">Precisão rítmica</button>
+    </div>
+  </section>
+
+  <!-- ===== afinador ===== -->
+  <section class="card tun" data-p="af">
+    <div class="gauge">
+      <svg viewBox="0 0 440 250" aria-hidden="true">
+        <path d="M40 220 A180 180 0 0 1 400 220" fill="none" stroke="var(--cell)" stroke-width="26" stroke-linecap="round"/>
+        <path d="M193 41 A180 180 0 0 1 247 41" fill="none" stroke="var(--grn)" stroke-width="26"/>
+        <g id="ticks"></g>
+        <g id="needle"><line x1="220" y1="220" x2="220" y2="56" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="220" cy="220" r="12" fill="var(--ink)"/></g>
+        <text x="40" y="246" font-size="14" font-weight="700" fill="var(--mut)" text-anchor="middle">−50</text>
+        <text x="400" y="246" font-size="14" font-weight="700" fill="var(--mut)" text-anchor="middle">+50</text>
+      </svg>
+      <div class="nt" id="aNote">–</div>
+      <div class="st" id="aSt">Ative o microfone e toque uma corda</div>
+      <div class="note" id="aHz">&nbsp;</div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="mic"><button class="btn pri" id="aMic">Ativar microfone</button><div class="lvl" aria-hidden="true"><i id="aLvl"></i></div></div>
+      <label class="lbl">Instrumento <select id="aInst">
+        <option value="violao">Violão / guitarra</option><option value="baixo">Contrabaixo (4 cordas)</option><option value="ukulele">Ukulele</option><option value="cavaco">Cavaquinho</option><option value="cromatico">Cromático (teclado, voz, sopro)</option>
+      </select></label>
+      <div><b>Cordas</b> <span class="note">— toque o círculo para ouvir a nota certa</span><div class="strs" id="aStrs" style="margin-top:8px"></div></div>
+      <label class="lbl">Lá de referência <input type="range" id="aA4" min="430" max="450" value="440" step="1"><span id="aA4v">440 Hz</span></label>
+      <p class="note">Ponteiro no verde e o nome da corda fica verde: afinada. Se o ponteiro for para a esquerda a corda está grave (aperte a tarraxa); para a direita, aguda (afrouxe).</p>
+    </div>
+  </section>
+
+  <!-- ===== encontre a nota ===== -->
+  <section class="card" data-p="nt" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2>Encontre a nota</h2>
+      <div class="mic"><button class="btn" id="nMic">Ativar microfone</button><div class="lvl" aria-hidden="true"><i id="nLvl"></i></div></div>
+    </div>
+    <p class="note" style="margin:6px 0 14px">O app pede uma nota e você toca. Segure o som até a barra verde encher. São 10 notas por rodada.</p>
+    <div class="row" style="margin-bottom:16px">
+      <label class="lbl">Instrumento <select id="nInst"><option value="violao">Violão / guitarra</option><option value="teclado">Teclado</option><option value="baixo">Contrabaixo</option><option value="voz">Voz</option></select></label>
+      <label class="lbl">Notas <select id="nLvl2"><option value="1">Naturais (Dó, Ré, Mi…)</option><option value="2">Com sustenidos</option></select></label>
+      <label class="lbl"><input type="checkbox" id="nOit" checked> Vale qualquer oitava</label>
+      <label class="lbl"><input type="checkbox" id="nPauta" checked> Mostrar na pauta</label>
+    </div>
+    <div class="tgt">
+      <div class="prog" id="nProg"></div>
+      <div class="note" id="nHint">Toque em Começar</div>
+      <div class="big" id="nTgt">–</div>
+      <div class="staffw" id="nStaff"></div>
+      <div class="hold"><i id="nHold"></i></div>
+      <div class="note" id="nHeard">&nbsp;</div>
+      <div class="where" id="nWhere">&nbsp;</div>
+      <div class="row" style="justify-content:center"><button class="btn pri" id="nGo">Começar</button><button class="btn" id="nRef" disabled>Ouvir a nota</button><button class="btn" id="nSkip" disabled>Pular</button></div>
+      <div id="nRes"></div>
+    </div>
+  </section>
+
+  <!-- ===== precisão rítmica ===== -->
+  <section class="card" data-p="rt" hidden>
+    <h2>Precisão rítmica</h2>
+    <p class="note" style="margin:6px 0 14px">Escute 1 compasso de contagem e depois toque junto com o metrônomo por 4 compassos. O app mede, em milésimos de segundo, se você adiantou ou atrasou cada batida.</p>
+    <div class="row" style="margin-bottom:12px">
+      <label class="lbl">Andamento <input type="number" id="rBpm" min="40" max="180" value="80"> BPM</label>
+      <label class="lbl">Figura <select id="rFig"><option value="1">Semínimas (1 por tempo)</option><option value="2">Colcheias (2 por tempo)</option><option value="c">Contratempo (só o "e")</option><option value="3">Tercinas (3 por tempo)</option><option value="4">Semicolcheias (4 por tempo)</option></select></label>
+      <label class="lbl">Entrada <select id="rIn"><option value="tap">Tocar na tela ou tecla espaço</option><option value="mic">Microfone (palmas ou instrumento)</option></select></label>
+      <label class="lbl"><input type="checkbox" id="rClick" checked> Metrônomo durante o exercício</label>
+    </div>
+    <div class="beats" id="rBeats"><i class="one"></i><i></i><i></i><i></i></div>
+    <button class="tap" id="rTap" type="button">Toque aqui no tempo</button>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="rGo">Começar</button><button class="btn" id="rCal">Calibrar atraso</button><span class="note" id="rCalv"></span></div>
+    <p class="note" id="rMicNote" hidden style="margin-top:8px">No modo microfone o metrônomo toca só na contagem, para o app não confundir o clique com a sua batida. Com fone de ouvido você pode deixar o metrônomo ligado. Para calibrar, fique em silêncio (o app mede o atraso pelo próprio clique) ou, com fone, bata palmas junto.</p>
+    <div id="rOut" style="margin-top:16px;display:grid;gap:12px"></div>
+  </section>
+</main>
+<script src="escola.js"></script>
+<script>
+const $=q=>document.querySelector(q);
+let tab='af';
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;[...$('#tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==tab);if(tab!=='rt'&&R.on)rStop(true);history.replaceState(null,'','#'+tab)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['af','nt','rt'].includes(h)&&h!==tab)$('#tabs [data-t="'+h+'"]').click()});
+
+
+/* ---------- microfone compartilhado ---------- */
+let MIC=null,micLoop=null,listeners=new Set();
+async function micOn(){
+  if(MIC)return MIC;
+  try{MIC=await ZM.mic()}catch(e){alert('Não consegui usar o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.');throw e}
+  for(const b of ['#aMic','#nMic'])$(b).textContent='Microfone ligado';
+  const sr=ZM.ac().sampleRate,hist=[];
+  const loop=()=>{micLoop=requestAnimationFrame(loop);MIC.an.getFloatTimeDomainData(MIC.buf);
+    const fmin=($('#aInst').value==='baixo'&&tab==='af')||($('#nInst').value==='baixo'&&tab==='nt')?35:60;
+    const r=ZM.pitch(MIC.buf,sr,fmin,1400);const lv=Math.min(100,r.rms*600);$('#aLvl').style.width=lv+'%';$('#nLvl').style.width=lv+'%';
+    let f=0;if(r.f){hist.push(r.f);if(hist.length>5)hist.shift();f=[...hist].sort((a,b)=>a-b)[hist.length>>1]}else hist.length=0;
+    for(const fn of listeners)fn(f,r)};
+  loop();return MIC;
+}
+window.zmPlaying=()=>!!MIC||R.on;
+const area=()=>tab==='af'?'afinador':'afinador';
+
+/* ---------- afinador ---------- */
+const INST={violao:[40,45,50,55,59,64],baixo:[28,33,38,43],ukulele:[67,60,64,69],cavaco:[62,67,71,74],cromatico:[]};
+const NUM={violao:['6ª','5ª','4ª','3ª','2ª','1ª'],baixo:['4ª','3ª','2ª','1ª'],ukulele:['4ª','3ª','2ª','1ª'],cavaco:['4ª','3ª','2ª','1ª']};
+let aFix=-1,okHold={};
+(()=>{let g='';for(let c=-50;c<=50;c+=10){const a=(c/50)*70*Math.PI/180,x1=220+Math.sin(a)*165,y1=220-Math.cos(a)*165,x2=220+Math.sin(a)*(c%50?152:146),y2=220-Math.cos(a)*(c%50?152:146);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="${c?2:3}"/>`}$('#ticks').innerHTML=g})();
+function drawStrs(){const I=INST[$('#aInst').value],el=$('#aStrs');el.innerHTML='';aFix=-1;
+  if(!I.length){el.innerHTML='<p class="note">No modo cromático o app mostra qualquer nota que você tocar.</p>';return}
+  I.forEach((m,i)=>{const b=document.createElement('button');b.innerHTML=ZM.nome(m,true)+'<small>'+NUM[$('#aInst').value][i]+'</small>';b.title=ZM.nomeOit(m);
+    b.addEventListener('click',()=>{aFix=aFix===i?-1:i;[...el.children].forEach((x,j)=>x.classList.toggle('on',j===aFix));ZM.tone(m,0,1.6,$('#aInst').value==='cromatico'?'piano':'violao',.9)});el.append(b)})}
+$('#aInst').addEventListener('change',drawStrs);drawStrs();
+$('#aA4').addEventListener('input',()=>{ZM.A4=+$('#aA4').value;$('#aA4v').textContent=ZM.A4+' Hz';try{localStorage.setItem('zm-a4',ZM.A4)}catch(e){}});
+try{const a=+localStorage.getItem('zm-a4');if(a>=430&&a<=450){$('#aA4').value=a;ZM.A4=a;$('#aA4v').textContent=a+' Hz'}}catch(e){}
+$('#aMic').addEventListener('click',()=>micOn().catch(()=>{}));
+let lastSeen=0;
+listeners.add((f)=>{
+  if(tab!=='af')return;const now=performance.now();
+  if(!f){if(now-lastSeen>1500){$('#aNote').textContent='–';$('#aSt').textContent=MIC?'Toque uma corda':'Ative o microfone e toque uma corda';$('#aSt').className='st';$('#aHz').innerHTML='&nbsp;';$('#needle').style.transform='rotate(0deg)'}return}
+  lastSeen=now;const I=INST[$('#aInst').value];let tgt,mf=ZM.fm(f);
+  if(I.length){let bi=aFix;if(bi<0){let bd=1e9;I.forEach((m,i)=>{const d=Math.abs(mf-m);if(d<bd){bd=d;bi=i}})}tgt=I[bi];
+    [...$('#aStrs').children].forEach((x,j)=>{x.classList.toggle('on',j===bi);if(j===bi){const c=(mf-tgt)*100;if(Math.abs(c)<5){okHold[j]=(okHold[j]||0)+1;if(okHold[j]>8)x.classList.add('ok')}else okHold[j]=0}})}
+  else tgt=Math.round(mf);
+  const c=Math.max(-50,Math.min(50,(mf-tgt)*100)),rc=(mf-tgt)*100;
+  $('#needle').style.transform='rotate('+(c/50*70)+'deg)';
+  $('#aNote').innerHTML=ZM.nome(tgt,true)+'<small>'+ZM.nome(tgt)+(Math.floor(tgt/12)-1)+'</small>';
+  $('#aHz').textContent=f.toFixed(1)+' Hz · alvo '+ZM.mf(tgt).toFixed(1)+' Hz';
+  const st=$('#aSt');if(Math.abs(rc)<5){st.textContent='Afinada ✓';st.className='st ok'}else if(Math.abs(rc)>200){st.textContent=rc<0?'Muito grave — aperte bem a tarraxa':'Muito aguda — afrouxe bem';st.className='st '+(rc<0?'lo':'hi')}else if(rc<0){st.textContent='Grave · '+Math.round(rc)+' cents — aperte um pouco';st.className='st lo'}else{st.textContent='Aguda · +'+Math.round(rc)+' cents — afrouxe um pouco';st.className='st hi'}
+});
+
+/* ---------- encontre a nota ---------- */
+const RANGE={violao:[40,76],teclado:[48,84],baixo:[28,55],voz:[48,72]};
+const N={on:false,i:0,res:[],tgt:0,hold:0,t0:0};
+function nRange(){const [a,b]=RANGE[$('#nInst').value],nat=$('#nLvl2').value==='1',L=[];for(let m=a;m<=b;m++)if(!nat||!ZM.acid(m))L.push(m);return L}
+function nProg(){$('#nProg').innerHTML=Array.from({length:10},(_,i)=>`<i class="${N.res[i]===true?'ok':N.res[i]===false?'no':i===N.i&&N.on?'cur':''}"></i>`).join('')}
+function nNext(){
+  if(N.i>=10)return nEnd();let m;const L=nRange();do m=ZM.pick(L);while(m===N.tgt&&L.length>1);N.tgt=m;N.hold=0;N.t0=performance.now();
+  const anyO=$('#nOit').checked;$('#nTgt').textContent=ZM.nome(m)+(anyO?'':' '+(Math.floor(m/12)-1));$('#nHint').textContent='Nota '+(N.i+1)+' de 10 — toque:';
+  const clave=m<60&&$('#nInst').value!=='voz'?'fa':'sol',sm=$('#nInst').value==='violao'||$('#nInst').value==='baixo'?m+12:m;
+  $('#nStaff').innerHTML=$('#nPauta').checked?ZM.staffSvg([{m:clave==='fa'?m:sm}],{clave:clave==='fa'?'fa':'sol',w:200,s:11,label:'Nota '+ZM.nome(m)}):'';
+  $('#nWhere').innerHTML='&nbsp;';$('#nHold').style.width='0';nProg();
+}
+function where(m){const I=$('#nInst').value;if(I==='violao'||I==='baixo'){const T=INST[I==='violao'?'violao':'baixo'],out=[];T.forEach((s,i)=>{const f=m-s;if(f>=0&&f<=12)out.push((T.length-i)+'ª corda, '+(f?'casa '+f:'solta'))});return out.join(' · ')}return I==='teclado'?'Tecla '+ZM.nomeOit(m):''}
+function nHit(ok){N.res[N.i]=ok;$('#nWhere').textContent=(ok?'✓ ':'Era: ')+where(N.tgt);N.i++;nProg();setTimeout(()=>N.on&&nNext(),ok?700:1400)}
+function nEnd(){N.on=false;const ac=N.res.filter(Boolean).length;$('#nGo').textContent='Nova rodada';$('#nRef').disabled=$('#nSkip').disabled=true;$('#nTgt').textContent=ac+'/10';$('#nHint').textContent='Resultado';
+  $('#nRes').innerHTML=`<div class="res ${ac>=7?'ok':'no'}">${ac>=9?'Excelente!':ac>=7?'Muito bem!':'Continue praticando.'} Você acertou ${ac} de 10.</div>`;ZM.treino('notas',ac,10,ac*10,$('#nInst').value+'-'+$('#nLvl2').value)}
+$('#nGo').addEventListener('click',async()=>{try{await micOn()}catch(e){return}N.on=true;N.i=0;N.res=[];$('#nRes').innerHTML='';$('#nGo').textContent='Reiniciar';$('#nRef').disabled=$('#nSkip').disabled=false;nNext()});
+$('#nRef').addEventListener('click',()=>ZM.tone(N.tgt,0,1.2,$('#nInst').value==='teclado'?'piano':$('#nInst').value==='voz'?'orgao':'violao',.9));
+$('#nSkip').addEventListener('click',()=>N.on&&nHit(false));
+listeners.add((f)=>{
+  if(tab!=='nt'||!N.on||N.res[N.i]!==undefined)return;
+  if(!f){N.hold=Math.max(0,N.hold-2);$('#nHold').style.width=N.hold*5+'%';return}
+  const mf=ZM.fm(f),r=Math.round(mf);$('#nHeard').textContent='Ouvindo: '+ZM.nomeOit(r)+' ('+f.toFixed(0)+' Hz)';
+  const ok=$('#nOit').checked?((r-N.tgt)%12+12)%12===0&&Math.abs(mf-r)<.4:Math.abs(mf-N.tgt)<.4;
+  N.hold=ok?N.hold+1:Math.max(0,N.hold-1);$('#nHold').style.width=Math.min(100,N.hold*5)+'%';
+  if(N.hold>=20)nHit(true);
+});
+nProg();
+
+/* ---------- precisão rítmica ---------- */
+const R={on:false,exp:[],hits:[],t0:0,beat:0,cal:false};
+let onsetNode=null,rafB=null;
+const latKey=()=>'zm-lat-'+$('#rIn').value;
+const getLat=()=>{try{return +(localStorage.getItem(latKey())||0)}catch(e){return 0}};
+function showLat(){const l=getLat();$('#rCalv').textContent=l?'Atraso compensado: '+Math.round(l*1000)+' ms':'Sem calibração — calibre uma vez em cada aparelho'}
+$('#rIn').addEventListener('change',()=>{showLat();const mic=$('#rIn').value==='mic';if(mic)$('#rClick').checked=false;$('#rMicNote').hidden=!mic;$('#rTap').textContent=mic?'Bata palmas ou toque seu instrumento':'Toque aqui no tempo'});showLat();
+function pattern(fig){const b=60/(+$('#rBpm').value||80);if(fig==='c')return{per:[.5],b};const n=+fig;return{per:Array.from({length:n},(_,i)=>i/n),b}}
+async function rStart(cal){
+  if(R.on)return rStop(true);
+  const ac=ZM.ac();await ac.resume();
+  if($('#rIn').value==='mic'){try{const m=await micOn();if(!onsetNode)onsetNode=await ZM.onsets(m,t=>R.on&&hit(t,true))}catch(e){alert('Não consegui ouvir pelo microfone. Use a opção "Tocar na tela".');return}}
+  const bpm=Math.max(40,Math.min(180,+$('#rBpm').value||80)),b=60/bpm,{per}=cal?{per:[0]}:pattern($('#rFig').value);
+  const bars=cal?2:4,t0=ac.currentTime+.4;R.t0=t0;R.b=b;R.cal=cal;R.exp=[];R.hits=[];R.on=true;R.end=t0+(1+bars)*4*b;R.bars=bars;
+  for(let i=0;i<4*(1+bars);i++){const t=t0+i*b;if(i<4||$('#rClick').checked||cal)ZM.click(t,i%4===0)}
+  for(let i=4;i<4*(1+bars);i++)for(const p of per)R.exp.push(t0+(i+p)*b);
+  $('#rGo').textContent='Parar';$('#rOut').innerHTML='<p class="note">'+(cal?'Calibrando: toque junto com cada clique depois da contagem.':'Contagem: 1, 2, 3, 4… depois toque junto.')+'</p>';
+  const tick=()=>{if(!R.on)return;rafB=requestAnimationFrame(tick);const t=ac.currentTime,i=Math.floor((t-t0)/b+.02);
+    [...$('#rBeats').children].forEach((x,k)=>x.classList.toggle('on',i>=0&&i%4===k&&(t-t0-i*b)<.15));if(t>R.end+.3)rStop(false)};tick();
+}
+function rStop(cancel){R.on=false;cancelAnimationFrame(rafB);[...$('#rBeats').children].forEach(x=>x.classList.remove('on'));$('#rGo').textContent='Começar';if(!cancel)(R.cal?finishCal:report)()}
+function hit(t){if(!R.on)return;R.hits.push(t-getLat())}
+const tapEl=$('#rTap');
+tapEl.addEventListener('pointerdown',e=>{e.preventDefault();if($('#rIn').value!=='tap')return;tapEl.classList.add('hit');setTimeout(()=>tapEl.classList.remove('hit'),80);hit(ZM.eventTime(e))});
+addEventListener('keydown',e=>{if(tab==='rt'&&e.code==='Space'&&!e.repeat&&$('#rIn').value==='tap'&&R.on){e.preventDefault();hit(ZM.eventTime(e))}});
+$('#rGo').addEventListener('click',()=>rStart(false));
+$('#rCal').addEventListener('click',()=>{if(!R.on){ZM.setLatencia(0);try{localStorage.setItem(latKey(),'0')}catch(e){}}rStart(true)});
+function match(){
+  const half=Math.min(...R.exp.slice(1).map((t,i)=>t-R.exp[i]),R.b)/2,used=new Set(),dev=new Array(R.exp.length).fill(null);let extra=0;
+  for(const h of R.hits){if(h<R.exp[0]-half)continue;let bi=-1,bd=1e9;R.exp.forEach((t,i)=>{const d=Math.abs(h-t);if(d<bd&&!used.has(i)){bd=d;bi=i}});if(bi>=0&&bd<half){used.add(bi);dev[bi]=h-R.exp[bi]}else extra++}
+  return{dev,extra}}
+function finishCal(){const{dev}=match(),v=dev.filter(x=>x!==null);
+  if(v.length<4){$('#rOut').innerHTML='<div class="res no">Não deu para calibrar: toque junto com pelo menos 4 cliques.</div>';return}
+  v.sort((a,b)=>a-b);const med=v[v.length>>1];try{localStorage.setItem(latKey(),String(Math.max(-.05,Math.min(.4,med))))}catch(e){}showLat();
+  $('#rOut').innerHTML='<div class="res ok">Pronto! Este aparelho tem cerca de '+Math.round(med*1000)+' ms de atraso, e o app vai descontar isso.</div>'}
+function report(){
+  const{dev,extra}=match(),N=dev.length,got=dev.filter(x=>x!==null),ms=got.map(x=>x*1000);
+  let sc=0;for(const d of dev){if(d===null)continue;const a=Math.abs(d*1000);sc+=a<=35?1:a<=70?.7:a<=110?.35:.1}
+  const pts=Math.max(0,Math.round((sc-extra*.25)/N*100)),mean=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:0,sd=ms.length>1?Math.sqrt(ms.reduce((a,b)=>a+(b-mean)**2,0)/ms.length):0,miss=N-got.length;
+  const W=900,H=120,x=t=>20+(t-R.exp[0]+R.b*.5)/(R.bars*4*R.b+R.b*.5)*(W-40);
+  let g='';for(let k=0;k<=R.bars;k++){const xx=x(R.t0+(4+k*4)*R.b-.0001);g+=`<line class="bar" x1="${xx}" x2="${xx}" y1="10" y2="${H-10}"/>`}
+  g+=`<line x1="20" x2="${W-20}" y1="${H/2}" y2="${H/2}" stroke="var(--line)"/>`;
+  R.exp.forEach((t,i)=>{const xx=x(t);g+=`<line class="exp" x1="${xx}" x2="${xx}" y1="${H/2-16}" y2="${H/2+16}"/>`;const d=dev[i];if(d===null)g+=`<text x="${xx}" y="${H/2+34}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--err)">×</text>`;else{const a=Math.abs(d*1000),col=a<=35?'var(--grn)':a<=70?'#d9a400':'var(--err)';g+=`<circle cx="${x(t+d)}" cy="${H/2-Math.max(-40,Math.min(40,d*1000/2.5))}" r="7" fill="${col}"><title>${d>0?'+':''}${Math.round(d*1000)} ms</title></circle>`}});
+  const tend=Math.abs(mean)<12?'Você está bem no tempo.':mean>0?'Tendência: atrasar ('+Math.round(mean)+' ms em média). Antecipe um pouquinho.':'Tendência: adiantar ('+Math.round(-mean)+' ms em média). Segure um pouquinho.';
+  $('#rOut').innerHTML=`<div class="kpi"><div><small>Nota</small><b>${pts}</b></div><div><small>Batidas certas</small><b>${got.filter(d=>Math.abs(d)<=.07).length}/${N}</b></div><div><small>Média</small><b>${mean>0?'+':''}${Math.round(mean)} ms</b></div><div><small>Regularidade</small><b>±${Math.round(sd)} ms</b></div><div><small>Perdidas / extras</small><b>${miss} / ${extra}</b></div></div>
+  <svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Linha do tempo das suas batidas">${g}</svg>
+  <p class="note">Traços cinza: onde a batida deveria cair. Bolinhas acima da linha: atrasadas; abaixo: adiantadas. Verde até 35 ms, amarelo até 70 ms, vermelho acima.</p>
+  <div class="res ${pts>=70?'ok':'no'}">${pts>=90?'Excelente!':pts>=70?'Muito bem!':'Continue treinando devagar.'} ${tend}</div>`;
+  ZM.treino('ritmo',got.filter(d=>Math.abs(d)<=.07).length,N,pts,$('#rFig').value+'@'+$('#rBpm').value);
+}
+if(['nt','rt'].includes(location.hash.slice(1)))$('#tabs [data-t="'+location.hash.slice(1)+'"]').click();
+</script>
+<script src="conta.js" defer></script>
+</body>
+</html>
