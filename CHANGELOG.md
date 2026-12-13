@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.1.1 — 2026-12-13
+- Valsa e hino em 3/4: a levada de violão e guitarra agora é baixo – acorde para baixo – acorde para baixo (B ↓ ↓), sem a batida para cima no 2º tempo
+
 ## v3.1.0 — 2026-12-13
 - Biblioteca de áudios e exercícios: coleções por instrumento com MP3, MIDI e PDF
 - Player de estudo: velocidade de 50% a 125% sem mudar o tom, repetir, trecho A–B, tocar o próximo e "Marcar como estudado"
