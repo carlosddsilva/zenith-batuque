@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.5.0 — 2026-12-13
+Escolas de violão e de bateria, no mesmo formato da Escola de guitarra:
+- Escola de violão: primeiros passos, acordes (7 aulas, de Em/Am até pestana), batidas (baixo, colcheias, louvor, valsa, marcha), dedilhado (P i m a, 6/8, valsa, polegar alternado, balada), melodias e escalas (Dó e Sol maior, Ode à Alegria, Graça Excelente), exercícios com meta de andamento e mapa do braço de 19 casas com teste
+- Tablatura do violão mostra as setas da batida (↓ ↑) e qual dedo toca (P, i, m, a); som de nylon ou aço; o acorde soa "arrastado" na batida, como no violão de verdade
+- Escola de bateria: primeiros passos, rudimentos (8), grooves (12: rock, louvor, balada, hino 4/4 e 3/4, 6/8, shuffle, funk, reggae, samba, baião, bossa), viradas (5), exercícios de coordenação com meta de andamento e leitura de partitura com teste
+- Bateria desenhada que acende cada peça tocada, partitura de bateria (com acento, nota fantasma, flam, chimbal aberto e mãos R/L) ou grade, metrônomo, repetir e contagem
+- As três escolas usam o mesmo motor (cordas.js); trilhas de violão e bateria ganharam links para as aulas
+- Correção: a Escola de guitarra parou de funcionar na v3.4.1 por um erro de script; corrigido
+
 ## v3.4.1 — 2026-12-13
 - Celular e PWA: o braço do violão/guitarra e o teclado não esticam mais a página para o lado; ficam sempre dentro do bloco
 - O desenho mostra só as casas (ou teclas) que cabem na tela, em tamanho maior, e desliza com animação até onde está o acorde quando ele muda de casa (por exemplo, power chords e pestanas)

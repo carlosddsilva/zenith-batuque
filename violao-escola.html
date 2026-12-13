@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de violão — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Violão</small><b>Escola de violão</b></div>
+  <a href="violao-ritmos.html">Ritmos no violão</a>
+  <a href="trilha.html#violao-iniciante">Trilha de violão</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+    <div class="its" id="its" style="margin-top:12px"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+const CFG={key:'vl',doInst:'do violão',treino:'violao',treinoMapa:'bracov',NF:19,braco:'#3a2716',timbres:[['nylon','Nylon'],['aco','Aço']],
+ intro:{titulo:'Primeiros passos no violão',lead:'Aqui você aprende o violão por partes: acordes, batidas, dedilhados, melodias e exercícios, sempre com a tablatura tocando e o braço mostrando onde ficam os dedos.',
+  cards:[['Postura','Sente na ponta da cadeira, costas retas, violão apoiado na perna direita e encostado no corpo. O braço do violão um pouco levantado.'],['Mão esquerda','Dedos 1 (indicador), 2, 3 e 4. Aperte logo atrás do traste, com a ponta do dedo e a unha curta.'],['Mão direita','P = polegar (cordas 6, 5 e 4), i = indicador (3ª), m = médio (2ª), a = anelar (1ª). Nas batidas: ↓ para baixo, ↑ para cima.'],['Afinação','Mi Lá Ré Sol Si Mi, da 6ª para a 1ª corda. Afine sempre antes de estudar.'],['Tablatura','As 6 linhas são as cordas (em cima a 1ª, a mais fina). Números empilhados formam um acorde. As setas mostram a batida e as letras P, i, m, a mostram qual dedo toca.'],['Como estudar','Comece devagar, com metrônomo. Só aumente o andamento quando tocar 3 vezes seguidas sem errar.']],
+  botoes:[['#a-em-am','Começar pelos primeiros acordes'],['violao-ritmos.html','Ver os 14 ritmos animados'],['afinador.html','Afinar o violão'],['#mapa','Mapa do braço']]}};
+const rep=(s,n)=>Array(n).fill(s.trim()).join(' ');
+const SH=n=>ZM.ACORDES[n].c;
+const ch=n=>SH(n).map((f,i)=>f<0?null:(6-i)+'/'+f).filter(Boolean).join('+');
+const cimo=(n,k=4)=>SH(n).map((f,i)=>f<0||6-i>k?null:(6-i)+'/'+f).filter(Boolean).join('+');
+const root=n=>{const c=SH(n);for(let i=0;i<6;i++)if(c[i]>=0)return (6-i)+'/'+c[i]};
+const alt=n=>{const c=SH(n);let r=6;for(let i=0;i<6;i++)if(c[i]>=0){r=6-i;break}const s=r>=5?4:5;return s+'/'+Math.max(0,c[6-s])};
+const fing=(n,s,d)=>{const f=SH(n)[6-s];return s+'/'+(f<0?0:f)+'@'+d};
+const pima=(n,pat)=>pat.map(([s,d])=>'e:'+(d==='P'?root(n)+'@P':d==='B'?alt(n)+'@P':fing(n,s,d))).join(' ');
+const louvor=n=>`ed:${ch(n)} e:r ed:${ch(n)} eu:${cimo(n)} e:r eu:${cimo(n)} ed:${ch(n)} eu:${cimo(n)}`;
+const ITEMS=[
+ {cat:'acordes',id:'a-em-am',nome:'Primeiros acordes: Em e Am',nivel:1,bpm:60,timbre:'nylon',
+  desc:'Dois acordes menores com poucos dedos. Em usa as 6 cordas; Am não toca a 6ª. Os dedos 2 e 3 descem juntos uma corda na troca.',
+  dicas:['Toque cada corda separada antes da batida para ver se todas soam.','Na troca, mova os dedos juntos, como um bloco.'],
+  tab:['Em','Am','Em','Am'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-d-a',nome:'Ré e Lá (D e A)',nivel:1,bpm:60,timbre:'nylon',
+  desc:'Dois acordes maiores muito usados. No D toque só as 4 cordas de cima; no A, as 5 cordas.',
+  dicas:['No A, os três dedos ficam lado a lado na casa 2.','Entre D e A o dedo 1 quase não sai do lugar.'],
+  tab:[ 'D','A','D','A'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-g-c',nome:'Sol e Dó (G e C)',nivel:1,bpm:60,timbre:'nylon',
+  desc:'Com G, C, D, Em e Am você já acompanha muitos hinos em Sol maior.',
+  dicas:['No G use os dedos 2, 1 e 3 (ou 3, 2 e 4 para facilitar a troca com o C).','O C não toca a 6ª corda.'],
+  tab:['G','C','G','C'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-gdemc',nome:'Progressão G – D – Em – C',nivel:2,bpm:66,timbre:'nylon',
+  desc:'A progressão mais usada em louvores (graus I – V – vi – IV em Sol maior).',
+  dicas:['Antecipe a troca: comece a mover a mão no último tempo do compasso.'],
+  tab:['G','D','Em','C'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-7',nome:'Acordes com sétima',nivel:2,bpm:66,timbre:'nylon',
+  desc:'E7, A7, D7 e B7 criam tensão e "pedem" o próximo acorde: B7 leva ao Em, D7 leva ao G, A7 leva ao D.',
+  dicas:['O B7 usa os 4 dedos: forme o desenho várias vezes antes de tocar.'],
+  tab:['Em','B7','D7','G'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-f',nome:'Fá: simplificado e com pestana',nivel:3,bpm:60,timbre:'nylon',
+  desc:'O Fá aparece em quase todo hino em Dó maior. Comece pelo simplificado (4 cordas) e depois a pestana: o dedo 1 deitado na casa 1.',
+  dicas:['Na pestana use a lateral do dedo 1 e traga o cotovelo para perto do corpo.','Treine 2 minutos por dia; a força vem com o tempo.'],
+  tab:`${rep('qd:'+ch('C'),4)} | ${rep('qd:'+ch('Fsimp'),4)} | ${rep('qd:'+ch('G'),4)} | ${rep('qd:'+ch('F'),4)}`},
+ {cat:'acordes',id:'a-pestana',nome:'Pestana na 2ª casa: Bm e F♯m',nivel:3,bpm:58,timbre:'nylon',
+  desc:'Com a pestana você toca acordes em qualquer casa. Bm (pestana na 5ª corda) e F♯m (na 6ª corda) completam o campo de Ré e Lá maior.',
+  dicas:['Apoie o polegar atrás do braço, na direção do dedo 2.','Confira corda por corda e ajuste o dedo 1 até todas soarem.'],
+  tab:['D','Bm','G','A'].map(n=>rep('qd:'+ch(n),4)).join(' | ')+' | '+['A','F#m','D','E'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'batidas',id:'b-baixo',nome:'Batida para baixo',nivel:1,bpm:66,timbre:'nylon',
+  desc:'Uma batida para baixo (↓) em cada tempo. Conte 1, 2, 3, 4 em voz alta.',
+  dicas:['A mão direita bate perto da boca do violão, com o braço relaxado.'],
+  tab:['G','C','D','G'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'batidas',id:'b-colcheias',nome:'Para baixo e para cima',nivel:1,bpm:66,timbre:'nylon',
+  desc:'Colcheias: ↓ no número e ↑ no "e" (1 e 2 e 3 e 4 e). Para cima, a mão pega só as cordas de cima.',
+  dicas:['A mão não para: é um pêndulo.'],
+  tab:['Em','Am','Em','Am'].map(n=>rep(`ed:${ch(n)} eu:${cimo(n)}`,4)).join(' | ')},
+ {cat:'batidas',id:'b-louvor',nome:'Batida do louvor',nivel:2,bpm:72,timbre:'aco',
+  desc:'↓ – ↓ ↑ – ↑ ↓ ↑: a batida mais comum nos louvores. Nas pausas a mão passa sem tocar.',
+  dicas:['Acentue o 2 e o 4.','Comece a 60 BPM e suba de 5 em 5.'],
+  tab:['G','D','Em','C'].map(louvor).join(' | ')},
+ {cat:'batidas',id:'b-valsa',nome:'Valsa: baixo e duas batidas',nivel:2,bpm:96,timbre:'nylon',
+  desc:'Compasso de 3 tempos: polegar no baixo no 1, acorde para baixo no 2 e no 3. É o ritmo de muitos hinos.',
+  dicas:['O baixo é a corda mais grave do acorde.','Veja também a valsa animada em "Ritmos no violão".'],
+  tab:['C','G7','G7','C'].map(n=>`q:${root(n)}@P qd:${cimo(n)} qd:${cimo(n)}`).join(' | ')},
+ {cat:'batidas',id:'b-marcha',nome:'Marcha: baixo e acorde',nivel:2,bpm:92,timbre:'nylon',
+  desc:'Tum-tá: baixo no 1 e no 3 (alternando os baixos) e acorde no 2 e no 4.',
+  dicas:['Alterne entre o baixo do acorde e o outro baixo: fica mais bonito.'],
+  tab:['G','D7','D7','G'].map(n=>`q:${root(n)}@P qd:${cimo(n)} q:${alt(n)}@P qd:${cimo(n)}`).join(' | ')},
+ {cat:'dedilhado',id:'d-pima',nome:'Arpejo P i m a',nivel:1,bpm:70,timbre:'nylon',
+  desc:'O dedilhado básico: polegar no baixo e os dedos i, m, a nas cordas 3, 2 e 1.',
+  dicas:['Cada dedo cuida de uma corda: não troque.','O polegar toca para baixo; os dedos puxam para cima.'],
+  tab:['G','C','D','G'].map(n=>pima(n,[[0,'P'],[3,'i'],[2,'m'],[1,'a'],[0,'P'],[3,'i'],[2,'m'],[1,'a']])).join(' | ')},
+ {cat:'dedilhado',id:'d-pimami',nome:'Arpejo P i m a m i (6/8)',nivel:2,bpm:60,timbre:'nylon',
+  desc:'Sobe e desce pelas cordas: P i m a m i. Usado em hinos lentos e canções em 6/8.',
+  dicas:['Conte 1 2 3 4 5 6, com acento no 1 e no 4.'],
+  tab:['Am','Dm','E7','Am'].map(n=>pima(n,[[0,'P'],[3,'i'],[2,'m'],[1,'a'],[2,'m'],[3,'i']])).join(' | ')},
+ {cat:'dedilhado',id:'d-valsa',nome:'Valsa dedilhada (P + pinça)',nivel:2,bpm:84,timbre:'nylon',
+  desc:'Polegar no baixo e os três dedos juntos (pinça) no 2 e no 3: a valsa delicada dos hinos.',
+  dicas:['Os dedos i, m, a puxam as cordas 3, 2 e 1 ao mesmo tempo.'],
+  tab:['C','G7','G7','C'].map(n=>`q:${root(n)}@P q:${fing(n,3,'i')}+${fing(n,2,'m')}+${fing(n,1,'a')} q:${fing(n,3,'i')}+${fing(n,2,'m')}+${fing(n,1,'a')}`).join(' | ')},
+ {cat:'dedilhado',id:'d-travis',nome:'Polegar alternado (estilo Travis)',nivel:3,bpm:70,timbre:'aco',
+  desc:'O polegar alterna dois baixos em todos os tempos enquanto os dedos tocam nos contratempos. Dá a sensação de dois violões.',
+  dicas:['Primeiro treine só o polegar alternando, até ficar automático.'],
+  tab:['G','C','D','G'].map(n=>pima(n,[[0,'P'],[1,'a'],[0,'B'],[2,'m'],[0,'P'],[1,'a'],[0,'B'],[2,'m']])).join(' | ')},
+ {cat:'dedilhado',id:'d-balada',nome:'Arpejo de balada (P i m a m i m i)',nivel:2,bpm:72,timbre:'nylon',
+  desc:'Arpejo em colcheias para canções e louvores lentos, com o baixo no 1º tempo.',
+  dicas:['Deixe as notas soarem juntas: não abafe as cordas.'],
+  tab:['C','Am','F','G'].map(n=>pima(n==='F'?'Fsimp':n,[[0,'P'],[3,'i'],[2,'m'],[1,'a'],[2,'m'],[3,'i'],[2,'m'],[3,'i']])).join(' | ')},
+ {cat:'melodia',id:'m-do',nome:'Escala de Dó maior (1ª posição)',nivel:1,bpm:66,timbre:'nylon',
+  desc:'As notas Dó Ré Mi Fá Sol Lá Si Dó perto das cordas soltas. Use um dedo por casa: casa 1 = dedo 1, casa 2 = dedo 2, casa 3 = dedo 3.',
+  dicas:['Toque com i e m alternados (indicador e médio).','Cante o nome das notas.'],
+  tab:`q:5/3 q:4/0 q:4/2 q:4/3 | q:3/0 q:3/2 q:2/0 q:2/1 | q:2/1 q:2/0 q:3/2 q:3/0 | q:4/3 q:4/2 q:4/0 q:5/3`},
+ {cat:'melodia',id:'m-sol',nome:'Escala de Sol maior (1ª posição)',nivel:2,bpm:66,timbre:'nylon',
+  desc:'Duas oitavas de Sol maior. Repare no Fá♯ (casa 4 da 4ª corda e casa 2 da 1ª).',
+  dicas:['Dedo 4 na casa 4 da 4ª corda.'],
+  tab:`e:6/3 e:5/0 e:5/2 e:5/3 e:4/0 e:4/2 e:4/4 e:3/0 | e:3/2 e:2/0 e:2/1 e:2/3 e:1/0 e:1/2 q:1/3`},
+ {cat:'melodia',id:'m-ode',nome:'Melodia: Ode à Alegria',nivel:1,bpm:80,timbre:'nylon',
+  desc:'A melodia de Beethoven (domínio público) nas cordas 1 e 2, perto das cordas soltas. Ótima para treinar leitura de tablatura.',
+  dicas:['Use os dedos 1 e 3 da mão esquerda.','Respire nas notas longas.'],
+  tab:`q:1/0 q:1/0 q:1/1 q:1/3 | q:1/3 q:1/1 q:1/0 q:2/3 | q:2/1 q:2/1 q:2/3 q:1/0 | q.:1/0 e:2/3 h:2/3 | q:1/0 q:1/0 q:1/1 q:1/3 | q:1/3 q:1/1 q:1/0 q:2/3 | q:2/1 q:2/1 q:2/3 q:1/0 | q.:2/3 e:2/1 h:2/1`},
+ {cat:'melodia',id:'m-graca',nome:'Melodia: Graça Excelente (1ª frase)',nivel:2,bpm:84,timbre:'nylon',
+  desc:'O hino "Amazing Grace" (melodia tradicional, domínio público) em 3/4, em Sol maior, nas cordas graves.',
+  dicas:['Conte 1 2 3. O primeiro Ré é uma anacruse (vem antes do 1º tempo).'],
+  tab:`q:4/0 | h:3/0 e:2/0 e:3/0 | h:2/0 q:3/2 | h:3/0 q:4/2 | h:4/0 q:4/0 | h:3/0 e:2/0 e:3/0 | h:2/0 q:3/2 | h.:2/3`},
+ {cat:'exerc',id:'x-trocas',nome:'Troca de acordes (G ↔ C ↔ D)',nivel:1,bpm:60,meta:100,timbre:'nylon',
+  desc:'Duas batidas por acorde, sem parar. O objetivo é trocar sem atrasar o tempo.',
+  dicas:['Olhe para o próximo acorde antes de trocar.','Levante os dedos o mínimo possível.'],
+  tab:`hd:${ch('G')} hd:${ch('C')} | hd:${ch('G')} hd:${ch('D')} | hd:${ch('Em')} hd:${ch('C')} | hd:${ch('D')} hd:${ch('G')}`},
+ {cat:'exerc',id:'x-aranha',nome:'Aranha cromática',nivel:1,bpm:50,meta:100,timbre:'nylon',
+  desc:'Um dedo por casa nas 6 cordas. Desenvolve força e independência da mão esquerda.',
+  dicas:['Mantenha os dedos perto das cordas.','Alterne i e m na mão direita.'],
+  tab:(()=>{const a=[];for(let s=6;s>=1;s--)for(let f=1;f<=4;f++)a.push('e:'+s+'/'+f);const o=[];for(let i=0;i<a.length;i+=8)o.push(a.slice(i,i+8).join(' '));return o.join(' | ')})()},
+ {cat:'exerc',id:'x-pima',nome:'Independência P i m a',nivel:1,bpm:60,meta:120,timbre:'nylon',
+  desc:'Dedilhado em cordas soltas: o polegar troca de corda e os dedos seguem fixos. Só a mão direita trabalha.',
+  dicas:['Deixe a mão direita solta, sem apoiar o dedo mínimo no tampo.','Os dedos i, m, a puxam a corda para dentro da mão, sem levantar o braço.'],
+  tab:`e:6/0@P e:3/0@i e:2/0@m e:1/0@a e:5/0@P e:3/0@i e:2/0@m e:1/0@a | e:4/0@P e:3/0@i e:2/0@m e:1/0@a e:5/0@P e:3/0@i e:2/0@m e:1/0@a`},
+ {cat:'exerc',id:'x-pestana',nome:'Pestana andando: F – G – A – G',nivel:3,bpm:56,meta:90,timbre:'nylon',
+  desc:'O mesmo desenho de pestana (forma de Mi) nas casas 1, 3 e 5. Treina força e precisão da pestana.',
+  dicas:['Alivie a pressão durante o deslocamento e aperte ao chegar.'],
+  tab:[1,3,5,3].map(f=>rep(`qd:6/${f}+5/${f+2}+4/${f+2}+3/${f+1}+2/${f}+1/${f}`,4)).join(' | ')},
+ {cat:'exerc',id:'x-louvor',nome:'Batida do louvor com metrônomo',nivel:2,bpm:60,meta:100,timbre:'aco',
+  desc:'G – D – Em – C com a batida do louvor. Suba o andamento até tocar junto com a banda.',
+  dicas:['Ligue "Subir 4 BPM a cada volta" quando estiver seguro.'],
+  tab:['G','D','Em','C'].map(louvor).join(' | ')}
+];
+const CATS=[['intro','Primeiros passos'],['acordes','Acordes'],['batidas','Batidas'],['dedilhado','Dedilhado'],['melodia','Melodias e escalas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
+</script>
+<script src="cordas.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>
