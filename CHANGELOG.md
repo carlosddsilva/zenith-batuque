@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.7.0 — Leitor de PDF na Biblioteca
+- PDFs abrem dentro da própria página da Biblioteca, com todas as páginas em sequência e sempre a partir da página 1 (antes abriam em outra aba, às vezes no meio do arquivo).
+- As páginas se ajustam à largura da tela (celular, tablet e computador) e só são desenhadas quando chegam perto da tela, para não pesar em PDFs grandes.
+- Barra com "Página X de N", zoom − / +, Ajustar, Tela cheia e Baixar / imprimir.
+- Leitor pdf.js 6.2 incluído no app (pasta pdfjs, licença Apache 2.0), sem depender de internet externa. Cache do app v29.
+
 ## v3.6.1 — Correção no painel
 - Corrigido: o administrador não conseguia criar nem editar cadastros, nem usar "+ Novo aluno" dentro da turma (o painel travava ao abrir a janela de cadastro).
 

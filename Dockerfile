@@ -11,6 +11,7 @@ COPY server ./server
 COPY index.html harpa.html campo.html penta.html trilha.html afinador.html ouvido.html certificado.html biblioteca.html violao-ritmos.html guitarra.html violao-escola.html bateria-escola.html cordas.js cordas.css harpa-core.js escola.js escola.css trilhas.json manifest.json sw.js icon.svg ./public/
 COPY harpa ./public/harpa
 COPY ritmos-violao ./public/ritmos-violao
+COPY pdfjs ./public/pdfjs
 
 RUN mkdir -p /data && chown -R node:node /data
 USER node
