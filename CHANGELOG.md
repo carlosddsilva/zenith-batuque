@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.1.0 — Backup completo (dados + arquivos)
+- Novo **backup completo em .zip** no painel (aba Backup): cadastros, progresso, turmas, repertório, aulas, **arquivos da Biblioteca** e **gravações dos alunos** num único arquivo. Gerado em fluxo (sem ocupar memória) e no formato ZIP64, que aceita bibliotecas com mais de 4 GB; abre em qualquer programa de ZIP.
+- **Restaurar backup completo**: envio em partes com barra de progresso; "Substituir tudo" (para recuperar o servidor) ou "Mesclar" (só traz o que falta). Antes de restaurar, o servidor guarda uma cópia dos dados atuais.
+- **Cópia automática semanal fora do volume de dados** (opcional): com a variável `BACKUP_DIR` apontando para outra pasta (outro disco, pasta sincronizada), o servidor grava sozinho um backup completo por semana e mantém os 4 últimos.
+- **Lembrete**: o painel do administrador avisa quando o último backup completo baixado tem mais de 7 dias (ou nunca foi baixado).
+- Antes, o backup do painel guardava só os dados: os arquivos da Biblioteca e os áudios das gravações ficavam de fora.
+
 ## v5.0.0 — Acompanhamento, provas, novos instrumentos e estudo sem internet
 - **Gravações para o professor**: o aluno grava pelo app (com visualização do som), envia, opcionalmente ligada a uma tarefa; o professor ouve na aba **Gravações** do painel, comenta e dá nota de 1 a 5 estrelas; o aluno vê os comentários.
 - **Aulas, chamada e avisos**: em cada turma, "Aulas e chamada" agenda aulas (com repetição semanal), faz a chamada (presente, falta, justificada), mostra a frequência de cada aluno e envia avisos para a turma. O aluno vê as próximas aulas, os avisos e a frequência em "Meu progresso", e um recado aparece na tela quando chega aviso novo.

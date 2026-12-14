@@ -76,3 +76,9 @@ Ao mudar arquivos, aumente a versão em `sw.js` (`const C='batuque-vN'`) para os
 ## Versões
 
 Ver `CHANGELOG.md`. Cada versão publicada recebe uma tag `vX.Y.Z`.
+
+## Backup
+
+- Painel › Backup › **Baixar backup completo (.zip)**: dados + Biblioteca + gravações. Baixe toda semana e guarde fora do servidor.
+- Opcional: defina `BACKUP_DIR` (ex.: `/backup`, montado em outro disco ou pasta sincronizada) para o servidor gravar sozinho um backup completo por semana (mantém os 4 últimos).
+- Para recuperar: suba o app vazio, crie um administrador provisório e use **Restaurar backup completo**.

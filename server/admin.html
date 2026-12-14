@@ -87,6 +87,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .tk .prog{height:8px;background:var(--cell);border-radius:6px;overflow:hidden}.tk .prog i{display:block;height:100%;background:var(--grn)}
 .tk details{font-size:14px}.tk summary{cursor:pointer;color:var(--mut);font-weight:700}
 .tk ul{margin:6px 0 0;padding-left:18px;columns:2}
+.fbk{display:grid;gap:8px;border:2px solid var(--grn);border-radius:16px;padding:14px;margin-bottom:12px}.fbk h3{margin:0}.fbk.alerta{border-color:var(--red);background:#fdeceb}
+.pbar{height:10px;border-radius:5px;background:var(--cell);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--grn);transition:width .3s}
+.bkalert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fdeceb;border:2px solid var(--red);border-radius:14px;padding:10px 14px;font-weight:700}
 .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.g4 label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .g4 input,.g4 select,#avT{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .chamada{display:grid;gap:4px;margin:8px 0}.ch{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.ch span{flex:1;min-width:140px;font-weight:700}
@@ -205,6 +208,14 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   </section>
   <section class="card bk tabp" data-p="backup" hidden>
     <h2>Backup e restauração</h2>
+    <div class="fbk" id="fbk">
+      <h3>Backup completo (recomendado)</h3>
+      <p class="note" style="margin:0">Um único arquivo .zip com <b>tudo</b>: cadastros, progresso, turmas, repertório, <b>arquivos da Biblioteca</b> e <b>gravações dos alunos</b>. Baixe toda semana e guarde fora do servidor (computador, pen drive ou nuvem).</p>
+      <div id="fbkSt" class="note"></div>
+      <div class="tools"><a class="pri lnk" id="fbkDl" href="/api/admin/backup-completo" download>⬇ Baixar backup completo (.zip)</a><button class="sec" id="fbkUp">Restaurar backup completo…</button><input type="file" id="fbkFile" accept=".zip,application/zip" hidden></div>
+      <div id="fbkProg" hidden><div class="pbar"><i id="fbkBar"></i></div><small id="fbkTx"></small></div>
+    </div>
+    <h3>Só os dados (sem arquivos)</h3>
     <p class="note">O servidor guarda uma cópia automática por dia (as últimas 30). Baixe um backup de vez em quando e guarde fora do servidor. Senhas ficam salvas de forma criptografada.</p>
     <div class="tools">
       <a class="pri lnk" href="/api/admin/backup" download>Baixar backup agora</a>
@@ -524,6 +535,7 @@ $('#fCol').addEventListener('submit',async e=>{e.preventDefault();const b={nome:
 
 /* ---- papéis ---- */
 function applyRole(md){const prof=md.papel==='professor';
+  if(!prof&&!document.getElementById('bkAlert'))loadFbk().then(r=>{if(r.dias===null||r.dias>7){const b=document.createElement('div');b.id='bkAlert';b.className='bkalert';b.innerHTML='<span></span><button class="pri">Ir para o backup</button>';b.querySelector('span').textContent=r.dias===null?'Você ainda não baixou nenhum backup completo (com as gravações e a Biblioteca).':'Faz '+r.dias+' dias que você não baixa um backup completo.';b.querySelector('button').addEventListener('click',()=>{document.querySelector('#tabs [data-t="backup"]').click();b.remove()});const k=document.querySelector('#tabs');k.parentNode.insertBefore(b,k)}});
   for(const t of ['biblioteca','igreja','backup'])$('#tabs [data-t="'+t+'"]').hidden=prof;
   $('#semTurmaW').hidden=prof;$('#semTurmaW').style.setProperty('display',prof?'none':'flex','important');$('#semTurma').value=md.semTurma||'tudo';
   $('#novo').textContent=prof?'+ Novo aluno':'+ Novo cadastro';
@@ -664,7 +676,20 @@ $('#fTask').addEventListener('submit',async e=>{e.preventDefault();
 /* ---- backup ---- */
 const MOT={diario:'Automático (diário)',manual:'Manual','antes-restaurar':'Antes de restaurar'};
 const kb=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
-async function loadBk(){
+async function loadFbk(){try{const s=await api('/api/admin/backup-completo/status');const mb=x=>x>1e9?(x/1e9).toFixed(1).replace('.',',')+' GB':Math.max(1,Math.round(x/1e6))+' MB';const dias=s.ultimo?Math.floor((Date.now()-new Date(s.ultimo))/864e5):null;
+  $('#fbkSt').innerHTML='';const st=$('#fbkSt');st.append(document.createTextNode(s.arquivos+' arquivos ('+mb(s.tamanho)+') da Biblioteca e das gravações · Último backup completo baixado: '+(s.ultimo?fmtT(s.ultimo):'nunca')+(s.pastaExterna?' · Cópia automática semanal: '+(s.ultimoAuto?fmtT(s.ultimoAuto):'aguardando a primeira'):'')));
+  $('#fbk').classList.toggle('alerta',dias===null||dias>7);return {dias}}catch(e){return {}}}
+$('#fbkDl').addEventListener('click',()=>setTimeout(loadFbk,4000));
+$('#fbkUp').addEventListener('click',()=>$('#fbkFile').click());
+$('#fbkFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const d=document.createElement('dialog');d.innerHTML='<form class="dlg" method="dialog"><h2>Restaurar backup completo</h2><p></p><label>Como restaurar<select><option value="substituir">Substituir tudo pelo backup (recomendado para recuperar o servidor)</option><option value="mesclar">Mesclar: só trazer o que não existe aqui</option></select></label><p class="note">Antes de restaurar, o servidor guarda uma cópia dos dados atuais. Não feche esta página durante o envio.</p><div class="row"><button value="n">Cancelar</button><button value="s" class="pri">Restaurar</button></div></form>';
+  d.querySelector('p').textContent=f.name+' ('+(f.size/1e6).toFixed(0)+' MB)';document.body.append(d);d.showModal();d.addEventListener('close',async()=>{const modo=d.querySelector('select').value,go=d.returnValue==='s';d.remove();if(!go)return;
+    const up=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2),P=32*1024*1024;$('#fbkProg').hidden=false;let pos=0;
+    try{while(pos<f.size||pos===0){const end=Math.min(f.size,pos+P),fim=end>=f.size;$('#fbkTx').textContent=fim?'Restaurando… (pode levar alguns minutos)':'Enviando… '+Math.round(pos/f.size*100)+'%';$('#fbkBar').style.width=Math.round(end/f.size*100)+'%';
+        const r=await fetch('/api/admin/backup-completo/restaurar?up='+up+'&pos='+pos+'&modo='+modo+(fim?'&fim=1':''),{method:'PUT',body:f.slice(pos,end),credentials:'same-origin'});const j=await r.json().catch(()=>({}));
+        if(r.status===409&&j.pos!==undefined){pos=j.pos;continue}if(!r.ok)throw new Error(j.erro||'Falha no envio');if(fim){$('#fbkTx').textContent='Restaurado: '+j.cadastros+' cadastros e '+j.arquivos+' arquivos.';if(!j.voceContinua){alert('Restaurado. Seu login não está no backup: entre com um administrador do backup.');location.href='/login'}else{load();loadBk();loadFbk()}break}pos=j.pos}
+    }catch(x){$('#fbkTx').textContent='Erro: '+x.message}})});
+async function loadBk(){loadFbk();
   const l=await api('/api/admin/backups'),tb=$('#bkList');tb.innerHTML='';
   if(!l.length){tb.innerHTML='<tr><td colspan="4" class="empty">Nenhuma cópia ainda. A primeira automática é criada hoje.</td></tr>';return}
   for(const b of l){const tr=document.createElement('tr');tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td><div class="acts"></div></td>';
