@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.2.2 — Correção na Escola de canto
+- **Parar** agora corta o som na hora no Aquecimento, nas Escalas e na Segunda voz (antes as notas já agendadas continuavam tocando).
+- Tocar em **Começar** de novo não sobrepõe mais dois exercícios: o anterior é encerrado antes. Escalas e Segunda voz ganharam o botão Parar.
+
 ## v5.2.1 — Páginas públicas de privacidade e termos
 - Novas páginas `/privacidade` e `/termos`, abertas sem login (exigidas pelo Google para publicar o app do backup no Google Drive).
 

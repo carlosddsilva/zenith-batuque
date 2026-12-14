@@ -50,11 +50,14 @@ ZM.tone = (m, t, dur = .8, tipo = 'piano', vel = .8, dest) => {
   if (tipo === 'piano') { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .5, t + .006); g.gain.setTargetAtTime(vel * .22, t + .01, .25); g.gain.setTargetAtTime(0, t + dur, .18); }
   else { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .32, t + .03); g.gain.setValueAtTime(vel * .32, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .08); }
 };
-ZM.chordPlay = (ms, t, dur = 1.4, tipo = 'piano', arp = 0) => ms.forEach((m, i) => ZM.tone(m, (t || ZM.now() + .02) + i * arp, dur, tipo, .55));
-ZM.click = (t, forte) => {
-  ZM.ac(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = forte ? 1600 : 1000; o.connect(g); g.connect(out);
+ZM.chordPlay = (ms, t, dur = 1.4, tipo = 'piano', arp = 0, dest) => ms.forEach((m, i) => ZM.tone(m, (t || ZM.now() + .02) + i * arp, dur, tipo, .55, dest));
+ZM.click = (t, forte, dest) => {
+  ZM.ac(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = forte ? 1600 : 1000; o.connect(g); g.connect(dest || out);
   g.gain.setValueAtTime(forte ? .9 : .55, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(t); o.stop(t + .06);
 };
+/* canal de som que pode ser cortado na hora (notas já agendadas param de tocar) */
+ZM.bus = () => { ZM.ac(); const g = ac.createGain(); g.connect(out); let vivo = true;
+  return { d: g, stop() { if (!vivo) return; vivo = false; const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .04); setTimeout(() => { try { g.disconnect() } catch (e) {} }, 120) } } };
 ZM.drum = (peca, t, dest, vel = 1) => {
   ZM.ac(); const g0 = ac.createGain(); g0.gain.value = vel; g0.connect(dest || out); const g = ac.createGain(); g.connect(g0);
   if (peca === 'tom') { const o = ac.createOscillator(); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(110, t + .2); o.connect(g); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.start(t); o.stop(t + .45); return; }

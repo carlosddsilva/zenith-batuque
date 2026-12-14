@@ -62,10 +62,10 @@ VIEWS.aquec=p=>{head(p,'Aquecimento vocal guiado','O app toca um pequeno desenho
   const c=ZM.el('div',{class:'ctl'}),ps=ZM.el('select',{id:'pad'});PADROES.forEach(([k,t])=>ps.append(ZM.el('option',{value:k,text:t})));const bpm=ZM.el('input',{type:'number',id:'abpm',min:50,max:160,value:96,style:'width:76px'}),rep=ZM.el('input',{type:'number',id:'arep',min:2,max:12,value:6,style:'width:64px'});
   const go=ZM.el('button',{class:'btn pri',id:'ago',text:'▶ Começar'});c.append(vozSel(),ZM.el('label',{class:'lbl'},'Exercício ',ps),ZM.el('label',{class:'lbl'},bpm,' BPM'),ZM.el('label',{class:'lbl'},'Subir ',rep,' vezes'),micBtn(),go);p.append(c);
   const info=ZM.el('div',{class:'big',id:'ainfo',text:'Escolha o exercício e toque em Começar.'});const tw=ZM.el('div',{class:'tracew'});p.append(info,tw,ZM.el('div',{class:'lvlw'},ZM.el('div',{id:'lvl'})));const S=Trace(tw,{win:10});S.setRange(V()[3]-2,V()[3]+19);cleanup.push(S.stop);
-  let timers=[],run=false;const stopAll=()=>{timers.forEach(clearTimeout);timers=[];run=false;go.textContent='▶ Começar'};cleanup.push(stopAll);
-  go.addEventListener('click',()=>{if(run)return stopAll();run=true;go.textContent='■ Parar';const P=PADROES.find(x=>x[0]===ps.value),sp=60/(+bpm.value||96)/(P[2].length>9?2:1)*(P[0]==='stac'?1:1),n=Math.max(2,+rep.value||6),start=V()[3];
+  let timers=[],run=false,bus=null;const stopAll=()=>{timers.forEach(clearTimeout);timers=[];if(bus)bus.stop();bus=null;run=false;go.textContent='▶ Começar'};cleanup.push(stopAll);
+  go.addEventListener('click',()=>{if(run){stopAll();S.targets=[];info.textContent='Aquecimento parado. Toque em Começar para recomeçar.';return}stopAll();bus=ZM.bus();run=true;go.textContent='■ Parar';const P=PADROES.find(x=>x[0]===ps.value),sp=60/(+bpm.value||96)/(P[2].length>9?2:1)*(P[0]==='stac'?1:1),n=Math.max(2,+rep.value||6),start=V()[3];
     const keys=[];for(let k=0;k<n;k++)keys.push(start+k);for(let k=n-2;k>=0;k--)keys.push(start+k);S.targets=[];S.pts=[];S.setRange(start-2,start+n+Math.max(...P[2])+1);
-    let t=ZM.now()+.3;keys.forEach((k,ri)=>{ZM.chordPlay([k-12,k-12+4,k-12+7],t,sp*1.6,'piano');t+=sp*2;P[2].forEach((x,i)=>{const d=P[0]==='stac'?sp*.5:sp*.92;ZM.tone(k+x,t,d,'piano',.55);S.targets.push({m:k+x,t0:t,t1:t+d,lab:i===0?P[3]:''});t+=sp});t+=sp;
+    let t=ZM.now()+.3;keys.forEach((k,ri)=>{ZM.chordPlay([k-12,k-12+4,k-12+7],t,sp*1.6,'piano',0,bus.d);t+=sp*2;P[2].forEach((x,i)=>{const d=P[0]==='stac'?sp*.5:sp*.92;ZM.tone(k+x,t,d,'piano',.55,bus.d);S.targets.push({m:k+x,t0:t,t1:t+d,lab:i===0?P[3]:''});t+=sp});t+=sp;
       timers.push(setTimeout(()=>{if(run)info.textContent=`Repetição ${ri+1} de ${keys.length} · tom de ${NB[k%12]}`},(t-ZM.now()-sp*(P[2].length+3))*1000))});
     timers.push(setTimeout(()=>{const r=scoreTargets(S);info.textContent=`Aquecimento concluído! Notas afinadas: ${r.ok} de ${r.tot}.`;if(MIC)ZM.treino('canto',r.ok,r.tot,Math.round(r.ok/Math.max(1,r.tot)*100),'aquec-'+P[0]);stopAll()},(t-ZM.now())*1000+300))})};
 
@@ -103,12 +103,12 @@ VIEWS.escalas=p=>{head(p,'Cante a escala','O app mostra as notas na tela e toca 
   const es=ZM.el('select',{id:'esc'});ESCS.forEach(([k,t])=>es.append(ZM.el('option',{value:k,text:t})));const bpm=ZM.el('input',{type:'number',id:'ebpm',min:40,max:140,value:70,style:'width:76px'});const gd=ZM.el('input',{type:'checkbox',id:'guia'});gd.checked=true;const go=ZM.el('button',{class:'btn pri',text:'▶ Começar'});
   p.append(ZM.el('div',{class:'ctl'},vozSel(),ZM.el('label',{class:'lbl'},es),ZM.el('label',{class:'lbl'},bpm,' BPM'),ZM.el('label',{class:'lbl'},gd,' Piano tocando junto'),micBtn(),go));
   const info=ZM.el('div',{class:'big',text:'Escolha a escala e comece.'}),tw=ZM.el('div',{class:'tracew'});p.append(info,tw,ZM.el('div',{class:'lvlw'},ZM.el('div',{id:'lvl'})));const S=Trace(tw,{win:9});S.setRange(V()[3],V()[3]+12);cleanup.push(S.stop);
-  let tm=[];cleanup.push(()=>tm.forEach(clearTimeout));
-  go.addEventListener('click',async()=>{try{await micOn()}catch(e){return}tm.forEach(clearTimeout);tm=[];const E=ESCS.find(x=>x[0]===es.value),sp=60/(+bpm.value||70),st0=V()[3],base=st0%12<=6?st0-st0%12:st0+12-st0%12;
-    const seq=E[2].concat(E[2].slice(0,-1).reverse());S.targets=[];S.pts=[];S.setRange(base-1,base+Math.max(...E[2])+1);let t=ZM.now()+sp*4+.2;for(let k=0;k<4;k++)ZM.click(ZM.now()+.2+k*sp,k===0);
-    seq.forEach(x=>{const m=base+x,dia=(ZM.dia(m)-ZM.dia(base)+70)%7;if(gd.checked)ZM.tone(m,t,sp*.9,'piano',.45);S.targets.push({m,t0:t,t1:t+sp*.92,lab:ZM.acid(m)?NB[m%12]:SOLF[(ZM.dia(m)%7+7)%7]});t+=sp});
+  let tm=[],bus=null;const parar=()=>{tm.forEach(clearTimeout);tm=[];if(bus)bus.stop();bus=null;go.textContent='▶ Começar'};cleanup.push(parar);
+  go.addEventListener('click',async()=>{if(bus){parar();S.targets=[];info.textContent='Parado. Toque em Começar para recomeçar.';return}try{await micOn()}catch(e){return}parar();bus=ZM.bus();const B=bus;go.textContent='■ Parar';const E=ESCS.find(x=>x[0]===es.value),sp=60/(+bpm.value||70),st0=V()[3],base=st0%12<=6?st0-st0%12:st0+12-st0%12;
+    const seq=E[2].concat(E[2].slice(0,-1).reverse());S.targets=[];S.pts=[];S.setRange(base-1,base+Math.max(...E[2])+1);let t=ZM.now()+sp*4+.2;for(let k=0;k<4;k++)ZM.click(ZM.now()+.2+k*sp,k===0,B.d);
+    seq.forEach(x=>{const m=base+x,dia=(ZM.dia(m)-ZM.dia(base)+70)%7;if(gd.checked)ZM.tone(m,t,sp*.9,'piano',.45,B.d);S.targets.push({m,t0:t,t1:t+sp*.92,lab:ZM.acid(m)?NB[m%12]:SOLF[(ZM.dia(m)%7+7)%7]});t+=sp});
     info.textContent='Escala de '+NB[base%12]+' · cante "'+SOLF.join(' ')+'"…';
-    tm.push(setTimeout(()=>{const r=scoreTargets(S);info.textContent=`Notas afinadas: ${r.ok} de ${r.tot}.`+(r.ok/r.tot>=.8?' Muito bem!':' Tente mais devagar.');ZM.treino('canto',r.ok,r.tot,Math.round(r.ok/r.tot*100),'esc-'+E[0])},(t-ZM.now())*1000+300))})};
+    tm.push(setTimeout(()=>{const r=scoreTargets(S);info.textContent=`Notas afinadas: ${r.ok} de ${r.tot}.`+(r.ok/r.tot>=.8?' Muito bem!':' Tente mais devagar.');ZM.treino('canto',r.ok,r.tot,Math.round(r.ok/r.tot*100),'esc-'+E[0]);if(bus===B){bus=null;go.textContent='▶ Começar'}},(t-ZM.now())*1000+300))})};
 
 /* extensão vocal */
 VIEWS.extensao=p=>{head(p,'Descubra a sua extensão vocal','Cante a nota mais grave que você consegue com conforto, segure 1 segundo. Depois a mais aguda, também sem forçar. O app sugere o seu tipo de voz.');
@@ -133,11 +133,11 @@ VIEWS.voz2=p=>{head(p,'Segunda voz (terças)','O app canta a melodia (faixas cin
   const bpm=ZM.el('input',{type:'number',id:'mbpm',min:40,max:140,value:72,style:'width:76px'}),go=ZM.el('button',{class:'btn pri',text:'▶ Começar'}),gd=ZM.el('input',{type:'checkbox',id:'g2'});gd.checked=true;
   p.append(ZM.el('div',{class:'ctl'},vozSel(),ZM.el('label',{class:'lbl'},ms),ZM.el('label',{class:'lbl'},pos),ZM.el('label',{class:'lbl'},bpm,' BPM'),ZM.el('label',{class:'lbl'},gd,' Tocar a segunda voz baixinho (guia)'),micBtn(),go));
   const info=ZM.el('div',{class:'big',text:'Primeiro ouça com o guia ligado; depois desligue e cante sozinho.'}),tw=ZM.el('div',{class:'tracew'});p.append(info,tw,ZM.el('div',{class:'lvlw'},ZM.el('div',{id:'lvl'})));const S=Trace(tw,{win:10});cleanup.push(S.stop);
-  let tm=[];cleanup.push(()=>tm.forEach(clearTimeout));
-  go.addEventListener('click',async()=>{try{await micOn()}catch(e){return}tm.forEach(clearTimeout);const M=MELS[ms.value][1],sp=60/(+bpm.value||72),up=pos.value==='up',base=V()[3]-(up?0:-4);S.targets=[];S.pts=[];
-    let t=ZM.now()+sp*4+.2;for(let k=0;k<4;k++)ZM.click(ZM.now()+.2+k*sp,k===0);let lo=99,hi=0;
-    for(const [x,d] of M){const m=base+x,v2=base+terca(x,up);ZM.tone(m,t,d*sp*.92,'piano',.6);if(gd.checked)ZM.tone(v2,t,d*sp*.92,'piano',.22);S.targets.push({m,t0:t,t1:t+d*sp*.95,ghost:true},{m:v2,t0:t,t1:t+d*sp*.95});lo=Math.min(lo,m,v2);hi=Math.max(hi,m,v2);t+=d*sp}
-    S.setRange(lo,hi);tm.push(setTimeout(()=>{const r=scoreTargets(S);info.textContent=`Segunda voz afinada em ${r.ok} de ${r.tot} notas.`;ZM.treino('canto',r.ok,r.tot,Math.round(r.ok/r.tot*100),'voz2-'+ms.value)},(t-ZM.now())*1000+300))})};
+  let tm=[],bus=null;const parar=()=>{tm.forEach(clearTimeout);tm=[];if(bus)bus.stop();bus=null;go.textContent='▶ Começar'};cleanup.push(parar);
+  go.addEventListener('click',async()=>{if(bus){parar();S.targets=[];info.textContent='Parado. Toque em Começar para recomeçar.';return}try{await micOn()}catch(e){return}parar();bus=ZM.bus();const B=bus;go.textContent='■ Parar';const M=MELS[ms.value][1],sp=60/(+bpm.value||72),up=pos.value==='up',base=V()[3]-(up?0:-4);S.targets=[];S.pts=[];
+    let t=ZM.now()+sp*4+.2;for(let k=0;k<4;k++)ZM.click(ZM.now()+.2+k*sp,k===0,B.d);let lo=99,hi=0;
+    for(const [x,d] of M){const m=base+x,v2=base+terca(x,up);ZM.tone(m,t,d*sp*.92,'piano',.6,B.d);if(gd.checked)ZM.tone(v2,t,d*sp*.92,'piano',.22,B.d);S.targets.push({m,t0:t,t1:t+d*sp*.95,ghost:true},{m:v2,t0:t,t1:t+d*sp*.95});lo=Math.min(lo,m,v2);hi=Math.max(hi,m,v2);t+=d*sp}
+    S.setRange(lo,hi);tm.push(setTimeout(()=>{const r=scoreTargets(S);info.textContent=`Segunda voz afinada em ${r.ok} de ${r.tot} notas.`;ZM.treino('canto',r.ok,r.tot,Math.round(r.ok/r.tot*100),'voz2-'+ms.value);if(bus===B){bus=null;go.textContent='▶ Começar'}},(t-ZM.now())*1000+300))})};
 
 /* saúde vocal e respiração */
 VIEWS.saude=p=>{head(p,'Cuidados com a voz e respiração','A voz é um instrumento que mora no corpo. Pequenos hábitos fazem muita diferença no ministério.');
