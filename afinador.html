@@ -290,7 +290,7 @@ function report(){
   ZM.treino('ritmo',got.filter(d=>Math.abs(d)<=.07).length,N,pts,$('#rFig').value+'@'+$('#rBpm').value);
 }
 if(['nt','rt'].includes(location.hash.slice(1)))$('#tabs [data-t="'+location.hash.slice(1)+'"]').click();
-if(location.hash==='#baixo'){const sel=$('#aInst');sel.value='baixo';sel.dispatchEvent(new Event('change'))}
+{const hv=location.hash.slice(1),sel=$('#aInst');if(hv&&[...sel.options].some(o=>o.value===hv)){sel.value=hv;sel.dispatchEvent(new Event('change'))}}
 </script>
 <script src="conta.js" defer></script>
 </body>

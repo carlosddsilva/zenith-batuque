@@ -119,9 +119,15 @@ function renderCol(){
   const nav=ZM.el('div',{class:'row'});if(prev)nav.append(ZM.el('a',{class:'btn',href:'#'+col.id+'/'+prev.id,text:'← Anterior'}));if(next)nav.append(ZM.el('a',{class:'btn',href:'#'+col.id+'/'+next.id,text:'Próximo →'}));nav.append(est);
   if(item.tipo==='audio')audioPlayer(body,next);else if(item.tipo==='midi')midiPlayer(body,next);else{pc.append(nav);pdfViewer(body,item.url,item.titulo)}
   if(item.tipo!=='pdf')pc.append(nav);
+  offBtn(nav,item.url);
   if(innerWidth<980)setTimeout(()=>pc.scrollIntoView({block:'start'}),30);
 }
 let stopFn=null;function stop(){if(stopFn){stopFn();stopFn=null}}
+/* guardar no aparelho para estudar sem internet */
+async function offBtn(nav,url){if(!('caches' in window))return;const key=new URL(url,location.href).pathname,b=ZM.el('button',{class:'btn'});nav.append(b);
+  const has=async()=>!!(await (await caches.open('zm-off')).match(key));const upd=async()=>{b.textContent=(await has())?'✓ Guardado no aparelho (remover)':'⬇ Guardar para estudar sem internet'};await upd();
+  b.addEventListener('click',async()=>{const c=await caches.open('zm-off');if(await has()){await c.delete(key);return upd()}b.textContent='Baixando…';b.disabled=true;
+    try{const r=await fetch(key,{credentials:'same-origin'});if(!r.ok)throw 0;await c.put(key,r);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){alert('Não consegui baixar agora. Tente com internet.')}b.disabled=false;upd()})}
 /* leitor de PDF dentro da página: todas as páginas em sequência, sempre a partir da 1ª */
 async function pdfViewer(body,url,titulo){
   const bar=ZM.el('div',{class:'pdfbar'}),pg=ZM.el('span',{class:'pdfpg',text:'Carregando…'});

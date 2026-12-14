@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Musicalização infantil — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style>
+.wrap{max-width:var(--maxw);margin:0 auto;padding:16px}.pl{display:grid;gap:14px}
+.jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.jb{display:grid;justify-items:center;gap:4px;text-align:center;border-radius:24px;padding:20px 12px;text-decoration:none;color:#151515;background:linear-gradient(160deg,#ffe082,#ffb74d)}.jb:nth-child(2){background:linear-gradient(160deg,#b3e5fc,#81d4fa)}.jb:nth-child(3){background:linear-gradient(160deg,#c8e6c9,#a5d6a7)}.jb:nth-child(4){background:linear-gradient(160deg,#f8bbd0,#f48fb1)}.jb:nth-child(5){background:linear-gradient(160deg,#d1c4e9,#b39ddb)}.jb:nth-child(6){background:linear-gradient(160deg,#ffccbc,#ffab91)}
+.jb .ic{font-size:64px;line-height:1}.jb b{font-size:22px}.jb small{font-size:15px;font-weight:700}
+.stars{font-size:32px;text-align:center;letter-spacing:4px}.stage{display:grid;justify-items:center;gap:16px;background:var(--cell);border-radius:24px;padding:20px;min-height:320px}
+.msg{font-size:clamp(22px,4vw,32px);font-weight:900;text-align:center}.stage .big{font-size:72px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(560px,100%)}.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;width:100%}
+.pick{display:grid;justify-items:center;gap:4px;border:4px solid transparent;border-radius:24px;background:var(--pan);padding:18px 8px;cursor:pointer;font:inherit;color:inherit}.pick span{font-size:72px;line-height:1}.pick b{font-size:22px}.five .pick span{font-size:52px}
+.pick.ok{border-color:var(--grn);background:#d9f2e5}.pick.no{border-color:var(--red);background:#fbe0dd}.pick:disabled{opacity:.75}
+.kb{font:inherit;font-size:20px;font-weight:900;padding:14px 22px;border-radius:18px;border:0;background:var(--pan);color:var(--ink);cursor:pointer}.kb.pri{background:var(--red);color:#fff}
+.xil{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;max-width:640px}.bar{flex:1;border:0;border-radius:14px;display:grid;align-items:end;justify-items:center;padding-bottom:10px;cursor:pointer;color:#fff;font:900 18px Archivo,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .08s}
+.bar.hit{transform:translateY(4px) scale(.97)}.bar.glow{outline:6px solid #fff;box-shadow:0 0 0 10px #151515;animation:zmG 1s infinite}@keyframes zmG{50%{transform:translateY(-6px)}}
+.clap{width:min(260px,70vw);height:min(260px,70vw);border-radius:50%;border:0;background:var(--red);font-size:110px;cursor:pointer;touch-action:manipulation}.clap:disabled{opacity:.5}.clap.hit{transform:scale(.94)}
+.dots{display:flex;gap:10px}.dots .dot{width:18px;height:18px;border-radius:50%;background:var(--line)}
+</style>
+
+<style id="zm-resp">
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Crianças</small><b>Musicalização infantil</b></div>
+  <a href="#">Jogos</a>
+</header>
+<main class="wrap"><section class="card pl" id="pl"></section></main>
+<script src="escola.js"></script>
+<script src="infantil.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enviar gravação — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style>
+.wrap{max-width:var(--maxw);margin:0 auto;padding:16px}.pl{display:grid;gap:14px}
+.form{display:grid;gap:10px;max-width:700px}.form label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.form input,.form select{font:inherit;font-weight:500;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.recbox{display:grid;justify-items:center;gap:8px;background:#1d1d24;color:#fff;border-radius:20px;padding:20px}.recbox .note{color:#c8c8d0;text-align:center}
+.recb{width:96px;height:96px;border-radius:50%;border:5px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer}.recb span{width:62px;height:62px;border-radius:50%;background:var(--red);transition:all .2s}
+.recb.on span{width:38px;height:38px;border-radius:8px;animation:zmPulse 1.2s infinite}@keyframes zmPulse{50%{opacity:.6}}
+.big{font-size:28px;font-weight:900}.wave{width:100%;height:80px}
+#prev audio,.card2 audio{width:100%}#lista{display:grid;gap:10px}
+.card2{display:grid;gap:6px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px}.card2 small{color:var(--mut);font-weight:700}
+.com{display:grid;gap:2px;background:var(--cell);border-radius:10px;padding:8px 10px}.com b{font-size:13px}
+</style>
+
+<style id="zm-resp">
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Professor</small><b>Enviar gravação</b></div>
+  <a href="provas.html">Provas</a>
+</header>
+<main class="wrap"><section class="card pl" id="pl"></section></main>
+<script src="escola.js"></script>
+<script src="gravar.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

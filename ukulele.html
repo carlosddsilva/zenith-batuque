@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de ukulele — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Ukulele</small><b>Escola de ukulele</b></div>
+  <a href="afinador.html#ukulele">Afinador</a>
+  <a href="repertorio.html">Repertório</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+    <div class="its" id="its" style="margin-top:12px"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+const CFG={key:'uk',doInst:'do ukulele',treino:'ukulele',treinoMapa:'bracouk',NF:15,cordas:4,tun:[0,69,64,60,67],braco:'#6b4a2b',timbreMapa:'nylon',
+ timbres:[['nylon','Ukulele'],['aco','Mais brilhante']],
+ intro:{titulo:'Primeiros passos no ukulele',lead:'O ukulele é pequeno, leve e fácil de começar: com 4 acordes de poucos dedos você já acompanha muitas músicas. Ótimo para crianças, jovens e para o louvor em grupos pequenos.',
+  cards:[['Afinação','Sol Dó Mi Lá (G C E A), da 4ª corda para a 1ª. A 4ª corda (Sol) é aguda: é a afinação "reentrante", que dá o som característico.'],['Mão direita','Toque com o indicador: para baixo com a unha, para cima com a ponta do dedo, perto do fim do braço.'],['Primeiros acordes','C (um dedo), Am (um dedo), F (dois dedos) e G (três dedos). Com eles você toca quase tudo em Dó.'],['Postura','Segure o ukulele contra o peito com o antebraço direito; a mão esquerda só apoia o braço.'],['Chuck','Um abafado percussivo com a palma: dá ritmo à batida.'],['Os níveis','Nível 1 e 2: iniciante. Nível 3: intermediário.']],
+  botoes:[['#a-c-am','Primeiros acordes'],['#b-ilha','Batida principal'],['afinador.html#ukulele','Afinar'],['#mapa','Mapa do braço']]}};
+/* acordes: casas das cordas 4 3 2 1 (Sol Dó Mi Lá) */
+const SH={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G:[0,2,3,2],G7:[0,2,1,2],Em:[0,4,3,2],Dm:[2,2,1,0],D:[2,2,2,0],A:[2,1,0,0],E7:[1,2,0,2],A7:[0,1,0,0],C7:[0,0,0,1]};
+
+const rep=(s,n)=>Array(n).fill(s.trim()).join(' ');
+const ch=n=>SH[n].map((f,i)=>(4-i)+'/'+f).join('+');
+const mute='4/x+3/x+2/x+1/x';
+const cimo=n=>SH[n].slice(1).map((f,i)=>(3-i)+'/'+f).join('+');
+const esc=(notes,d='e')=>{const t=notes.concat(notes.slice(0,-1).reverse());while(t.length%8)t.push(null);const o=[];for(let i=0;i<t.length;i+=8)o.push(t.slice(i,i+8).map((n,k)=>n?d+':'+n+(k%2?'@m':'@i'):d+':r').join(' '));return o.join(' | ')};
+
+const ilha=n=>`ed:${ch(n)} ed:${ch(n)} eu:${ch(n)} e:r eu:${ch(n)} ed:${ch(n)} eu:${ch(n)} e:r`;
+const chuck=n=>`ed:${ch(n)} eu:${ch(n)} ed:${mute} eu:${ch(n)} ed:${ch(n)} eu:${ch(n)} ed:${mute} eu:${ch(n)}`;
+const ITEMS=[
+ {cat:'acordes',id:'a-c-am',nome:'Primeiros acordes: C e Am',nivel:1,bpm:60,timbre:'nylon',desc:'C usa um dedo só (1ª corda, casa 3) e Am também (4ª corda, casa 2). Os dois acordes mais fáceis do ukulele.',dicas:['Toque cada corda separada para ver se todas soam.','Dedo curvo, na ponta, para não abafar as outras cordas.'],tab:['C','Am','C','Am'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-f-g',nome:'F e G',nivel:1,bpm:60,timbre:'nylon',desc:'F com dois dedos e G com três, em triângulo. Agora você tem C, Am, F e G: os quatro acordes do louvor em Dó.',dicas:['No G, os dedos formam um triângulo nas casas 2 e 3.','Treine F → G → C devagar.'],tab:['F','G','C','C'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-quatro',nome:'C – G – Am – F',nivel:2,bpm:66,timbre:'nylon',desc:'A progressão I – V – vi – IV em Dó, que serve para centenas de músicas.',dicas:['Faça a troca no último tempo do compasso.','Mantenha o ritmo mesmo se o acorde não sair perfeito.'],tab:['C','G','Am','F'].map(n=>rep(`ed:${ch(n)} eu:${ch(n)}`,4)).join(' | ')},
+ {cat:'acordes',id:'a-mais',nome:'Mais acordes: Dm, Em, G7, A7 e E7',nivel:3,bpm:60,timbre:'nylon',desc:'Acordes para tons de Dó, Ré e Lá, e para as sétimas que levam ao próximo acorde.',dicas:['G7 leva para C; A7 leva para Dm; E7 leva para Am.','Treine cada par: G7→C, A7→Dm, E7→Am.'],tab:['G7','C','A7','Dm','E7','Am','Em','G'].map(n=>rep('hd:'+ch(n),2)).join(' | ')},
+ {cat:'batidas',id:'b-baixo',nome:'Para baixo e para cima',nivel:1,bpm:66,meta:100,timbre:'nylon',desc:'Colcheias: ↓ no tempo e ↑ no "e". A mão não para.',dicas:['Para baixo com a unha do indicador, para cima com a ponta.','Conte 1 e 2 e 3 e 4 e.'],tab:['C','Am','F','G'].map(n=>rep(`ed:${ch(n)} eu:${ch(n)}`,4)).join(' | ')},
+ {cat:'batidas',id:'b-ilha',nome:'Batida principal do ukulele',nivel:2,bpm:70,meta:100,timbre:'nylon',desc:'↓ ↓ ↑ – ↑ ↓ ↑ –: a batida mais famosa do ukulele, usada em pop, louvor e músicas alegres.',dicas:['Nas pausas a mão passa sem tocar.','Fale "baixo, baixo, cima, cima, baixo, cima".'],tab:['C','G','Am','F'].map(ilha).join(' | ')},
+ {cat:'batidas',id:'b-chuck',nome:'Batida com chuck',nivel:3,bpm:76,meta:100,timbre:'nylon',desc:'O chuck (×) é um abafado com a lateral da mão, no 2 e no 4. Fica parecido com a caixa da bateria.',dicas:['Para o chuck, a palma bate nas cordas enquanto o dedo toca.','Comece devagar até o chuck sair limpo.'],tab:['C','G','Am','F'].map(chuck).join(' | ')},
+ {cat:'batidas',id:'b-valsa',nome:'Valsa / hino 3/4',nivel:2,bpm:84,meta:110,timbre:'nylon',desc:'Uma batida mais forte no 1 e duas leves no 2 e no 3. Para hinos em 3/4.',dicas:['O tempo 1 é forte.','Conte "1 2 3".'],tab:['C','F','G7','C'].map(n=>`qd:${ch(n)} qd:${cimo(n)} qu:${cimo(n)}`).join(' | ')},
+ {cat:'melodia',id:'m-escala',nome:'Escala de Dó maior',nivel:2,bpm:60,meta:110,timbre:'nylon',desc:'Dó Ré Mi Fá Sol Lá Si Dó, começando na 3ª corda solta.',dicas:['Use os dedos 1, 2 e 3 nas casas 1, 2 e 3.','Fale o nome das notas.'],tab:esc(['3/0','3/2','2/0','2/1','2/3','1/0','1/2','1/3'])},
+ {cat:'melodia',id:'m-brilha',nome:'Brilha, brilha, estrelinha',nivel:1,bpm:80,meta:110,timbre:'nylon',desc:'A melodia em Dó maior, nas cordas 3, 2 e 1.',dicas:['Uma nota por tempo.','A última nota de cada frase dura dois tempos.'],tab:'q:3/0 q:3/0 q:2/3 q:2/3 | q:1/0 q:1/0 h:2/3 | q:2/1 q:2/1 q:2/0 q:2/0 | q:3/2 q:3/2 h:3/0'},
+ {cat:'exerc',id:'x-trocas',nome:'Troca rápida: C – Am – F – G',nivel:2,bpm:70,meta:130,timbre:'nylon',desc:'Um acorde por tempo. Treina as trocas, que são o mais difícil no começo.',dicas:['Olhe o próximo acorde antes de chegar nele.','Suba 4 BPM quando acertar 3 vezes.'],tab:['C','Am','F','G'].map(n=>'qd:'+ch(n)).join(' ')+' | '+['C','Am','F','G'].map(n=>'qd:'+ch(n)).join(' ')},
+ {cat:'exerc',id:'x-dedilhado',nome:'Dedilhado simples',nivel:3,bpm:66,meta:100,timbre:'nylon',desc:'Polegar na 4ª corda e indicador, médio e anelar nas cordas 3, 2 e 1. Som delicado para momentos calmos.',dicas:['O polegar toca a 4ª corda; i m a tocam 3, 2, 1.','Deixe as notas soarem juntas.'],tab:['C','Am','F','G'].map(n=>{const s=SH[n];return `e:4/${s[0]}@P e:3/${s[1]}@i e:2/${s[2]}@m e:1/${s[3]}@a e:2/${s[2]}@m e:3/${s[1]}@i e:4/${s[0]}@P e:1/${s[3]}@a`}).join(' | ')}];
+const CATS=[['intro','Primeiros passos'],['acordes','Acordes'],['batidas','Batidas'],['melodia','Melodias e escalas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
+</script>
+<script src="cordas.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

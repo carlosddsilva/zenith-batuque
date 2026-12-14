@@ -15,6 +15,12 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `/afinador.html` | Afinador, encontre a nota e precisão rítmica pelo microfone |
 | `/ouvido.html` | Percepção musical e leitura de partitura |
 | `/violao-escola.html` | Escola de violão: acordes, batidas, dedilhado, melodias, exercícios, mapa do braço |
+| `/provas.html` | Provas por nível (teoria automática + prática aprovada pelo professor) e certificados |
+| `/gravar.html` | Gravar e enviar ao professor, ver comentários |
+| `/teoria.html` | Teoria musical em 14 lições com testes |
+| `/infantil.html` | Musicalização infantil: 6 jogos |
+| `/ministerio.html` | Ministério de louvor: papéis, sinais, dinâmica, ensaio, transições, checklists |
+| `/cavaquinho.html` `/ukulele.html` `/flauta.html` | Escolas de cavaquinho, ukulele e flauta doce |
 | `/teclado-escola.html` | Escola de teclado: fundamentos, acordes e inversões, levadas (hino, valsa, marcha, balada, arpejo, pop, gospel), louvor, escalas, melodias, exercícios, leitura em clave de sol e fá, mapa de acordes |
 | `/canto.html` | Escola de canto com microfone: aquecimento guiado, cante a nota, intervalos, escalas, segunda voz, extensão vocal, saúde e respiração |
 | `/repertorio.html` | Repertório da igreja: cifras com troca de tom, listas do culto/ensaio, modo apresentação (professores editam) |

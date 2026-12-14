@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de cavaquinho — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Cavaquinho</small><b>Escola de cavaquinho</b></div>
+  <a href="afinador.html#cavaco">Afinador</a>
+  <a href="repertorio.html">Repertório</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+    <div class="its" id="its" style="margin-top:12px"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+const CFG={key:'cv',doInst:'do cavaquinho',treino:'cavaquinho',treinoMapa:'bracocv',NF:17,cordas:4,tun:[0,74,71,67,62],braco:'#3a2416',timbreMapa:'aco',
+ timbres:[['aco','Cavaquinho (aço)'],['nylon','Mais suave']],
+ intro:{titulo:'Primeiros passos no cavaquinho',lead:'O cavaquinho é o coração rítmico do samba, do pagode e do choro, e fica lindo no louvor. Aqui você aprende os acordes, o "centro" (a batida do samba) e as primeiras melodias, com o braço animado.',
+  cards:[['Afinação','Ré Sol Si Ré (D G B D), da 4ª corda para a 1ª. Tocando as cordas soltas, já sai um acorde de Sol maior.'],['Palheta','Segure a palheta entre o polegar e o indicador, com a ponta para fora. O movimento vem do pulso, não do braço.'],['Centro','É a batida do cavaquinho no samba: semicolcheias para baixo e para cima, sem parar a mão, com acentos e abafados.'],['Mão esquerda','Dedos curvos, na ponta, logo atrás do traste. O braço é curto: os acordes ficam bem juntinhos.'],['Compasso 2/4','O samba é contado em 2: "1 e 2 e". Cada tempo tem 4 semicolcheias.'],['Os níveis','Nível 1 e 2: iniciante. Nível 3: intermediário. Nível 4: avançado.']],
+  botoes:[['#a-gd','Primeiros acordes'],['#b-centro1','Batida de samba'],['afinador.html#cavaco','Afinar'],['#mapa','Mapa do braço']]}};
+/* acordes: casas das cordas 4 3 2 1 (Ré Sol Si Ré) */
+const SH={G:[0,0,0,0],D:[0,2,3,4],A7:[2,0,2,2],Em:[2,0,0,2],C:[2,0,1,2],D7:[0,2,1,4],Am:[2,2,1,2],E7:[2,1,0,0],A:[2,2,2,2],B7:[1,2,0,4],F:[3,2,1,3],Bm:[4,4,3,4],G7:[0,0,0,3],Dm:[0,2,3,3]};
+
+const rep=(s,n)=>Array(n).fill(s.trim()).join(' ');
+const ch=n=>SH[n].map((f,i)=>(4-i)+'/'+f).join('+');
+const mute='4/x+3/x+2/x+1/x';
+const cimo=n=>SH[n].slice(1).map((f,i)=>(3-i)+'/'+f).join('+');
+const esc=(notes,d='e')=>{const t=notes.concat(notes.slice(0,-1).reverse());while(t.length%8)t.push(null);const o=[];for(let i=0;i<t.length;i+=8)o.push(t.slice(i,i+8).map((n,k)=>n?d+':'+n+(k%2?'@m':'@i'):d+':r').join(' '));return o.join(' | ')};
+
+const centro=n=>`sd:${ch(n)} su:${ch(n)} sd:${ch(n)} su:${ch(n)} sd:${ch(n)} su:${ch(n)} sd:${ch(n)} su:${ch(n)}`;
+const centro2=n=>`sd:${ch(n)} su:${mute} sd:${ch(n)} su:${ch(n)} sd:${mute} su:${ch(n)} sd:${ch(n)} su:${mute}`;
+const pagode=n=>`sd:${mute} su:${ch(n)} sd:${ch(n)} su:${mute} sd:${ch(n)} su:${mute} sd:${ch(n)} su:${ch(n)}`;
+const ITEMS=[
+ {cat:'acordes',id:'a-gd',nome:'Primeiros acordes: G e D',nivel:1,bpm:60,timbre:'aco',desc:'G são as quatro cordas soltas. D usa três dedos (casas 2, 3 e 4). Com G e D você já acompanha muitas músicas.',dicas:['Toque cada corda separada para ver se todas soam.','Na troca, levante todos os dedos juntos.'],tab:['G','D','G','D'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-a7',nome:'G, D e A7',nivel:1,bpm:60,timbre:'aco',desc:'O A7 completa o trio do tom de Ré: D – A7 – D. Muito usado no samba e nos corinhos.',dicas:['No A7, a 3ª corda (Sol) fica solta.','D → A7 → D: o A7 "pede" para voltar ao D.'],tab:['D','A7','D','A7','G','D','A7','D'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-menores',nome:'Acordes menores: Em, Am e Bm',nivel:2,bpm:60,timbre:'aco',desc:'Em com dois dedos, Am com quatro, e Bm com pestana na casa 4. Som mais suave.',dicas:['No Bm, o dedo 1 deita sobre as cordas na casa 3 e os outros fazem a casa 4.','Treine Em → Am → Bm devagar.'],tab:['Em','Am','Bm','Em'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-cf',nome:'C, F e G7 (tom de Dó)',nivel:2,bpm:60,timbre:'aco',desc:'Os acordes do tom de Dó no cavaquinho: C – F – G7 – C.',dicas:['O G7 é o G com a 1ª corda na casa 3.','Repare como C e F têm desenhos parecidos.'],tab:['C','F','G7','C'].map(n=>rep('qd:'+ch(n),4)).join(' | ')},
+ {cat:'acordes',id:'a-campo',nome:'Progressão do louvor em Ré: D – Bm – G – A',nivel:3,bpm:66,timbre:'aco',desc:'I – vi – IV – V em Ré, com batida de colcheias. Serve para muitas músicas de louvor.',dicas:['Mantenha a mão direita sempre em movimento.','Use o metrônomo e suba aos poucos.'],tab:['D','Bm','G','A'].map(n=>rep(`ed:${ch(n)} eu:${cimo(n)}`,4)).join(' | ')},
+ {cat:'batidas',id:'b-centro1',nome:'Centro de samba básico',nivel:1,bpm:60,meta:100,timbre:'aco',desc:'Semicolcheias: ↓ ↑ ↓ ↑ em cada tempo, sem parar a mão. É a base de toda batida de samba (compasso 2/4).',dicas:['Conte "1 e a 2 e a".','A mão é um pêndulo: para baixo e para cima, sempre.'],tab:['D','A7','D','A7'].map(centro).join(' | ')},
+ {cat:'batidas',id:'b-centro2',nome:'Centro com abafado',nivel:2,bpm:60,meta:96,timbre:'aco',desc:'Agora com abafados (×): a mão esquerda alivia a pressão e a palheta faz um "tchic" sem nota. É o que dá o balanço do samba.',dicas:['Para abafar, não tire os dedos: só alivie a pressão.','Os abafados caem sempre nos mesmos lugares: memorize o desenho.'],tab:['D','A7','D','A7','G','D','A7','D'].map(centro2).join(' | ')},
+ {cat:'batidas',id:'b-pagode',nome:'Levada de pagode',nivel:3,bpm:70,meta:96,timbre:'aco',desc:'O pagode começa com um abafado e acentua o contratempo. Muito usado também em louvores com pegada brasileira.',dicas:['O primeiro toque é abafado: "tchic".','Acentue os toques depois dos abafados.'],tab:['D','Bm','Em','A7'].map(pagode).join(' | ')},
+ {cat:'batidas',id:'b-louvor',nome:'Batida de louvor (4/4)',nivel:2,bpm:72,meta:100,timbre:'aco',desc:'↓ – ↓ ↑ – ↑ ↓ ↑: a mesma batida do violão no louvor, no cavaquinho.',dicas:['Nas pausas a mão passa sem tocar.','Acentue o 2 e o 4.'],tab:['G','D','Em','C'].map(n=>`ed:${ch(n)} e:r ed:${ch(n)} eu:${cimo(n)} e:r eu:${cimo(n)} ed:${ch(n)} eu:${cimo(n)}`).join(' | ')},
+ {cat:'batidas',id:'b-marcha',nome:'Marchinha (2/4)',nivel:2,bpm:90,meta:120,timbre:'aco',desc:'↓ ↓ ↑ em cada tempo: a levada alegre das marchinhas e dos corinhos de festa.',dicas:['O primeiro toque de cada tempo é o mais forte.','Mantenha o braço relaxado.'],tab:['G','D7','D7','G'].map(n=>`ed:${ch(n)} sd:${ch(n)} su:${cimo(n)} ed:${ch(n)} sd:${ch(n)} su:${cimo(n)}`).join(' | ')},
+ {cat:'melodia',id:'m-escala',nome:'Escala de Ré maior',nivel:2,bpm:60,meta:110,timbre:'aco',desc:'Ré Mi Fá♯ Sol Lá Si Dó♯ Ré, começando na 4ª corda solta. Use palhetada alternada.',dicas:['Palheta: para baixo, para cima, sempre alternando.','Fale o nome das notas enquanto toca.'],tab:esc(['4/0','4/2','4/4','3/0','3/2','2/0','2/2','2/3'])},
+ {cat:'melodia',id:'m-brilha',nome:'Brilha, brilha, estrelinha',nivel:1,bpm:80,meta:110,timbre:'aco',desc:'A melodia tradicional em Sol maior, usando as cordas 3, 2 e 1.',dicas:['Comece devagar.','Uma nota por tempo; a última de cada frase dura dois tempos.'],tab:'q:3/0 q:3/0 q:1/0 q:1/0 | q:1/2 q:1/2 h:1/0 | q:2/1 q:2/1 q:2/0 q:2/0 | q:3/2 q:3/2 h:3/0'},
+ {cat:'exerc',id:'x-trocas',nome:'Troca rápida de acordes',nivel:2,bpm:70,meta:130,timbre:'aco',desc:'D – A7 – G – D, um acorde por tempo. Treina a mão esquerda para as trocas do samba, que são rápidas.',dicas:['Olhe o próximo acorde antes de chegar nele.','Quando acertar 3 vezes seguidas, suba 4 BPM.'],tab:rep(['D','A7','G','D'].map(n=>'qd:'+ch(n)).join(' '),1)+' | '+['D','A7','G','D'].map(n=>'qd:'+ch(n)).join(' ')},
+ {cat:'exerc',id:'x-palheta',nome:'Palhetada alternada',nivel:1,bpm:60,meta:120,timbre:'aco',desc:'Colcheias na mesma corda, alternando para baixo e para cima, em cada corda solta. Base para solos e centro.',dicas:['Movimento pequeno: a palheta passa só um pouco da corda.','Mesmo volume para baixo e para cima.'],tab:[4,3,2,1].map(s=>rep('e:'+s+'/0',8)).join(' | ')}];
+const CATS=[['intro','Primeiros passos'],['acordes','Acordes'],['batidas','Batidas'],['melodia','Melodias e escalas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
+</script>
+<script src="cordas.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

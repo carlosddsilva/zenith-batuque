@@ -104,7 +104,7 @@ function newSession(req, res, u) {
 const BKDIR = path.join(DATA, 'backups');
 fs.mkdirSync(BKDIR, { recursive: true });
 const KEEP = 30;
-function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config, midia: db.midia, turmas: db.turmas, musicas: db.musicas, listas: db.listas }; }
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config, midia: db.midia, turmas: db.turmas, musicas: db.musicas, listas: db.listas, gravacoes: db.gravacoes, aulas: db.aulas, avisos: db.avisos }; }
 function writeBackup(motivo) {
   const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
   const name = 'backup-' + stamp + '-' + motivo + '.json';
@@ -150,7 +150,7 @@ function restoreUsers(arr, modo, extra) {
     db.users = arr.map(pick); add = db.users.length;
     const ids = new Set(db.users.map(u => u.id));
     db.sessions = db.sessions.filter(x => ids.has(x.uid));
-    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; if (extra.midia && Array.isArray(extra.midia.colecoes)) db.midia = extra.midia; if (Array.isArray(extra.turmas)) db.turmas = extra.turmas.filter(t => t && t.id); if (Array.isArray(extra.musicas)) db.musicas = extra.musicas.filter(t => t && t.id); if (Array.isArray(extra.listas)) db.listas = extra.listas.filter(t => t && t.id); }
+    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; if (extra.midia && Array.isArray(extra.midia.colecoes)) db.midia = extra.midia; if (Array.isArray(extra.turmas)) db.turmas = extra.turmas.filter(t => t && t.id); if (Array.isArray(extra.musicas)) db.musicas = extra.musicas.filter(t => t && t.id); if (Array.isArray(extra.listas)) db.listas = extra.listas.filter(t => t && t.id); for (const k of ['gravacoes', 'aulas', 'avisos']) if (Array.isArray(extra[k])) db[k] = extra[k].filter(t => t && t.id); }
   }
   save(); flushSync();
   return add;
@@ -158,13 +158,13 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'contrabaixo', 'teclado', 'canto', 'repertorio', 'banda', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'contrabaixo', 'teclado', 'canto', 'repertorio', 'banda', 'teoria', 'infantil', 'ministerio', 'cavaquinho', 'ukulele', 'flauta', 'provas', 'gravar', 'outros'];
 
 /* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
 let TRILHAS = [];
 function loadTrilhas() { try { TRILHAS = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'trilhas.json'), 'utf8')).trilhas.map(t => ({ id: t.id, nome: t.nome, instrumento: t.instrumento, licoes: t.licoes.map(l => l.id) })); } catch (e) { TRILHAS = []; } }
 loadTrilhas();
-const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria', contrabaixo: 'Exercícios de contrabaixo', teclado: 'Exercícios de teclado', leiturat: 'Leitura no teclado', canto: 'Exercícios de canto', cantoint: 'Intervalos cantados', banda: 'Tocar com a banda virtual', bracob: 'Notas no braço (contrabaixo)' };
+const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria', contrabaixo: 'Exercícios de contrabaixo', teclado: 'Exercícios de teclado', leiturat: 'Leitura no teclado', canto: 'Exercícios de canto', cantoint: 'Intervalos cantados', banda: 'Tocar com a banda virtual', teoria: 'Teoria musical', infantil: 'Musicalização infantil', ministerio: 'Ministério de louvor', cavaquinho: 'Exercícios de cavaquinho', bracocv: 'Notas no braço (cavaquinho)', ukulele: 'Exercícios de ukulele', bracouk: 'Notas no braço (ukulele)', flauta: 'Flauta doce', bracob: 'Notas no braço (contrabaixo)' };
 function ativ(uid) { const a = db.atividades[uid] = db.atividades[uid] || {}; a.licoes = a.licoes || {}; a.treinos = a.treinos || {}; a.certificados = a.certificados || {}; return a; }
 function trilhaResumo(uid) {
   const a = db.atividades[uid] || {}, L = a.licoes || {};
@@ -295,7 +295,10 @@ const MODULOS = {
   bateria: { nome: 'Bateria', paginas: ['/bateria-escola.html'], trilhas: ['bateria-iniciante'], inst: ['Bateria'] },
   teclado: { nome: 'Teclado', paginas: ['/teclado-escola.html'], trilhas: ['teclado-iniciante'], inst: ['Teclado', 'Piano'] },
   contrabaixo: { nome: 'Contrabaixo', paginas: ['/contrabaixo.html'], trilhas: ['contrabaixo-iniciante'], inst: ['Contrabaixo', 'Baixo'] },
-  canto: { nome: 'Canto', paginas: ['/canto.html'], trilhas: [], inst: ['Canto', 'Voz'] }
+  canto: { nome: 'Canto', paginas: ['/canto.html'], trilhas: [], inst: ['Canto', 'Voz'] },
+  cavaquinho: { nome: 'Cavaquinho', paginas: ['/cavaquinho.html'], trilhas: [], inst: ['Cavaquinho'] },
+  ukulele: { nome: 'Ukulele', paginas: ['/ukulele.html'], trilhas: [], inst: ['Ukulele'] },
+  flauta: { nome: 'Flauta doce', paginas: ['/flauta.html'], trilhas: [], inst: ['Flauta', 'Flauta doce'] }
 };
 const turmasDoAluno = uid => db.turmas.filter(t => (t.alunos || []).includes(uid));
 function modsOf(u) {
@@ -319,7 +322,7 @@ function cleanTurma(b, old = {}, u) {
   if (!mods.includes(inst)) mods.unshift(inst);
   return { id: old.id || crypto.randomUUID(), nome: clean(b.nome ?? old.nome, 80), instrumento: inst, modulos: mods, horario: clean(b.horario ?? old.horario ?? '', 120), desc: clean(b.desc ?? old.desc ?? '', 500),
     professor: u.papel === 'admin' ? (db.users.some(z => z.id === b.professor && z.papel !== 'aluno') ? b.professor : (old.professor || u.id)) : (old.professor || u.id),
-    alunos: old.alunos || [], criada: old.criada || new Date().toISOString() };
+    alunos: old.alunos || [], placar: b.placar === undefined ? !!old.placar : !!b.placar, criada: old.criada || new Date().toISOString() };
 }
 const bloqueioHtml = () => '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Módulo não liberado</title><style>body{font:17px/1.5 system-ui,sans-serif;background:#f5f4f0;color:#151515;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}div{background:#fff;border-radius:20px;padding:28px;max-width:440px;text-align:center}a{display:inline-block;margin-top:14px;background:#e23b2e;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:800}</style></head><body><div><h1>Este módulo não faz parte das suas turmas</h1><p>Fale com o seu professor se você precisa estudar este instrumento.</p><a href="/">Voltar ao início</a></div></body></html>';
 
@@ -424,6 +427,7 @@ async function api(req, res, p, u) {
   }
   // ---- logado ----
   if (!u) return send(res, 401, { erro: 'Faça login.' });
+  { const r = await EXT.api(req, res, p, m, u); if (r !== false) return; }
   if (p === '/api/me' && m === 'GET') return send(res, 200, { nome: u.nome, login: u.login, papel: u.papel, trocarSenha: !!u.trocarSenha, validade: u.validade || '', modulos: modsOf(u), bloqueios: bloqueios(u), instrumentos: u.instrumentos || [],
     turmas: (u.papel === 'aluno' ? turmasDoAluno(u.id) : isProf(u) ? profTurmas(u) : []).map(t => { const pr = db.users.find(z => z.id === t.professor); return { id: t.id, nome: t.nome, instrumento: t.instrumento, horario: t.horario || '', professor: pr ? pr.nome : '' }; }) });
   if (p === '/api/senha' && m === 'POST') {
@@ -661,7 +665,7 @@ async function api(req, res, p, u) {
     if (isProf(u)) { const sc = profAlunos(u); if (b.alvo === 'todos' || b.alvo === undefined) b.alvo = []; if (Array.isArray(b.alvo)) b.alvo = b.alvo.filter(id => sc.has(id)); b.turmas = (b.turmas || []).filter(id => profTurmas(u).some(t => t.id === id)); if (!b.alvo.length && !b.turmas.length) return send(res, 400, { erro: 'Escolha uma turma ou alunos seus.' }); }
     const t = cleanTask({ ...b, por: u.nome, autor: u.id });
     if (!t.titulo) return send(res, 400, { erro: 'Dê um título para a tarefa.' });
-    db.tasks.push(t); save(); return send(res, 200, t);
+    db.tasks.push(t); save(); EXT.push(taskAlvo(t), { title: 'Nova tarefa', body: t.titulo + (t.prazo ? ' · até ' + t.prazo.split('-').reverse().join('/') : ''), url: '/' }); return send(res, 200, t);
   }
   const ta = /^\/api\/admin\/tarefas\/([\w-]+)$/.exec(p);
   if (ta) {
@@ -723,7 +727,7 @@ async function api(req, res, p, u) {
       if (u.papel !== 'admin') return send(res, 403, { erro: 'Somente o administrador pode excluir cadastros.' });
       if (a.id === u.id) return send(res, 400, { erro: 'Você não pode excluir o próprio cadastro.' });
       if (a.papel === 'admin' && admins().length === 1) return send(res, 400, { erro: 'Precisa existir pelo menos um administrador.' });
-      db.users = db.users.filter(z => z !== a); delete db.progress[a.id]; delete db.practice[a.id]; delete db.atividades[a.id]; for (const D of Object.values(db.taskDone)) delete D[a.id]; for (const t of db.turmas) { t.alunos = (t.alunos || []).filter(id => id !== a.id); if (t.professor === a.id) t.professor = ''; } killSessions(a.id); save();
+      db.users = db.users.filter(z => z !== a); delete db.progress[a.id]; delete db.practice[a.id]; delete db.atividades[a.id]; for (const D of Object.values(db.taskDone)) delete D[a.id]; for (const t of db.turmas) { t.alunos = (t.alunos || []).filter(id => id !== a.id); if (t.professor === a.id) t.professor = ''; } delete db.push[a.id]; db.gravacoes = db.gravacoes.filter(g => g.uid !== a.id); killSessions(a.id); save();
       return send(res, 200, { ok: true });
     }
   }
@@ -777,6 +781,7 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, 500, { erro: 'Erro interno.' });
   }
 });
+const EXT = require('./ext.js')({ db, save, send, readJson, clean, isProf, profAlunos, profTurmas, DATA, today, daysAgo, streak, tasksFor, trilhaResumo, taskAlvo, sha, marca });
 server.requestTimeout = 0; server.headersTimeout = 120000;
 server.listen(PORT, () => { console.log('Zenith Music ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
 setInterval(() => { try { dailyBackup(); } catch (e) { console.error(e); } }, 3600e3);

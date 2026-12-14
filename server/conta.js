@@ -72,7 +72,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   loadTasks();
 
   /* ---- tempo de estudo: conta enquanto a página está aberta e o aluno está tocando ou mexendo ---- */
-  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':/biblioteca/.test(path)?'biblioteca':/violao-ritmos|violao-escola/.test(path)?'violao':/guitarra/.test(path)?'guitarra':/bateria-escola/.test(path)?'bateria':/contrabaixo/.test(path)?'contrabaixo':/teclado-escola/.test(path)?'teclado':/canto/.test(path)?'canto':/repertorio/.test(path)?'repertorio':/banda/.test(path)?'banda':'ritmos';
+  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':/biblioteca/.test(path)?'biblioteca':/violao-ritmos|violao-escola/.test(path)?'violao':/guitarra/.test(path)?'guitarra':/bateria-escola/.test(path)?'bateria':/contrabaixo/.test(path)?'contrabaixo':/teclado-escola/.test(path)?'teclado':/canto/.test(path)?'canto':/repertorio/.test(path)?'repertorio':/banda/.test(path)?'banda':/teoria/.test(path)?'teoria':/infantil/.test(path)?'infantil':/ministerio/.test(path)?'ministerio':/cavaquinho/.test(path)?'cavaquinho':/ukulele/.test(path)?'ukulele':/flauta/.test(path)?'flauta':/provas/.test(path)?'provas':/gravar/.test(path)?'gravar':'ritmos';
   let acc=0,last=Date.now(),act=Date.now();
   for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>act=Date.now(),{passive:true});
   setInterval(()=>{
@@ -90,11 +90,16 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   /* ---- meu progresso: meta da semana, trilhas, certificados e treinos ---- */
   const pd=document.createElement('dialog');pd.className='zm-d';pd.innerHTML='<div class="zm-in"><h2>Meu progresso</h2><div id="zmP"></div><button class="zm-close">Fechar</button></div>';
   document.body.append(pd);pd.querySelector('.zm-close').addEventListener('click',()=>pd.close());
-  const css2=document.createElement('style');css2.textContent=`.zm-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.zm-k div{background:#f5f4f0;border-radius:12px;padding:8px 10px}.zm-k small{display:block;color:#66655f;font-size:12px;font-weight:700}.zm-k b{font-size:22px;font-weight:900}
+  const css2=document.createElement('style');css2.textContent=`.zm-ac{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.zm-ac a,.zm-ac button{flex:1 1 150px;text-align:center;background:#151515;color:#fff;border:0;border-radius:12px;padding:10px;font:700 14px Archivo,sans-serif;text-decoration:none;cursor:pointer}.zm-ac button:disabled{opacity:.6}
+.zm-md{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.zm-md div{display:grid;justify-items:center;text-align:center;gap:2px;background:#f5f4f0;border-radius:12px;padding:8px 4px;opacity:.38;filter:grayscale(1)}.zm-md div.on{opacity:1;filter:none;background:#fff4d6}.zm-md span{font-size:24px}.zm-md b{font-size:12px}.zm-md small{font-size:10px;color:#66655f}
+.zm-av{background:#fff4d6;border-radius:10px;padding:8px 10px;font-size:14px;display:grid;gap:2px;margin:4px 0}.zm-av b{font-size:12px;color:#66655f}.zm-eu{font-weight:800;background:#fff4d6}
+.zm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffcf33;margin-left:5px;vertical-align:middle}
+.zm-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(520px,calc(100% - 24px));background:#151515;color:#fff;border-radius:16px;padding:12px 44px 12px 14px;display:grid;gap:2px;box-shadow:0 8px 30px rgba(0,0,0,.35);font:500 15px Archivo,sans-serif}.zm-toast b{color:#ffcf33;font-size:13px}.zm-toast button{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer}
+.zm-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.zm-k div{background:#f5f4f0;border-radius:12px;padding:8px 10px}.zm-k small{display:block;color:#66655f;font-size:12px;font-weight:700}.zm-k b{font-size:22px;font-weight:900}
 .zm-pb{height:12px;background:#ecebe5;border-radius:6px;overflow:hidden}.zm-pb i{display:block;height:100%;background:#1f9d6b}
 .zm-h{font-size:15px;font-weight:800;margin:4px 0 0}.zm-li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid #eee;padding:6px 0}.zm-li a{color:#151515;font-weight:800}`;document.head.append(css2);
   const fm=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
-  const TN={afinador:'Afinador',notas:'Encontre a nota',ritmo:'Precisão rítmica',intervalos:'Intervalos',acordes:'Tipos de acorde',graus:'Graus da escala',melodia:'Repita a melodia',leitura:'Leitura de notas',leiturarit:'Leitura rítmica',guitarra:'Exercícios de guitarra',braco:'Notas no braço (guitarra)',violao:'Exercícios de violão',bracov:'Notas no braço (violão)',bateria:'Exercícios de bateria',leiturabat:'Leitura de bateria',contrabaixo:'Exercícios de contrabaixo',teclado:'Exercícios de teclado',leiturat:'Leitura no teclado',canto:'Exercícios de canto',cantoint:'Intervalos cantados',banda:'Tocar com a banda virtual',bracob:'Notas no braço (contrabaixo)'};
+  const TN={afinador:'Afinador',notas:'Encontre a nota',ritmo:'Precisão rítmica',intervalos:'Intervalos',acordes:'Tipos de acorde',graus:'Graus da escala',melodia:'Repita a melodia',leitura:'Leitura de notas',leiturarit:'Leitura rítmica',guitarra:'Exercícios de guitarra',braco:'Notas no braço (guitarra)',violao:'Exercícios de violão',bracov:'Notas no braço (violão)',bateria:'Exercícios de bateria',leiturabat:'Leitura de bateria',contrabaixo:'Exercícios de contrabaixo',teclado:'Exercícios de teclado',leiturat:'Leitura no teclado',canto:'Exercícios de canto',cantoint:'Intervalos cantados',banda:'Tocar com a banda virtual',teoria:'Teoria musical',infantil:'Musicalização infantil',ministerio:'Ministério de louvor',cavaquinho:'Exercícios de cavaquinho',bracocv:'Notas no braço (cavaquinho)',ukulele:'Exercícios de ukulele',bracouk:'Notas no braço (ukulele)',flauta:'Flauta doce',bracob:'Notas no braço (contrabaixo)'};
   nm.addEventListener('click',async()=>{
     const box=pd.querySelector('#zmP');box.innerHTML='<p class="zm-empty">Carregando…</p>';pd.showModal();
     let a;try{const r=await fetch('/api/atividades');a=await r.json()}catch(e){box.innerHTML='<p class="zm-empty">Sem conexão agora.</p>';return}
@@ -109,7 +114,30 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
     if(!tr.length)h+='<div style="font-size:14px;color:#66655f">Faça um treino no Afinador ou na Percepção para ver seus resultados aqui.</div>';
     for(const [k,v] of tr)h+=`<div class="zm-li"><span>${TN[k]||k}</span><span>melhor ${v.melhor} · último ${v.ultimo} · ${v.vezes}x</span></div>`;
     box.innerHTML=h;
+    /* atalhos, agenda, medalhas e placar */
+    const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),dt=d=>d.split('-').reverse().join('/');
+    const top=document.createElement('div');top.className='zm-ac';top.innerHTML='<a href="/provas.html">🏅 Provas e certificados</a><a href="/gravar.html">🎙️ Enviar gravação</a><button type="button" id="zmPush">🔔 Avisos no celular</button>';box.prepend(top);pushBtn(top.querySelector('#zmPush'));
+    try{const [c,g]=await Promise.all([fetch('/api/conquistas').then(r=>r.json()),fetch('/api/agenda').then(r=>r.json())]);let x='';
+      if(g.proximas.length||g.avisos.length||g.frequencia.length){x+='<div class="zm-h">Agenda da turma</div>';for(const a2 of g.proximas.slice(0,4))x+=`<div class="zm-li"><span>${dt(a2.data)}${a2.hora?' '+E(a2.hora):''} · ${E(a2.turma)}</span><span>${E(a2.tema||'Aula')}</span></div>`;
+        for(const f of g.frequencia)if(f.total)x+=`<div class="zm-li"><span>Frequência — ${E(f.turma)}</span><span>${Math.round(f.presentes/f.total*100)}% (${f.presentes} de ${f.total})</span></div>`;
+        for(const v of g.avisos.slice(0,5))x+=`<div class="zm-av"><b>${E(v.turma)} · ${new Date(v.criado).toLocaleDateString('pt-BR')}</b>${E(v.texto)}</div>`}
+      x+=`<div class="zm-h">Conquistas · recorde de ${c.recorde} dia(s) seguido(s)</div><div class="zm-md">`+c.lista.map(m=>`<div class="${m.ganha?'on':''}" title="${E(m.desc)}"><span>${m.icone}</span><b>${E(m.nome)}</b><small>${E(m.desc)}</small></div>`).join('')+'</div>';
+      for(const pl of c.placar){x+=`<div class="zm-h">Placar da semana — ${E(pl.turma)}</div>`;pl.lista.forEach((q,i)=>{x+=`<div class="zm-li${q.eu?' zm-eu':''}"><span>${i+1}º ${E(q.nome)}${q.eu?' (você)':''}</span><span>${q.min} min</span></div>`})}
+      const d=document.createElement('div');d.innerHTML=x;box.insertBefore(d,box.children[1]||null);
+      try{localStorage.setItem('zm-av-visto',g.avisos[0]?g.avisos[0].id:'')}catch(e){}const bd=document.querySelector('.zm-n .zm-dot');if(bd)bd.remove()}catch(e){}
   });
+  /* avisos no celular (Web Push) */
+  const b64=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+  async function pushBtn(b){if(!('serviceWorker' in navigator)||!('PushManager' in window)){b.textContent='🔔 Avisos: instale o app na tela inicial';b.disabled=true;return}
+    const reg=await navigator.serviceWorker.ready.catch(()=>null);if(!reg){b.disabled=true;return}let sub=await reg.pushManager.getSubscription();const upd=()=>{b.textContent=sub?'🔕 Desligar avisos no celular':'🔔 Ativar avisos no celular'};upd();
+    b.addEventListener('click',async()=>{try{if(sub){await fetch('/api/push/assinar',{method:'DELETE',headers:J,body:JSON.stringify(sub.toJSON())});await sub.unsubscribe();sub=null;upd();return}
+      const pm=await Notification.requestPermission();if(pm!=='granted'){alert('Os avisos foram bloqueados. Libere as notificações deste site nas configurações do navegador.');return}
+      const {chave}=await (await fetch('/api/push/chave')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(chave)});
+      await fetch('/api/push/assinar',{method:'POST',headers:J,body:JSON.stringify(sub.toJSON())});await fetch('/api/push/teste',{method:'POST',headers:J,body:'{}'});upd()}catch(e){alert('Não consegui ativar os avisos neste aparelho. No iPhone, primeiro adicione o app à Tela de Início.')}})}
+  /* aviso novo da turma: bolinha no nome e recado na tela */
+  if(me.papel==='aluno')try{const g=await (await fetch('/api/agenda')).json();const v=g.avisos[0];let vis='';try{vis=localStorage.getItem('zm-av-visto')||''}catch(e){}
+    if(v&&v.id!==vis){const dot=document.createElement('i');dot.className='zm-dot';nm.append(dot);const t=document.createElement('div');t.className='zm-toast';t.innerHTML='<b></b><span></span><button aria-label="Fechar">✕</button>';t.querySelector('b').textContent='Aviso — '+(v.turma||'');t.querySelector('span').textContent=v.texto;
+      t.querySelector('button').addEventListener('click',()=>{t.remove();try{localStorage.setItem('zm-av-visto',v.id)}catch(e){}dot.remove()});document.body.append(t)}}catch(e){}
   addEventListener('pagehide',send);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send()});
   send();

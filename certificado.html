@@ -65,7 +65,8 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
   </div><div class="cd"></div></div>`;
   const $=s=>out.querySelector(s);
   $('.ig').textContent=d.igreja||d.app;$('.nm').textContent=d.nome;$('#dt').textContent=dt;$('#prof').innerHTML=d.professor?'':'&nbsp;';if(d.professor)$('#prof').textContent=d.professor;
-  $('#tx').textContent=`concluiu a trilha ${d.trilha}, com ${d.licoes} lições de ${d.instrumento.toLowerCase()}, na escola de música ${d.app}${d.igreja?' — '+d.igreja:''}.`;
+  if(d.tipo==='prova'){$('#tx').textContent=`foi aprovado(a) na prova de nível ${d.nivel} de ${d.instrumento.toLowerCase()}, com ${d.nota}% na parte teórica${d.pratica?' e a parte prática avaliada por '+d.pratica:''}, na escola de música ${d.app}${d.igreja?' — '+d.igreja:''}.`;document.querySelector('.seal').innerHTML='NÍVEL<br>'+d.nivel.toUpperCase();document.querySelector('.sub').textContent='de aprovação';const bk=document.getElementById('back');bk.href='provas.html';bk.textContent='← Voltar às provas';if(d.pratica)$('#prof').textContent=d.pratica}
+  else $('#tx').textContent=`concluiu a trilha ${d.trilha}, com ${d.licoes} lições de ${d.instrumento.toLowerCase()}, na escola de música ${d.app}${d.igreja?' — '+d.igreja:''}.`;
   $('.cd').textContent='Código de verificação: '+d.codigo;
   document.title='Certificado — '+d.nome+' — '+d.trilha;
 })();

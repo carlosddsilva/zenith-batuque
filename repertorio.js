@@ -27,7 +27,7 @@ function blocksEl(B){const w=ZM.el('div',{class:'cifra',style:'font-size:'+FS+'p
 const CAPO_TONS=['C','G','D','A','E','Am','Em','Dm'];
 function capo(tom){const mi=/m$/.test(tom);if(CAPO_TONS.includes(tom))return null;for(let c=1;c<=7;c++)for(const t of CAPO_TONS){if(/m$/.test(t)!==mi)continue;if((ZM.pcOf(t)+c)%12===ZM.pcOf(tom))return{c,t}}return null}
 
-async function load(){const r=await fetch('/api/repertorio',{credentials:'same-origin'});if(r.ok)DB=await r.json();route()}
+async function load(){try{const r=await fetch('/api/repertorio',{credentials:'same-origin'});if(r.ok){DB=await r.json();try{localStorage.setItem('zm-rep',JSON.stringify(DB))}catch(e){}}else throw 0}catch(e){/* sem internet: usa a última cópia */try{const c=JSON.parse(localStorage.getItem('zm-rep')||'null');if(c)DB=Object.assign(c,{pode:false})}catch(x){}}route()}
 async function api(u,m,b){const r=await fetch(u,{method:m,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Erro');return j}
 function hashp(){const o={};location.hash.slice(1).split('&').forEach(kv=>{const [k,v]=kv.split('=');if(k)o[k]=decodeURIComponent(v||'')});return o}
 function route(){stopScroll();const h=hashp(),p=$('#pl');p.innerHTML='';

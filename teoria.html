@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teoria musical — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style>
+.wrap{max-width:var(--maxw);margin:0 auto;padding:16px}.pl{display:grid;gap:14px}
+.opt{font:inherit;font-size:16px;font-weight:700;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.opt.ok{border-color:var(--grn);background:#d9f2e5;color:#123}.opt.no{border-color:var(--red);background:#fbe0dd;color:#311}
+.qbox{display:grid;gap:12px;background:var(--cell);border-radius:16px;padding:14px}.qi{display:grid;gap:8px}.qo{display:grid;gap:6px}
+.big{font-size:22px;font-weight:900}.tb{border-collapse:collapse;width:100%;font-size:15px}.tb th,.tb td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}.tb th{background:var(--cell)}
+.form{display:grid;gap:8px;max-width:640px}.form label{display:grid;gap:4px;font-weight:800;font-size:14px}.form input,.form select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}.mono{font-family:ui-monospace,Menlo,monospace}
+.pauta{background:var(--pan);border-radius:12px;max-width:600px}
+.ciclo{flex:0 0 min(320px,100%)}.cs{width:100%;height:auto}.cs .ck{cursor:pointer}.cs .ck circle{fill:var(--cell);stroke:var(--line)}.cs .ck .mi{fill:var(--pan)}.cs text{font:900 14px Archivo,sans-serif;fill:var(--ink)}.cs .mt{font-size:10px}.cs .ct{font:800 13px Archivo,sans-serif;fill:var(--mut)}
+.cs .ck.on circle{fill:var(--red)}.cs .ck.on text{fill:#fff}.cinfo{display:grid;gap:6px;flex:1 1 220px}.cinfo b{font-size:20px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:8px}.cb{display:grid;gap:2px;justify-items:center;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;color:inherit;font:inherit}.cb b{font-size:20px}.cb small{color:var(--red);font-weight:900}.cb span{font-size:11px;color:var(--mut);text-align:center}
+</style>
+
+<style id="zm-resp">
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Teoria</small><b>Teoria musical</b></div>
+  <a href="provas.html">Prova de teoria</a>
+  <a href="ouvido.html">Percepção</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="its" id="its"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script src="teoria.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

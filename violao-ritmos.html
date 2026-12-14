@@ -128,6 +128,7 @@ const rhythm=id=>{const b=DATA.find(x=>x.id===id);if(!b)return null;const o=OV[i
 
 async function init(){
   try{DATA=(await (await fetch('ritmos-violao/ritmos.json')).json()).ritmos}catch(e){$('#pl').innerHTML='<p>Não consegui carregar os ritmos.</p>';return}
+  try{caches.open('zm-off').then(c=>c.put('/ritmos-violao/ritmos.json',new Response(JSON.stringify({ritmos:DATA}),{headers:{'Content-Type':'application/json'}})))}catch(e){}
   try{OV=(await (await fetch('/api/ritmos-violao')).json()).ajustes||{}}catch(e){}
   try{me=await (await fetch('/api/me')).json()}catch(e){}
   renderList();const h=location.hash.slice(1);select(DATA.some(x=>x.id===h)?h:(localStorage.getItem('zm-vr-id')||DATA[0].id));
@@ -219,6 +220,7 @@ function render(){
   else{const vs=ZM.el('select',{'aria-label':'Velocidade'});for(const v of [.5,.6,.7,.75,.8,.9,1])vs.append(ZM.el('option',{value:v,text:Math.round(v*100)+'%'}));vs.value=String(st.vel);vs.addEventListener('change',()=>{st.vel=+vs.value;if(audio)audio.playbackRate=st.vel});
     c.append(ZM.el('label',{class:'lbl'},'Velocidade ',vs));if(!faixaChords().length)c.append(ZM.el('label',{class:'lbl'},'Acordes na tela ',ks),ZM.el('label',{class:'lbl'},ps))}
   p.append(c);
+  if(st.fonte==='faixa'&&'caches' in window){const ob=ZM.el('button',{class:'btn',text:'⬇ Guardar as gravações para usar sem internet'});ob.addEventListener('click',async()=>{ob.disabled=true;const c=await caches.open('zm-off');let n=0;for(const r of DATA){const k='/ritmos-violao/faixa'+r.faixa+'.mp3';try{if(!(await c.match(k))){const x=await fetch(k);if(x.ok)await c.put(k,x)}n++;ob.textContent='Baixando… '+n+'/'+DATA.length}catch(e){}}ob.textContent='✓ '+n+' gravações guardadas no aparelho';if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})});p.append(ob)}
   if(st.fonte==='faixa')p.append(ZM.el('div',{class:'warn',text:faixaChords().length?'A animação segue a gravação: os tempos, a mão direita e os acordes marcados pelo professor.':'A animação segue os tempos da gravação. A mão esquerda mostra os acordes que você escolheu; a gravação pode estar em outro tom. Para treinar no seu tom, use "Som do app".'}));
   // info
   const info=ZM.el('div',{class:'info'});info.innerHTML=`<div class="chd" id="cA"><small>Acorde</small><b>–</b></div><div class="chd nx" id="cN"><small>Próximo</small><b>–</b></div><div class="cnt"><small id="cTx">Contagem</small><div class="dots" id="dots"></div></div>`;p.append(info);
