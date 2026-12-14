@@ -129,7 +129,9 @@ ZM.guitarVoicing = ch => { if (typeof ch === 'string') ch = ZM.parseChord(ch); i
 /* reconhece cifras escritas no texto e extrai a ordem dos acordes de uma música */
 ZM.CH_RE = /^[A-G][#b]?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+|-)*(?:\d{1,2})?(?:M|maj|sus\d?|add\d{1,2}|\d{1,2}|\([#b+\-]?\d{1,2}(?:[,/][#b+\-]?\d{1,2})*\)|[#b+\-]\d{1,2})*(?:\/[A-G][#b]?)?$/;
 ZM.isChord = t => ZM.CH_RE.test(t) && !!ZM.parseChord(t.replace(/[()]/g, '').replace(/M(?=$|\d|\/)/, 'maj'));
-ZM.cifraAcordes = cifra => { const out = []; for (const l of String(cifra || '').split('\n')) {
+/* limpa caracteres invisíveis e símbolos que vêm de PDF, Word ou sites (♯ ♭ º, espaços especiais) */
+ZM.normCifra = c => String(c || '').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/[\u00a0\u2000-\u200a\u202f\u3000\t]/g, ' ').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/º/g, '°').replace(/\r\n?/g, '\n');
+ZM.cifraAcordes = cifra => { const out = []; for (const l of ZM.normCifra(cifra).split('\n')) {
     if (/^\s*\[[^\]]+\]\s*$/.test(l) && !ZM.isChord(l.trim().slice(1, -1))) continue;
     const br = [...l.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]).filter(ZM.isChord);
     if (br.length) { out.push(...br); continue; }

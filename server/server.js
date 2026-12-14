@@ -273,6 +273,7 @@ async function serveFile(req, res, file, rel) {
 const ESTILOS = ['balada', 'pop', 'rock', 'hino', 'valsa', 'marcha', 'samba', 'baiao', 'gospel', 'seis8'];
 const TOM_RE = /^[A-G][#b]?m?$/;
 function cleanMusica(b, old = {}, u) {
+  if (typeof b.cifra === 'string') b.cifra = b.cifra.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ').replace(/\t/g, '    ').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/º/g, '°').replace(/\r\n?/g, '\n');
   const g = (k, n, d = '') => clean(b[k] ?? old[k] ?? d, n);
   const tom = String(b.tom ?? old.tom ?? 'C').trim();
   return { id: old.id || crypto.randomUUID(), titulo: g('titulo', 120), autor: g('autor', 120), tom: TOM_RE.test(tom) ? tom : 'C',

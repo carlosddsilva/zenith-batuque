@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.2.6 — Cifras coladas de PDF ou sites
+- A leitura dos acordes ignora caracteres invisíveis e espaços especiais que vêm junto ao copiar de PDF, Word ou sites, e aceita ♯, ♭ e º. Ao salvar, a cifra é limpa desses caracteres.
+
 ## v5.2.5 — Montar a sequência da banda pela cifra
 - No editor da música, **"Montar a sequência da banda"**: lê os acordes da cifra (acordes na linha de cima da letra, sem precisar de colchetes) e você escolhe quantos compassos cada um dura (½, 1, 2, 3 ou 4). A sequência é escrita sozinha.
 - **Bater o andamento**: toque no ritmo da música e o BPM é calculado.
