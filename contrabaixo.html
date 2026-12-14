@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de contrabaixo — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style id="zm-resp">
+/* responsivo: largura do conteúdo acompanha o tamanho da tela */
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Contrabaixo</small><b>Escola de contrabaixo</b></div>
+  <a href="trilha.html#contrabaixo-iniciante">Trilha de contrabaixo</a>
+  <a href="afinador.html#baixo">Afinar o baixo</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+    <div class="its" id="its" style="margin-top:12px"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+/* Contrabaixo de 4 cordas: 1 = Sol (G2), 2 = Ré (D2), 3 = Lá (A1), 4 = Mi (E1) */
+const BT=[0,43,38,33,28];
+const CFG={key:'bx',doInst:'do contrabaixo',treino:'contrabaixo',treinoMapa:'bracob',NF:20,cordas:4,tun:BT,braco:'#2b1d14',timbreMapa:'baixo',
+ timbres:[['baixo','Dedos (grave)'],['palheta','Palheta'],['slap','Slap']],
+ escalas:{tri:['Arpejo maior (1 3 5)',[0,4,7]],trim:['Arpejo menor (1 ♭3 5)',[0,3,7]],dom7:['Arpejo dominante (1 3 5 ♭7)',[0,4,7,10]],maj7:['Arpejo maior com 7M',[0,4,7,11]],m7:['Arpejo menor com 7',[0,3,7,10]],dorico:['Modo dórico',[0,2,3,5,7,9,10]],mixo:['Modo mixolídio',[0,2,4,5,7,9,10]]},
+ intro:{titulo:'Primeiros passos no contrabaixo',lead:'O baixo liga a bateria à harmonia: ele marca o tempo junto com o bumbo e mostra a nota principal de cada acorde. Aqui você vai do primeiro toque nas cordas soltas até walking bass e slap, sempre com a tablatura tocando e o braço mostrando onde ficam os dedos.',
+  cards:[['Afinação','Mi Lá Ré Sol (E A D G), da 4ª corda, a mais grossa, para a 1ª, a mais fina. São as mesmas 4 notas graves do violão, uma oitava abaixo.'],
+   ['Tablatura do baixo','Tem 4 linhas. A linha de cima é a 1ª corda (Sol) e a de baixo é a 4ª (Mi). O número é a casa; 0 é a corda solta.'],
+   ['Mão direita','Alterne indicador (i) e médio (m), puxando a corda em direção à corda de cima. Apoie o polegar no captador ou na corda Mi quando ela não estiver tocando.'],
+   ['Mão esquerda','Um dedo por casa: dedo 1 numa casa, 2 na seguinte, 3 e 4 nas próximas. Aperte logo atrás do traste, com o polegar atrás do braço.'],
+   ['Abafar é tocar','Corda que não está tocando fica abafada: a mão esquerda encosta de leve e o polegar direito segura as graves. Baixo limpo vale mais que baixo rápido.'],
+   ['Os níveis','Nível 1 e 2: iniciante. Nível 3: intermediário. Nível 4 e 5: avançado. Em cada aula, ligue o metrônomo e suba o andamento só quando tocar sem erro.']],
+  botoes:[['#f-soltas','Começar pelas cordas soltas'],['afinador.html#baixo','Afinar o baixo'],['trilha.html#contrabaixo-iniciante','Seguir a trilha'],['#mapa','Mapa do braço']]}};
+
+/* ---------- ajudantes para escrever as linhas de baixo ---------- */
+const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const ROOT=n=>n.match(/^[A-G][#b]?/)[0];
+/* tônica: na corda Mi até a casa 5, senão na corda Lá; 'A' força a corda Lá, 'E' força a corda Mi */
+function rt(n,c){const pc=PC[ROOT(n)],fe=(pc-4+12)%12,fa=(pc-9+12)%12;if(c==='A')return[3,fa];if(c==='E')return[4,fe];return fe<=5?[4,fe]:[3,fa]}
+const midi=([s,f])=>BT[s]+f;
+/* acha a posição de uma nota (semitons a partir de uma âncora) perto da mão */
+function near(anc,semi){const m=midi(anc)+semi;let best=null;for(let k=1;k<=4;k++){const ff=m-BT[k];if(ff<0||ff>CFG.NF)continue;const sc=Math.abs(ff-(anc[1]+1))+(ff<anc[1]-2||ff>anc[1]+4?8:0)+(k<anc[0]?.3:0);if(!best||sc<best[0])best=[sc,k,ff]}return best?[best[1],best[2]]:anc}
+const P=p=>p[0]+'/'+p[1];
+/* padrão rítmico com intervalos: "q:0 e:7 e:12 e:x" (x = nota fantasma, r = pausa, sufixos h p S M @i @m @T @o) */
+function grv(n,pat,c){const r=rt(n,c);return pat.trim().split(/\s+/).map(tok=>{const [d,v]=tok.split(':');const m=/^(-?\d+|x|r)(.*)$/.exec(v);if(m[1]==='r')return d+':r';if(m[1]==='x')return d+':'+r[0]+'/x';return d+':'+P(near(r,+m[1]))+m[2]}).join(' ')}
+const prog=(L,c)=>L.map(([n,p])=>grv(n,p,c)).join(' | ');
+/* escala/arpejo andando: cada nota procura a casa perto da anterior */
+function walkSemis(anc,semis,d='e',alt){let a=anc;return semis.map((sm,i)=>{const p=near(anc,sm);a=p;return d+':'+P(p)+(alt?(i%2?'@m':'@i'):'')})}
+const bars=(toks,n=8)=>{toks=toks.slice();if(toks.length%n){const last=toks.pop(),d=last.split(':')[0];let k=n-toks.length%n;/* nota final mais longa */toks.push(last.replace(/^e:/,'q:'));k-=2;while(k-->0)toks.push(d+':r')}const o=[];let acc=[],len=0;for(const t of toks){acc.push(t);len+=t[0]==='q'?2:1;if(len>=n){o.push(acc.join(' '));acc=[];len=0}}if(acc.length)o.push(acc.join(' '));return o.join(' | ')};
+const MAJ=[0,2,4,5,7,9,11,12],MIN=[0,2,3,5,7,8,10,12];
+const updown=a=>[...a,...a.slice(0,-1).reverse()];
+/* walking: 1 3 5 e nota de aproximação (meio tom abaixo ou acima da próxima tônica) */
+function walkBar(n,next,tones,c,nc){const r=rt(n,c),nr=rt(next,nc);const tgt=midi(nr)-midi(r);const ap=tgt-1;return tones.map(t=>'q:'+P(near(r,t))).concat(['q:'+P(near(r,ap))]).join(' ')}
+
+const ITEMS=[
+/* ================= FUNDAMENTOS ================= */
+ {cat:'fund',id:'f-soltas',nome:'Cordas soltas com dedos alternados',nivel:1,bpm:60,meta:100,timbre:'baixo',
+  desc:'Só a mão direita: quatro toques em cada corda solta, alternando indicador (i) e médio (m). É a base de tudo no baixo.',
+  dicas:['Nunca toque duas vezes seguidas com o mesmo dedo.','Depois de tocar, o dedo descansa na corda de cima (toque apoiado).','Abafe a corda anterior quando trocar de corda.'],
+  tab:[4,3,2,1].map(s=>`q:${s}/0@i q:${s}/0@m q:${s}/0@i q:${s}/0@m`).join(' | ')},
+ {cat:'fund',id:'f-pulso',nome:'Semínimas, colcheias e semicolcheias',nivel:1,bpm:60,meta:100,timbre:'baixo',
+  desc:'A mesma nota (Lá, corda solta) com 1, 2 e 4 toques por tempo. O baixista precisa sentir onde cada nota cai dentro do tempo.',
+  dicas:['Conte em voz alta: "1 2 3 4", depois "1 e 2 e", depois "1 e a 4".','Ligue o metrônomo e não acelere nas semicolcheias.'],
+  tab:`q:3/0@i q:3/0@m q:3/0@i q:3/0@m | e:3/0@i e:3/0@m e:3/0@i e:3/0@m e:3/0@i e:3/0@m e:3/0@i e:3/0@m | s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m s:3/0@i s:3/0@m | w:3/0`},
+ {cat:'fund',id:'f-abafar',nome:'Nota curta e pausa (abafar)',nivel:1,bpm:70,meta:110,timbre:'baixo',
+  desc:'Tocar e calar a nota na hora certa. A pausa faz parte do groove: soltando a pressão da mão esquerda a nota para.',
+  dicas:['Na pausa, alivie o dedo da mão esquerda sem tirá-lo da corda.','Compare: com a mesma nota, a linha muda totalmente só mudando onde ela para.'],
+  tab:`e:4/5 e:r e:4/5 e:r q:4/5 q:r | e:4/5M e:4/5M e:r e:4/5M q:4/7 q:r | e:3/5 e:r e:3/5 e:r q:3/5 q:r | e:3/3M e:3/3M e:r e:3/3M h:4/3`},
+ {cat:'fund',id:'f-notas',nome:'Notas naturais nas cordas Mi e Lá',nivel:1,bpm:60,meta:90,timbre:'baixo',
+  desc:'Mi Fá Sol Lá Si Dó Ré Mi na 4ª corda (casas 0 1 3 5 7 8 10 12) e Lá Si Dó Ré Mi Fá Sol Lá na 3ª corda. Quase toda tônica que você vai tocar está nessas duas cordas.',
+  dicas:['Fale o nome da nota enquanto toca.','Entre Mi-Fá e Si-Dó a distância é de uma casa; entre as outras, duas casas.'],
+  tab:`q:4/0 q:4/1 q:4/3 q:4/5 | q:4/7 q:4/8 q:4/10 q:4/12 | q:3/0 q:3/2 q:3/3 q:3/5 | q:3/7 q:3/8 q:3/10 q:3/12`},
+ {cat:'fund',id:'f-umdedo',nome:'Um dedo por casa (1 2 3 4)',nivel:1,bpm:50,meta:100,timbre:'baixo',
+  desc:'Casas 5, 6, 7 e 8 em todas as cordas, com os dedos 1, 2, 3 e 4. Abre a mão esquerda para a posição certa.',
+  dicas:['Deixe os dedos já pairando sobre as casas antes de tocar.','O polegar fica atrás do braço, mais ou menos atrás do dedo 2.'],
+  tab:bars([4,3,2,1].flatMap(s=>[5,6,7,8].map(f=>'e:'+s+'/'+f)).concat([1,2,3,4].flatMap(s=>[8,7,6,5].map(f=>'e:'+s+'/'+f))))},
+ {cat:'fund',id:'f-oitava',nome:'O desenho da oitava',nivel:1,bpm:70,meta:110,timbre:'baixo',
+  desc:'A mesma nota, mais aguda: duas cordas acima e duas casas à frente. Esse desenho serve de mapa para achar qualquer nota no braço.',
+  dicas:['Dedo 1 na nota grave, dedo 3 ou 4 na oitava.','Abafe a corda do meio com a parte de baixo do dedo 1.'],
+  tab:prog([['G','q:0 q:12 q:0 q:12'],['C','q:0 q:12 q:0 q:12'],['D','q:0 q:12 q:0 q:12'],['A','q:0 q:12 q:0 q:12']])},
+ {cat:'fund',id:'f-quinta',nome:'Tônica e quinta',nivel:1,bpm:70,meta:110,timbre:'baixo',
+  desc:'A quinta fica uma corda acima e duas casas à frente da tônica. Tônica + quinta é a linha de baixo mais usada em hinos, country e louvor.',
+  dicas:['Dedo 1 na tônica e dedo 3 (ou 4) na quinta.','A quinta também pode ser tocada abaixo: na mesma casa, uma corda abaixo.'],
+  tab:prog([['C','h:0 h:7'],['F','h:0 h:7'],['G','h:0 h:7'],['C','h:0 q:7 q:12']])},
+
+/* ================= ESCALAS ================= */
+ {cat:'escalas',id:'e-maior-c',nome:'Escala maior de Dó',nivel:2,bpm:60,meta:110,timbre:'baixo',
+  desc:'Dó Ré Mi Fá Sol Lá Si Dó a partir da 3ª corda, casa 3. O desenho (tom, tom, semitom, tom, tom, tom, semitom) serve para qualquer tom: é só mudar a casa da tônica.',
+  dicas:['Comece com o dedo 2 na tônica: assim os dedos cabem sem mudar a mão.','Suba e desça sem parar entre as voltas.'],
+  tab:bars(walkSemis(rt('C','A'),updown(MAJ),'e',1))},
+ {cat:'escalas',id:'e-maior-g',nome:'Escala maior de Sol (mesmo desenho)',nivel:2,bpm:60,meta:110,timbre:'baixo',
+  desc:'O mesmo desenho da escala de Dó, agora a partir da 4ª corda, casa 3. Mudou a casa, mudou o tom.',
+  dicas:['Repare que os dedos fazem o mesmo movimento da escala de Dó.','Experimente começar nas casas 5 (Lá) e 7 (Si).'],
+  tab:bars(walkSemis(rt('G','E'),updown(MAJ),'e',1))},
+ {cat:'escalas',id:'e-menor',nome:'Escala menor natural de Lá',nivel:2,bpm:60,meta:110,timbre:'baixo',
+  desc:'Lá Si Dó Ré Mi Fá Sol Lá a partir da 4ª corda, casa 5. Som mais triste: é a escala dos tons menores.',
+  dicas:['Dedo 1 na tônica.','Compare com a maior: mudam a 3ª, a 6ª e a 7ª notas.'],
+  tab:bars(walkSemis(rt('A','E'),updown(MIN),'e',1))},
+ {cat:'escalas',id:'e-pentam',nome:'Pentatônica menor de Lá',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'Cinco notas: 1 ♭3 4 5 ♭7. Muito usada em rock, blues e louvor; quase não tem nota que soe errada sobre o acorde menor.',
+  dicas:['Desenho de duas notas por corda.','Use para criar preenchimentos no fim de cada frase.'],
+  tab:bars(walkSemis(rt('A','E'),updown([0,3,5,7,10,12]),'e',1))},
+ {cat:'escalas',id:'e-pentaM',nome:'Pentatônica maior de Sol',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'1 2 3 5 6: o som alegre do country, do gospel e de muitos corinhos.',
+  dicas:['É o mesmo desenho da pentatônica menor de Mi (relativa).','Toque sobre um acorde de Sol maior para ouvir a cor.'],
+  tab:bars(walkSemis(rt('G','E'),updown([0,2,4,7,9,12]),'e',1))},
+ {cat:'escalas',id:'e-blues',nome:'Escala blues de Mi (cordas soltas)',nivel:3,bpm:70,meta:120,timbre:'baixo',
+  desc:'Pentatônica menor com a ♭5 (a "blue note"). Em Mi dá para usar as cordas soltas.',
+  dicas:['A ♭5 é nota de passagem: não pare nela.','Toque com swing: a primeira colcheia de cada tempo um pouco mais longa.'],
+  tab:bars(walkSemis([4,0],updown([0,3,5,6,7,10,12]),'e',1))},
+ {cat:'escalas',id:'e-maior-2',nome:'Escala maior em duas oitavas',nivel:4,bpm:60,meta:110,timbre:'baixo',
+  desc:'Sol maior da casa 3 até a casa 12 da 1ª corda, mudando de posição no meio. Treina deslocar a mão sem perder o tempo.',
+  dicas:['Faça a mudança de posição com um pequeno slide do dedo 1.','Olhe para onde a mão vai antes de mudar.'],
+  tab:(()=>{const up='4/3 4/5 3/2 3/3 3/5 2/2 2/4 2/5 2/7 2/9 1/5 1/7 1/9 1/11 1/12'.split(' ');return bars(up.concat(up.slice(0,-1).reverse()).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))})()},
+ {cat:'escalas',id:'e-modos',nome:'Modos dórico e mixolídio',nivel:4,bpm:70,meta:110,timbre:'baixo',
+  desc:'Dórico (menor com 6ª maior: o som do funk e do soul) e mixolídio (maior com ♭7: o som dos acordes com 7 e do baião). Ré dórico e Sol mixolídio usam as mesmas notas de Dó maior.',
+  dicas:['Ouça a nota que muda: a 6ª no dórico, a ♭7 no mixolídio.','No Mapa do braço, escolha os modos para ver o desenho em todo o braço.'],
+  tab:bars(walkSemis(rt('D','A'),updown([0,2,3,5,7,9,10,12]),'e',1))+' | '+bars(walkSemis(rt('G','E'),updown([0,2,4,5,7,9,10,12]),'e',1))},
+
+/* ================= ARPEJOS ================= */
+ {cat:'arpejos',id:'a-triades',nome:'Tríades maior e menor',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'1 3 5 8 do acorde: as notas que mais "casam" com a harmonia. Maior (C) e menor (Am) lado a lado.',
+  dicas:['A 3ª define se o acorde é maior ou menor: ouça a diferença.','Mantenha a mão parada; só os dedos se movem.'],
+  tab:prog([['C','q:0 q:4 q:7 q:12'],['C','q:12 q:7 q:4 q:0'],['A','q:0 q:3 q:7 q:12'],['A','q:12 q:7 q:3 q:0']])},
+ {cat:'arpejos',id:'a-progressao',nome:'Arpejos na progressão C – Am – F – G',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'Cada acorde com o seu arpejo. É assim que o baixo acompanha mostrando a harmonia.',
+  dicas:['Pense no nome do acorde antes de chegar nele.','Depois tente inventar outra ordem das mesmas notas.'],
+  tab:prog([['C','e:0 e:4 e:7 e:12 e:7 e:4 e:0 e:7'],['A','e:0 e:3 e:7 e:12 e:7 e:3 e:0 e:7'],['F','e:0 e:4 e:7 e:12 e:7 e:4 e:0 e:7'],['G','e:0 e:4 e:7 e:12 e:7 e:4 e:0 e:7']])},
+ {cat:'arpejos',id:'a-tetrades',nome:'Tétrades: 7M, m7, 7 e m7(♭5)',nivel:3,bpm:70,meta:120,timbre:'baixo',
+  desc:'Acordes com sétima: Cmaj7, Dm7, G7 e Bm7(♭5). São os acordes da MPB, do jazz e de muito louvor moderno.',
+  dicas:['7M fica meia casa abaixo da oitava; 7 (menor) fica uma casa abaixo dela.','Toque devagar e cante a nota antes de tocar.'],
+  tab:prog([['C','e:0 e:4 e:7 e:11 e:12 e:11 e:7 e:4'],['D','e:0 e:3 e:7 e:10 e:12 e:10 e:7 e:3'],['G','e:0 e:4 e:7 e:10 e:12 e:10 e:7 e:4'],['B','e:0 e:3 e:6 e:10 e:12 e:10 e:6 e:3']],'A')},
+ {cat:'arpejos',id:'a-inversoes',nome:'Arpejos em duas oitavas',nivel:4,bpm:60,meta:100,timbre:'baixo',
+  desc:'Arpejo de Sol maior e de Mi menor subindo duas oitavas. Abre o braço inteiro e prepara para solos e preenchimentos.',
+  dicas:['Use um pequeno slide para mudar de posição.','Toque legato: cada nota encosta na próxima.'],
+  tab:(()=>{const mk=(st,ivs)=>{let a=st;const o=[];for(const sm of ivs){const p=near(a,sm-(midi(a)-midi(st)));o.push(p);a=p}return o};const g=mk([4,3],[0,4,7,12,16,19,24]),e=mk([4,0],[0,3,7,12,15,19,24]);const t=[...g,...g.slice(0,-1).reverse(),[4,3],...e,...e.slice(0,-1).reverse()].map(p=>'e:'+P(p));return bars(t)})()},
+
+/* ================= GROOVES E ESTILOS ================= */
+ {cat:'grooves',id:'g-colcheias',nome:'Tônica em colcheias (rock e louvor)',nivel:1,bpm:80,meta:130,timbre:'baixo',
+  desc:'G – D – Em – C só com a tônica em colcheias, colado no bumbo. Simples e muito usado em louvor.',
+  dicas:['Todas as notas com o mesmo volume.','Troque de acorde exatamente no tempo 1, sem atrasar.'],
+  tab:prog([['G','e:0 e:0 e:0 e:0 e:0 e:0 e:0 e:0'],['D','e:0 e:0 e:0 e:0 e:0 e:0 e:0 e:0'],['E','e:0 e:0 e:0 e:0 e:0 e:0 e:0 e:0'],['C','e:0 e:0 e:0 e:0 e:0 e:0 e:0 e:0']])},
+ {cat:'grooves',id:'g-balada',nome:'Balada',nivel:2,bpm:72,meta:96,timbre:'baixo',
+  desc:'Nota longa no tempo 1, puxada no "e" do 2 e quinta/oitava no fim. Dá espaço para a voz.',
+  dicas:['Segure a primeira nota até o fim do valor.','Toque mais suave que no rock.'],
+  tab:prog([['C','q.:0 e:0 q:7 q:12'],['G','q.:0 e:0 q:7 q:12'],['A','q.:0 e:0 q:7 q:12'],['F','q.:0 e:0 q:7 q:5']])},
+ {cat:'grooves',id:'g-oitavas',nome:'Oitavas (pop e disco)',nivel:2,bpm:100,meta:126,timbre:'palheta',
+  desc:'Tônica e oitava alternadas em colcheias. A grave cai no tempo, a aguda no contratempo.',
+  dicas:['Mão esquerda parada no desenho da oitava.','A nota aguda pode ser mais curta.'],
+  tab:prog([['A','e:0 e:12 e:0 e:12 e:0 e:12 e:0 e:12'],['F','e:0 e:12 e:0 e:12 e:0 e:12 e:0 e:12'],['C','e:0 e:12 e:0 e:12 e:0 e:12 e:0 e:12'],['G','e:0 e:12 e:0 e:12 e:0 e:12 e:0 e:12']])},
+ {cat:'grooves',id:'g-hino',nome:'Hino 4/4 (tônica, quinta, passagem)',nivel:1,bpm:80,meta:110,timbre:'baixo',
+  desc:'Tônica no 1, quinta no 3 e uma nota de passagem para o próximo acorde. É a linha clássica dos hinos da Harpa.',
+  dicas:['Quando o acorde dura dois compassos, use tônica-quinta nos dois.','A nota de passagem leva o ouvido até o próximo acorde.'],
+  tab:prog([['G','h:0 h:7'],['G','h:0 q:7 q:9'],['C','h:0 h:7'],['D','h:0 q:-3 q:-8'],['G','h:0 h:7'],['C','h:0 q:4 q:1'],['D','h:0 h:7'],['G','w:0']])},
+ {cat:'grooves',id:'g-valsa',nome:'Valsa e hino 3/4',nivel:1,bpm:90,meta:130,timbre:'baixo',
+  desc:'Em 3/4 o baixo toca no tempo 1 (forte) e deixa os tempos 2 e 3 para o violão e o piano. Alterne tônica e quinta.',
+  dicas:['Conte "1 2 3" e toque só no 1.','No segundo compasso do mesmo acorde, use a quinta.'],
+  tab:prog([['G','h.:0'],['G','h.:-5'],['D','h.:0'],['D','h.:-5'],['C','h.:0'],['D','h.:0'],['G','h.:0'],['G','h.:-5']],'A')},
+ {cat:'grooves',id:'g-marcha',nome:'Marcha 2/4',nivel:1,bpm:90,meta:120,timbre:'baixo',
+  desc:'Tônica no 1 e quinta (abaixo) no 2, firme como uma banda de marcha. Muito usada em hinos de celebração.',
+  dicas:['Notas curtas e bem marcadas.','Mantenha o andamento estável: a marcha não acelera.'],
+  tab:prog([['C','q:0 q:-5'],['C','q:0 q:-5'],['G','q:0 q:-5'],['G','q:0 q:-5'],['F','q:0 q:-5'],['C','q:0 q:-5'],['G','q:0 q:-5'],['C','q:0 q:r']],'A')},
+ {cat:'grooves',id:'g-samba',nome:'Samba',nivel:3,bpm:80,meta:110,timbre:'baixo',
+  desc:'Em 2/4: tônica curta no 1 e a quinta (abaixo) puxada na última semicolcheia e segurada no 2, como o surdo.',
+  dicas:['O tempo 2 é o mais forte no samba.','Toque a semicolcheia bem leve, só como impulso.'],
+  tab:prog([['A','e.:0 s:-5 q:-5'],['A','e.:0 s:-5 q:-5'],['D','e.:0 s:-5 q:-5'],['E','e.:0 s:-5 q:-5']],'A')},
+ {cat:'grooves',id:'g-baiao',nome:'Baião (3 + 3 + 2)',nivel:3,bpm:90,meta:120,timbre:'baixo',
+  desc:'A célula do baião divide o compasso em 3 + 3 + 2 semicolcheias. Tônica, quinta e oitava, com sabor nordestino (mixolídio).',
+  dicas:['Conte "1 . . 2 . . 3 ." em semicolcheias.','Pense no zabumba: a segunda nota é a mais marcada.'],
+  tab:prog([['G','e.:0 e.:7 e:12'],['G','e.:0 e.:7 e:10'],['F','e.:0 e.:7 e:12'],['G','e.:0 e.:7 e:12']])},
+ {cat:'grooves',id:'g-gospel',nome:'Groove gospel com aproximação',nivel:3,bpm:84,meta:104,timbre:'baixo',
+  desc:'Semicolcheias com oitava e uma nota cromática chegando no próximo acorde. É o tempero do baixo gospel.',
+  dicas:['A nota de aproximação fica meia casa abaixo da próxima tônica.','Deixe a nota fantasma (×) bem baixinha.'],
+  tab:[grv('C','e:0 s:x s:0 e:12 e:10 q:7 e:-3 e:-6','A'),grv('G','e:0 s:x s:0 e:12 e:10 q:7 e:-2 e:1','E'),grv('A','e:0 s:x s:0 e:12 e:10 q:7 e:-3 e:-5','E'),grv('F','e:0 s:x s:0 e:12 e:10 q:7 e:5 e:6','E')].join(' | ')},
+ {cat:'grooves',id:'g-funk',nome:'Funk em semicolcheias (Mi)',nivel:4,bpm:80,meta:100,timbre:'baixo',
+  desc:'Groove sincopado com notas fantasmas, oitava e ♭7. O segredo é o silêncio entre as notas.',
+  dicas:['Toque as fantasmas encostando o dedo esquerdo sem apertar.','Grave cada parte devagar antes de juntar.'],
+  tab:`s:4/0 s:4/x s:4/0 s:r s:2/2 s:r s:4/x s:4/0 s:r s:4/0 s:2/0 s:r s:2/2 s:4/x s:3/2 s:3/0 | s:4/0 s:4/x s:4/0 s:r s:2/2 s:r s:4/x s:4/0 s:r s:4/0 s:3/5 s:3/4 s:3/3 s:3/2 s:3/1 s:4/x`},
+
+/* ================= BAIXO NO LOUVOR ================= */
+ {cat:'louvor',id:'l-base',nome:'Base de louvor: G – D – Em – C',nivel:1,bpm:72,meta:100,timbre:'baixo',
+  desc:'A progressão mais usada no louvor, com tônica em semínimas e uma quinta no fim. Toque junto com a batida do violão.',
+  dicas:['Escute o bumbo: o baixo e o bumbo andam juntos.','Comece simples; preenchimento só no fim da frase.'],
+  tab:prog([['G','q:0 q:0 q:0 q:7'],['D','q:0 q:0 q:0 q:7'],['E','q:0 q:0 q:0 q:7'],['C','q:0 q:0 q:0 q:7']])},
+ {cat:'louvor',id:'l-passagem',nome:'Baixo descendo: G – D/F♯ – Em – C',nivel:2,bpm:72,meta:96,timbre:'baixo',
+  desc:'Em vez de pular, o baixo desce por graus: Sol, Fá♯, Mi, Dó. É o "D/F♯": acorde de Ré com Fá♯ no baixo. Soa muito bonito na igreja.',
+  dicas:['O violão toca D, o baixo toca F♯: juntos formam D/F♯.','Ligue as notas, sem buraco entre elas.'],
+  tab:`h:4/3 q:4/3 q:4/3 | h:4/2 q:4/2 q:4/2 | h:4/0 q:4/0 q:4/0 | h:3/3 q:3/3 q:3/3 | h:4/3 q:4/3 q:4/3 | h:4/2 q:4/2 q:4/2 | h:4/0 q:4/0 q:4/2 | h:3/3 q:3/5 q:4/2 | w:4/3`},
+ {cat:'louvor',id:'l-dinamica',nome:'Verso e refrão: dinâmica',nivel:2,bpm:76,meta:100,timbre:'baixo',
+  desc:'No verso, notas longas (mínimas) para dar espaço à voz. No refrão, colcheias para a música crescer. Mesmo acorde, outra energia.',
+  dicas:['Mude a intensidade da mão direita junto com a banda.','Olhe para o ministro: ele indica quando vai para o refrão.'],
+  tab:prog([['C','h:0 h:7'],['G','h:0 h:7'],['A','h:0 h:7'],['F','h:0 h:7'],['C','e:0 e:0 e:0 e:0 e:0 e:0 e:7 e:12'],['G','e:0 e:0 e:0 e:0 e:0 e:0 e:7 e:12'],['A','e:0 e:0 e:0 e:0 e:0 e:0 e:7 e:12'],['F','e:0 e:0 e:0 e:0 q:7 q:2']])},
+ {cat:'louvor',id:'l-preench',nome:'Preenchimentos no fim da frase',nivel:3,bpm:76,meta:100,timbre:'baixo',
+  desc:'Três compassos de base e, no quarto, uma frase curta com a pentatônica que leva de volta ao começo.',
+  dicas:['O preenchimento termina sempre na tônica do próximo acorde, no tempo 1.','Menos é mais: um preenchimento a cada 4 ou 8 compassos.'],
+  tab:prog([['G','q:0 q:0 q:0 q:0'],['C','q:0 q:0 q:0 q:0'],['G','q:0 q:0 q:0 q:0'],['D','q:0 e:7 e:9 e:12 e:9 e:7 e:4']])},
+
+/* ================= WALKING BASS ================= */
+ {cat:'walking',id:'w-intro',nome:'Walking: 1 3 5 e aproximação',nivel:4,bpm:90,meta:140,timbre:'baixo',
+  desc:'Uma nota por tempo: tônica, terça, quinta e uma nota meia casa abaixo do próximo acorde. É a fórmula básica do walking bass.',
+  dicas:['A quarta nota sempre "puxa" para a próxima tônica.','Toque legato e com swing, sem pausas.'],
+  tab:(()=>{const C=[['C','A'],['A','E'],['D','A'],['G','E']],T={C:[0,4,7],A:[0,3,7],D:[0,3,7],G:[0,4,7]};return C.map(([n,c],i)=>{const [nn,nc]=C[(i+1)%C.length];return walkBar(n,nn,T[n],c,nc)}).join(' | ')})()},
+ {cat:'walking',id:'w-blues',nome:'Blues de 12 compassos em Fá',nivel:5,bpm:100,meta:160,timbre:'baixo',
+  desc:'F7 – B♭7 – F7 – F7 – B♭7 – B♭7 – F7 – D7 – Gm7 – C7 – F7 – C7, andando em semínimas com notas do acorde e aproximação cromática.',
+  dicas:['Em cada acorde: 1, 3, 5 e aproximação.','No último compasso, o C7 prepara a volta para o F7.'],
+  tab:(()=>{const C=[['F','E',[0,4,7]],['Bb','A',[0,4,7]],['F','E',[0,4,7]],['F','E',[0,4,10]],['Bb','A',[0,4,7]],['Bb','A',[0,4,10]],['F','E',[0,4,7]],['D','A',[0,4,7]],['G','E',[0,3,7]],['C','A',[0,4,7]],['F','E',[0,4,7]],['C','A',[0,4,7]]];return C.map(([n,c,t],i)=>{const [nn,nc]=C[(i+1)%C.length];return walkBar(n,nn,t,c,nc)}).join(' | ')})()},
+ {cat:'walking',id:'w-iiVI',nome:'ii – V – I (Dm7 – G7 – Cmaj7)',nivel:5,bpm:100,meta:150,timbre:'baixo',
+  desc:'A cadência mais importante do jazz e da música moderna. Arpejos de tétrade e aproximações levam cada acorde ao próximo.',
+  dicas:['Ouça como o G7 "pede" o Cmaj7.','Varie: troque a terça pela sétima em algumas voltas.'],
+  tab:(()=>{const C=[['D','A',[0,3,7]],['G','E',[0,4,7]],['C','A',[0,4,7]],['C','A',[0,7,11]]];return C.map(([n,c,t],i)=>{const [nn,nc]=C[(i+1)%C.length];return walkBar(n,nn,t,c,nc)}).join(' | ')})()},
+
+/* ================= TÉCNICAS ================= */
+ {cat:'tecnicas',id:'t-ligados',nome:'Hammer-on, pull-off e slide',nivel:3,bpm:70,meta:110,timbre:'baixo',
+  desc:'Ligados deixam a linha mais fluida: só a primeira nota é tocada pela mão direita, as outras saem da mão esquerda.',
+  dicas:['No hammer-on, "martele" o dedo bem atrás do traste.','No slide, mantenha a pressão durante todo o deslize.'],
+  tab:`e:4/5 e:4/7h q:4/5 e:3/5 e:3/7h q:3/5 | e:3/7 e:3/5p q:4/7 e:4/5 e:4/7S q:4/5 | e:4/3 e:4/5S e:3/5 e:3/7h e:2/5 e:2/7h e:2/5p e:3/7 | w:4/5`},
+ {cat:'tecnicas',id:'t-fantasmas',nome:'Notas fantasmas (ghost notes)',nivel:3,bpm:70,meta:100,timbre:'baixo',
+  desc:'O × é um toque percussivo, sem nota: a mão esquerda encosta na corda sem apertar. Dá o "balanço" do groove.',
+  dicas:['A fantasma tem quase o mesmo volume, mas não tem altura.','Use o dedo que estiver livre para abafar.'],
+  tab:`s:3/5 s:3/x s:3/x s:3/5 s:3/x s:3/5 s:3/x s:3/x s:4/7 s:4/x s:3/5 s:3/x s:2/7 s:2/x s:3/5 s:3/x | s:3/5 s:3/x s:3/x s:3/5 s:3/x s:3/5 s:3/x s:3/x s:4/7 s:4/x s:4/5 s:4/x s:4/3 s:4/x s:4/5 s:4/x`},
+ {cat:'tecnicas',id:'t-slap1',nome:'Slap: polegar (T) e pop (P)',nivel:4,bpm:70,meta:100,timbre:'slap',
+  desc:'T: bata com a lateral do polegar na corda grave, perto do fim do braço. P: puxe a corda aguda com o indicador e solte, como um estalo. O clássico é a oitava: T na tônica, P na oitava.',
+  dicas:['O polegar bate e volta, como quem bate numa porta.','O pop é curto: puxe pouco, só para estalar.'],
+  tab:`e:4/0@T e:2/2@o e:4/0@T e:2/2@o e:4/0@T e:2/2@o e:4/0@T e:2/2@o | e:3/0@T e:1/2@o e:3/0@T e:1/2@o e:3/0@T e:1/2@o e:3/0@T e:1/2@o | e:4/3@T e:2/5@o e:4/3@T e:2/5@o e:4/5@T e:2/7@o e:4/5@T e:2/7@o | e:4/0@T e:2/2@o e:4/0@T e:2/2@o q:4/0@T q:r`},
+ {cat:'tecnicas',id:'t-slap2',nome:'Slap com fantasma e hammer',nivel:5,bpm:80,meta:110,timbre:'slap',
+  desc:'Groove de slap completo: polegar, nota fantasma de mão esquerda, hammer-on e pop. Base do funk e do gospel moderno.',
+  dicas:['A fantasma (×) entre os polegares mantém o ritmo de semicolcheias.','Treine cada mão separada antes de juntar.'],
+  tab:`s:4/0@T s:4/x s:4/0@T s:2/2@o s:4/x s:4/0@T s:4/3h s:2/2@o s:4/0@T s:4/x s:4/0@T s:2/2@o s:3/x s:3/0@T s:3/2h s:1/2@o | s:4/0@T s:4/x s:4/0@T s:2/2@o s:4/x s:4/0@T s:4/3h s:2/2@o s:3/5@T s:3/x s:3/5@T s:1/7@o s:3/7@T s:3/x s:4/x s:4/0@T`},
+ {cat:'tecnicas',id:'t-tapping',nome:'Tapping de duas mãos',nivel:5,bpm:60,meta:90,timbre:'baixo',
+  desc:'A mão direita "martela" a nota aguda (12) e puxa (pull-off) para as notas da mão esquerda. Arpejo rápido em semicolcheias.',
+  dicas:['Use o dedo médio da mão direita para martelar.','Abafe as outras cordas com a palma da mão direita.'],
+  tab:`s:2/12 s:2/5p s:2/9h s:2/5p s:2/12h s:2/5p s:2/9h s:2/5p s:2/12h s:2/5p s:2/9h s:2/5p s:2/12h s:2/5p s:2/9h s:2/5p | s:2/14 s:2/7p s:2/10h s:2/7p s:2/14h s:2/7p s:2/10h s:2/7p s:2/14h s:2/7p s:2/10h s:2/7p s:2/14h s:2/7p s:2/10h s:2/7p`},
+
+/* ================= EXERCÍCIOS ================= */
+ {cat:'exerc',id:'x-aranha',nome:'Aranha cromática nas 4 cordas',nivel:1,bpm:50,meta:110,timbre:'baixo',
+  desc:'1-2-3-4 em cada corda, subindo e descendo, alternando i e m. Aquecimento diário.',
+  dicas:['Cada dedo fica apertado até precisar se mover.','Não deixe a corda anterior soar.'],
+  tab:bars([4,3,2,1].flatMap(s=>[1,2,3,4].map(f=>s+'/'+f)).concat([1,2,3,4].flatMap(s=>[4,3,2,1].map(f=>s+'/'+f))).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'exerc',id:'x-cruzar',nome:'Troca de cordas com i e m',nivel:2,bpm:60,meta:120,timbre:'baixo',
+  desc:'Cordas soltas pulando uma corda e voltando. Treina a mão direita a cruzar cordas sem perder a alternância.',
+  dicas:['Ao descer para uma corda grave, o dedo que toca primeiro é o que está mais perto.','Mantenha o volume igual nas 4 cordas.'],
+  tab:bars(['4/0','3/0','4/0','2/0','4/0','1/0','3/0','2/0','3/0','1/0','2/0','1/0','2/0','4/0','3/0','4/0'].map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'exerc',id:'x-tercas',nome:'Escala maior em terças',nivel:3,bpm:60,meta:110,timbre:'baixo',
+  desc:'Dó-Mi, Ré-Fá, Mi-Sol… Pular uma nota da escala treina a mão e o ouvido para os arpejos.',
+  dicas:['Fale o nome das notas enquanto toca.','Primeiro devagar, sem errar nenhuma.'],
+  tab:bars(walkSemis(rt('C','A'),[0,4,2,5,4,7,5,9,7,11,9,12,11,14,12,9,11,7,9,5,7,4,5,2,4,0],'e',1))},
+ {cat:'exerc',id:'x-oitavas',nome:'Oitavas cromáticas',nivel:3,bpm:70,meta:120,timbre:'palheta',
+  desc:'O desenho da oitava subindo casa por casa, da 1 à 8. Força e precisão para a mão esquerda.',
+  dicas:['A mão inteira se move, os dedos 1 e 4 não mudam de lugar.','Abafe a corda do meio.'],
+  tab:bars([1,2,3,4,5,6,7,8,7,6,5,4,3,2,1,0].flatMap(f=>['e:4/'+f,'e:2/'+(f+2)]))},
+ {cat:'exerc',id:'x-resist',nome:'Resistência em semicolcheias',nivel:4,bpm:70,meta:120,timbre:'palheta',
+  desc:'Semicolcheias contínuas sobre G – C – D – G. O objetivo é chegar ao fim sem perder o tempo nem a força.',
+  dicas:['Relaxe o braço; a força vem dos dedos.','Ligue "Subir 4 BPM a cada volta" quando estiver firme.'],
+  tab:prog([['G','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['C','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['D','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['G','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12 s:7 s:7 s:0 s:0']])}
+];
+const CATS=[['intro','Primeiros passos'],['fund','Fundamentos'],['escalas','Escalas'],['arpejos','Arpejos'],['grooves','Grooves e estilos'],['louvor','Baixo no louvor'],['walking','Walking bass'],['tecnicas','Técnicas avançadas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
+</script>
+<script src="cordas.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

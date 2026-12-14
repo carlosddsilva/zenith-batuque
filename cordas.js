@@ -1,14 +1,17 @@
 /* Zenith Music — motor das escolas de cordas (guitarra e violão):
+   (também contrabaixo de 4 cordas: CFG.cordas, CFG.tun)
    tablatura que toca, braço animado, metas de andamento e mapa do braço.
    A página define CFG, ITEMS e CATS antes de carregar este arquivo. */
 const $=q=>document.querySelector(q);
+const NS=CFG.cordas||6,TUN=CFG.tun||[0,64,59,55,50,45,40];/* índice = corda (1 = mais aguda) */
+let LPK=10;
 /* ============ tablatura: leitura do texto ============ */
 const DUR={w:4,h:2,q:1,e:.5,s:.25};
 function parseTab(txt){
   const bars=[];for(const mtxt of txt.split('|')){const ev=[];let t=0;
     for(const tok of mtxt.trim().split(/\s+/).filter(Boolean)){const [d,notes]=tok.split(':');let dd=DUR[d[0]];if(d.includes('.'))dd*=1.5;if(d.includes('t'))dd*=2/3;
       const e={t,d:dd,n:[]};if(d.slice(1).includes('d'))e.str='d';else if(d.slice(1).includes('u'))e.str='u';
-      if(notes!=='r')for(const nt of notes.split('+')){const m=/^(\d)\/(x|\d+)(.*)$/.exec(nt);if(!m)continue;const o={s:+m[1],f:m[2]==='x'?null:+m[2],x:m[2]==='x'};const tc=m[3].replace(/@([Pima])/,(q,f)=>{o.dedo=f;return''});
+      if(notes!=='r')for(const nt of notes.split('+')){const m=/^(\d)\/(x|\d+)(.*)$/.exec(nt);if(!m)continue;const o={s:+m[1],f:m[2]==='x'?null:+m[2],x:m[2]==='x'};const tc=m[3].replace(/@([PimaTo])/,(q,f)=>{o.dedo=f;return''});
         if(tc.includes('M'))o.pm=1;if(/h/.test(tc))o.h=1;if(/p/.test(tc))o.p=1;if(tc.includes('S'))o.sl=1;if(tc.includes('~'))o.vib=1;const b=/b(\d)/.exec(tc);if(b)o.b=+b[1];if(/r/.test(tc))o.r=1;e.n.push(o)}
       ev.push(e);t+=dd}
     bars.push({ev,len:Math.round(t*1000)/1000})}
@@ -25,14 +28,17 @@ function amp(){
   AMP={inp,pre,sh,cab,mid,post,clean,wet,dly,fb};setTimbre(CFG.timbres[0][0]);return AMP;
 }
 function curve(k){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
-function setTimbre(t){const a=AMP;if(!a)return;a.mid.frequency.value=800;a.mid.gain.value=3;if(t==='nylon'||t==='aco'){a.clean.gain.value=1;a.pre.gain.value=0;a.post.gain.value=0;a.cab.frequency.value=t==='nylon'?3000:7000;a.mid.frequency.value=220;a.mid.gain.value=5;return}if(t==='limpo'){a.clean.gain.value=1;a.pre.gain.value=0;a.post.gain.value=0;a.cab.frequency.value=5200}else{a.clean.gain.value=0;a.pre.gain.value=t==='dist'?6:2.5;a.sh.curve=curve(t==='dist'?60:12);a.post.gain.value=t==='dist'?.22:.36;a.cab.frequency.value=t==='dist'?3800:4400}}
+function setTimbre(t){const a=AMP;if(!a)return;a.mid.frequency.value=800;a.mid.gain.value=3;a.mid.Q.value=1;LPK=10;
+  if(t==='baixo'||t==='palheta'||t==='slap'){/* contrabaixo: limpo + um pouco de saturação para aparecer em alto-falante pequeno */a.clean.gain.value=1;a.pre.gain.value=1.2;a.sh.curve=curve(3);a.post.gain.value=.35;
+    if(t==='baixo'){a.cab.frequency.value=2200;a.mid.frequency.value=110;a.mid.gain.value=5;LPK=12}else if(t==='palheta'){a.cab.frequency.value=4500;a.mid.frequency.value=900;a.mid.gain.value=4;LPK=26}else{a.cab.frequency.value=7500;a.mid.frequency.value=500;a.mid.gain.value=-6;a.mid.Q.value=.7;LPK=45}return}
+  if(t==='nylon'||t==='aco'){a.clean.gain.value=1;a.pre.gain.value=0;a.post.gain.value=0;a.cab.frequency.value=t==='nylon'?3000:7000;a.mid.frequency.value=220;a.mid.gain.value=5;return}if(t==='limpo'){a.clean.gain.value=1;a.pre.gain.value=0;a.post.gain.value=0;a.cab.frequency.value=5200}else{a.clean.gain.value=0;a.pre.gain.value=t==='dist'?6:2.5;a.sh.curve=curve(t==='dist'?60:12);a.post.gain.value=t==='dist'?.22:.36;a.cab.frequency.value=t==='dist'?3800:4400}}
 function setEco(on,bpm){if(!AMP)return;AMP.wet.gain.value=on?.32:0;AMP.dly.delayTime.value=Math.min(.9,on?60/bpm*.75:.36)}
 const KS=new Map();
 function ksBuf(f){const k=Math.round(f*4);if(KS.has(k))return KS.get(k);const ac=ZM.ac(),sr=ac.sampleRate,len=Math.floor(sr*3),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/f)),r=new Float32Array(N);
   for(let i=0;i<N;i++)r[i]=Math.random()*2-1;let p=0,pr=0;for(let i=0;i<len;i++){const v=r[p];r[p]=.9975*.5*(v+pr);pr=v;d[i]=v;p=(p+1)%N}KS.set(k,b);return b}
 function pluck(m,t,dur,o={}){
   const ac=ZM.ac(),A=amp(),f=ZM.mf(m),src=ac.createBufferSource(),g=ac.createGain(),lp=ac.createBiquadFilter();src.buffer=ksBuf(f);
-  lp.type='lowpass';lp.frequency.value=o.pm?Math.min(900,f*3):Math.min(9000,f*10);src.connect(lp);lp.connect(g);g.connect(A.inp);
+  lp.type='lowpass';lp.frequency.value=o.pm?Math.min(900,f*3):Math.min(9000,f*LPK);src.connect(lp);lp.connect(g);g.connect(A.inp);
   const vel=(o.leg?.55:o.x?.5:.85)*(o.vel||1);g.gain.setValueAtTime(vel,t);
   const end=t+(o.pm?.14:o.x?.05:dur);g.gain.setTargetAtTime(0,end,o.pm||o.x?.03:.08);
   const pr=src.playbackRate;pr.setValueAtTime(o.slFrom?Math.pow(2,(o.slFrom-m)/12):1,t);
@@ -48,10 +54,10 @@ const SPC=13,TOP=30;
 function drawTab(bars,W){
   const U=Math.max(46,Math.min(80,(W-40)/9)),rows=[];let row=[],x=30;
   bars.forEach((b,bi)=>{const w=b.len*U+26;if(row.length&&x+w>W-4){rows.push(row);row=[];x=30}row.push({b,bi,x,w});x+=w});if(row.length)rows.push(row);
-  const RH=TOP+5*SPC+44;let g='',pos=[];const Y=(r,s)=>r*RH+TOP+(s-1)*SPC;
-  rows.forEach((row,ri)=>{const y0=Y(ri,1),y6=Y(ri,6),end=row[row.length-1].x+row[row.length-1].w;
-    for(let s=1;s<=6;s++)g+=`<line class="ln" x1="4" x2="${end}" y1="${Y(ri,s)}" y2="${Y(ri,s)}"/>`;
-    g+=`<rect x="7" y="${y0+6}" width="14" height="54" class="nb"/><text class="tb" x="14" y="${y0+19}" text-anchor="middle">T</text><text class="tb" x="14" y="${y0+36}" text-anchor="middle">A</text><text class="tb" x="14" y="${y0+53}" text-anchor="middle">B</text>`;
+  const RH=TOP+(NS-1)*SPC+44;let g='',pos=[];const Y=(r,s)=>r*RH+TOP+(s-1)*SPC;
+  rows.forEach((row,ri)=>{const y0=Y(ri,1),y6=Y(ri,NS),end=row[row.length-1].x+row[row.length-1].w;
+    for(let s=1;s<=NS;s++)g+=`<line class="ln" x1="4" x2="${end}" y1="${Y(ri,s)}" y2="${Y(ri,s)}"/>`;
+    {const hh=(NS-1)*SPC-11,st=hh/3;g+=`<rect x="7" y="${y0+6}" width="14" height="${hh}" class="nb"/><text class="tb" x="14" y="${y0+6+st*.5+4}" text-anchor="middle">T</text><text class="tb" x="14" y="${y0+6+st*1.5+4}" text-anchor="middle">A</text><text class="tb" x="14" y="${y0+6+st*2.5+4}" text-anchor="middle">B</text>`}
     g+=`<line class="bl" x1="4" x2="4" y1="${y0}" y2="${y6}"/>`;
     for(const c of row){g+=`<line class="bl" x1="${c.x+c.w}" x2="${c.x+c.w}" y1="${y0}" y2="${y6}"/>`;
       const prev={};
@@ -67,7 +73,7 @@ function drawTab(bars,W){
           if(n.r)gg+=`<path class="ar" d="M${ex+18} ${y0-10} Q${ex+28} ${y0-10} ${ex+28} ${y-2}" marker-end="url(#tah)"/>`;
           if(n.vib)gg+=`<path class="ar" d="M${ex-8} ${y0-12} q3 -4 6 0 t6 0 t6 0 t6 0"/>`;
           if(n.pm)gg+=`<text class="tk" x="${ex}" y="${y0-6}" text-anchor="middle">PM</text>`;
-          if(n.dedo)gg+=`<text class="tk" x="${ex+9}" y="${y-6}" style="fill:var(--red)">${n.dedo}</text>`;
+          if(n.dedo)gg+=`<text class="tk" x="${ex+9}" y="${y-6}" style="fill:var(--red)">${n.dedo==='o'?'P':n.dedo}</text>`;
           prev[n.s]=ex}
         // haste rítmica
         if(e.n.length){gg+=`<line class="st" x1="${ex}" x2="${ex}" y1="${y6+9}" y2="${y6+(e.d>=2?18:28)}"/>`}
@@ -82,18 +88,18 @@ function drawTab(bars,W){
   return{svg:`<svg class="tab" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tablatura"><defs><marker id="tah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${g}</svg>`,pos};
 }
 /* ============ braço de 22 casas ============ */
-const NF=CFG.NF||22,NX0=40,NW=1180,TUN=[0,64,59,55,50,45,40];/* índice = corda */
+const NF=CFG.NF||22,NX0=40,NW=1180,SP=NS<=5?42:30,NB=26+(NS-1)*SP+18,NMID=(26+26+(NS-1)*SP)/2;/* NB = fim da madeira */
 const fx=f=>NX0+NW*(1-Math.pow(2,-f/12))/(1-Math.pow(2,-NF/12));
 const fc=f=>f===0?NX0-18:(fx(f-1)+fx(f))/2;
-const sy=s=>26+(s-1)*30;
-function neckSvg(){let g=`<svg class="neck" viewBox="0 0 ${NX0+NW+20} 206" role="img" aria-label="Braço do instrumento, ${NF} casas">`;
-  g+=`<rect x="${NX0}" y="8" width="${NW}" height="186" fill="${CFG.braco||'#2a1f19'}"/>`;
-  for(const f of [3,5,7,9,15,17,19,21].filter(f=>f<=NF))g+=`<circle cx="${fc(f)}" cy="101" r="7" fill="#d9d2c3" opacity=".5"/>`;
-  g+=`<circle cx="${fc(12)}" cy="71" r="7" fill="#d9d2c3" opacity=".5"/><circle cx="${fc(12)}" cy="131" r="7" fill="#d9d2c3" opacity=".5"/>`;
-  g+=`<rect x="${NX0-6}" y="8" width="7" height="186" fill="#efe6d2"/>`;
-  for(let f=1;f<=NF;f++)g+=`<line x1="${fx(f)}" x2="${fx(f)}" y1="8" y2="194" stroke="#b8b8bf" stroke-width="2"/>`;
-  for(const f of [1,3,5,7,9,12,15,17,19,21].filter(f=>f<=NF))g+=`<text x="${fc(f)}" y="204" text-anchor="middle" font-size="11" font-weight="800" fill="#b8a98f">${f}</text>`;
-  for(let s=1;s<=6;s++)g+=`<line x1="${NX0-30}" x2="${NX0+NW}" y1="${sy(s)}" y2="${sy(s)}" stroke="#e8e2d2" stroke-width="${.7+(s-1)*.38}"/><text x="10" y="${sy(s)+4}" font-size="11" font-weight="800" fill="#b8a98f">${ZM.NL[TUN[s]%12].replace('#','♯')}</text>`;
+const sy=s=>26+(s-1)*SP;
+function neckSvg(){let g=`<svg class="neck" viewBox="0 0 ${NX0+NW+20} ${NB+12}" role="img" aria-label="Braço do instrumento, ${NF} casas">`;
+  g+=`<rect x="${NX0}" y="8" width="${NW}" height="${NB-8}" fill="${CFG.braco||'#2a1f19'}"/>`;
+  for(const f of [3,5,7,9,15,17,19,21].filter(f=>f<=NF))g+=`<circle cx="${fc(f)}" cy="${NMID}" r="7" fill="#d9d2c3" opacity=".5"/>`;
+  g+=`<circle cx="${fc(12)}" cy="${NMID-(NS>4?30:SP*.5)}" r="7" fill="#d9d2c3" opacity=".5"/><circle cx="${fc(12)}" cy="${NMID+(NS>4?30:SP*.5)}" r="7" fill="#d9d2c3" opacity=".5"/>`;
+  g+=`<rect x="${NX0-6}" y="8" width="7" height="${NB-8}" fill="#efe6d2"/>`;
+  for(let f=1;f<=NF;f++)g+=`<line x1="${fx(f)}" x2="${fx(f)}" y1="8" y2="${NB}" stroke="#b8b8bf" stroke-width="2"/>`;
+  for(const f of [1,3,5,7,9,12,15,17,19,21].filter(f=>f<=NF))g+=`<text x="${fc(f)}" y="${NB+10}" text-anchor="middle" font-size="11" font-weight="800" fill="#b8a98f">${f}</text>`;
+  for(let s=1;s<=NS;s++)g+=`<line x1="${NX0-30}" x2="${NX0+NW}" y1="${sy(s)}" y2="${sy(s)}" stroke="#e8e2d2" stroke-width="${NS<=5?1.6+(s-1)*.6:.7+(s-1)*.38}"/><text x="10" y="${sy(s)+4}" font-size="11" font-weight="800" fill="#b8a98f">${ZM.NL[TUN[s]%12].replace('#','♯')}</text>`;
   g+='<g id="npos"></g><g id="nnow"></g><g id="nmap"></g><g id="nhz"></g></svg>';return g}
 
 /* ============ página ============ */
@@ -171,12 +177,12 @@ function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);pla
 window.zmPlaying=()=>playing;
 
 /* ---- mapa do braço ---- */
-const SCALES={penta:['Pentatônica menor',[0,3,5,7,10]],pentaM:['Pentatônica maior',[0,2,4,7,9]],blues:['Blues',[0,3,5,6,7,10]],maior:['Escala maior',[0,2,4,5,7,9,11]],menor:['Menor natural',[0,2,3,5,7,8,10]],todas:['Todas as notas',[0,1,2,3,4,5,6,7,8,9,10,11]],nota:['Só uma nota',[0]]};
+const SCALES={penta:['Pentatônica menor',[0,3,5,7,10]],pentaM:['Pentatônica maior',[0,2,4,7,9]],blues:['Blues',[0,3,5,6,7,10]],maior:['Escala maior',[0,2,4,5,7,9,11]],menor:['Menor natural',[0,2,3,5,7,8,10]],todas:['Todas as notas',[0,1,2,3,4,5,6,7,8,9,10,11]],...(CFG.escalas||{}),nota:['Só uma nota',[0]]};
 let MP={sc:'penta',tom:9};try{Object.assign(MP,JSON.parse(localStorage.getItem('zm-'+CFG.key+'-map')||'{}'))}catch(e){}
 let QZ=null;
 function renderMapa(){
   const p=$('#pl');p.innerHTML='';
-  p.append(ZM.el('h1',{text:'Mapa do braço'}),ZM.el('p',{class:'lead',text:'Veja onde estão as notas e as escalas nas 22 casas. As casas 12 a 22 repetem as notas da casa 0 a 10, uma oitava acima. Toque nas notas para ouvir.'}));
+  p.append(ZM.el('h1',{text:'Mapa do braço'}),ZM.el('p',{class:'lead',text:'Veja onde estão as notas, as escalas e os arpejos nas '+NF+' casas. A partir da casa 12 as notas se repetem, uma oitava acima. Toque nas notas para ouvir.'}));
   const c=ZM.el('div',{class:'mapc'});const ss=ZM.el('select');for(const k in SCALES)ss.append(ZM.el('option',{value:k,text:SCALES[k][0]}));ss.value=MP.sc;
   const ts=ZM.el('select');ZM.NB.forEach((n,i)=>ts.append(ZM.el('option',{value:i,text:n})));ts.value=MP.tom;
   const sv=()=>{try{localStorage.setItem('zm-'+CFG.key+'-map',JSON.stringify(MP))}catch(e){}};
@@ -185,18 +191,18 @@ function renderMapa(){
   const nw=ZM.el('div',{class:'neckw',id:'neckw'});nw.innerHTML=neckSvg();p.append(nw);
   p.append(ZM.el('p',{class:'note',id:'mapInfo'}));
   const qz=ZM.el('div',{class:'qz',id:'qz'});p.append(ZM.el('h2',{text:'Teste: encontre a nota no braço',style:'font-size:22px'}),qz);qzIdle();
-  let h='';for(let s=1;s<=6;s++)for(let f=0;f<=NF;f++)h+=`<rect class="hz" data-s="${s}" data-f="${f}" x="${f?fx(f-1):NX0-34}" y="${sy(s)-15}" width="${f?fx(f)-fx(f-1):34}" height="30"/>`;$('#nhz').innerHTML=h;
-  $('#nhz').addEventListener('pointerdown',e=>{const r=e.target.closest('.hz');if(!r)return;const s=+r.dataset.s,f=+r.dataset.f;amp();setTimbre('limpo');setEco(false,90);pluck(TUN[s]+f,ZM.now()+.01,.9,{});if(QZ)qzAnswer(s,f)});
+  let h='';for(let s=1;s<=NS;s++)for(let f=0;f<=NF;f++)h+=`<rect class="hz" data-s="${s}" data-f="${f}" x="${f?fx(f-1):NX0-34}" y="${sy(s)-SP/2}" width="${f?fx(f)-fx(f-1):34}" height="${SP}"/>`;$('#nhz').innerHTML=h;
+  $('#nhz').addEventListener('pointerdown',e=>{const r=e.target.closest('.hz');if(!r)return;const s=+r.dataset.s,f=+r.dataset.f;amp();setTimbre(CFG.timbreMapa||'limpo');setEco(false,90);pluck(TUN[s]+f,ZM.now()+.01,.9,{});if(QZ)qzAnswer(s,f)});
   drawMap();
 }
 function drawMap(){const [nm,iv]=SCALES[MP.sc];let g='';const cols=['#ffcf33','#7fd6ae','#9ec5ff','#f4a59d','#d6b4ff','#ffd8a8','#c8f0a0'];
-  for(let s=1;s<=6;s++)for(let f=0;f<=NF;f++){const pc=(TUN[s]+f)%12,d=(pc-MP.tom+12)%12;if(!iv.includes(d))continue;const root=d===0,col=root?'#e23b2e':(MP.sc==='todas'?(ZM.acid(pc)?'#9b9a95':'#e8e2d2'):cols[iv.indexOf(d)%cols.length]);
+  for(let s=1;s<=NS;s++)for(let f=0;f<=NF;f++){const pc=(TUN[s]+f)%12,d=(pc-MP.tom+12)%12;if(!iv.includes(d))continue;const root=d===0,col=root?'#e23b2e':(MP.sc==='todas'?(ZM.acid(pc)?'#9b9a95':'#e8e2d2'):cols[iv.indexOf(d)%cols.length]);
     g+=`<g class="mp"><circle cx="${fc(f)}" cy="${sy(s)}" r="12" fill="${col}"/><text x="${fc(f)}" y="${sy(s)+4}" text-anchor="middle" ${root?'style="fill:#fff"':''}>${ZM.NL[pc].replace('#','♯')}</text></g>`}
   $('#nmap').innerHTML=QZ?'':g;$('#mapInfo').textContent=MP.sc==='nota'?'Todos os '+ZM.NB[MP.tom]+' do braço. Repare no desenho de oitava: duas cordas abaixo e duas casas à frente.':nm+' de '+ZM.NB[MP.tom]+': as notas vermelhas são a tônica ('+ZM.NB[MP.tom]+'). Use as tônicas como pontos de referência para ligar os desenhos.'}
 function qzIdle(){const q=$('#qz');q.innerHTML='';q.append(ZM.el('p',{class:'note',text:'O app pede uma nota numa corda e você toca na casa certa. 10 perguntas, das casas 0 a 12.'}),ZM.el('button',{class:'btn pri',text:'Começar o teste',onclick:qzStart}))}
 function qzStart(){QZ={i:0,ok:0};$('#nmap').innerHTML='';qzNext()}
-function qzNext(){if(QZ.i>=10){const ok=QZ.ok;ZM.treino(CFG.treinoMapa,ok,10,ok*10,'0-12');QZ=null;drawMap();const q=$('#qz');q.innerHTML='';q.append(ZM.el('div',{class:'q',text:ok+'/10'}),ZM.el('div',{class:'res '+(ok>=7?'ok':'no'),text:ok>=9?'Excelente! Você conhece o braço.':ok>=7?'Muito bem!':'Continue treinando: comece pelas notas naturais da 6ª e da 5ª corda.'}),ZM.el('button',{class:'btn pri',text:'Fazer de novo',onclick:qzStart}));return}
-  const s=ZM.rnd(1,6);let pc;do pc=ZM.rnd(0,11);while(ZM.acid(pc)&&Math.random()<.6);QZ.s=s;QZ.pc=pc;QZ.lock=false;const q=$('#qz');q.innerHTML='';
+function qzNext(){if(QZ.i>=10){const ok=QZ.ok;ZM.treino(CFG.treinoMapa,ok,10,ok*10,'0-12');QZ=null;drawMap();const q=$('#qz');q.innerHTML='';q.append(ZM.el('div',{class:'q',text:ok+'/10'}),ZM.el('div',{class:'res '+(ok>=7?'ok':'no'),text:ok>=9?'Excelente! Você conhece o braço.':ok>=7?'Muito bem!':'Continue treinando: comece pelas notas naturais da '+NS+'ª e da '+(NS-1)+'ª corda.'}),ZM.el('button',{class:'btn pri',text:'Fazer de novo',onclick:qzStart}));return}
+  const s=ZM.rnd(1,NS);let pc;do pc=ZM.rnd(0,11);while(ZM.acid(pc)&&Math.random()<.6);QZ.s=s;QZ.pc=pc;QZ.lock=false;const q=$('#qz');q.innerHTML='';
   q.append(ZM.el('div',{class:'note',text:'Pergunta '+(QZ.i+1)+' de 10 · acertos: '+QZ.ok}),ZM.el('div',{class:'q',text:'Toque um '+ZM.NB[pc]+' na '+s+'ª corda'}),ZM.el('div',{class:'note',id:'qfb',text:'Use as casas 0 a 12.'}))}
 function qzAnswer(s,f){if(QZ.lock)return;if(s!==QZ.s){$('#qfb').textContent='Essa é a '+s+'ª corda. Procure na '+QZ.s+'ª.';return}
   QZ.lock=true;const ok=(TUN[s]+f)%12===QZ.pc;if(ok)QZ.ok++;const right=(QZ.pc-TUN[s]%12+12)%12;

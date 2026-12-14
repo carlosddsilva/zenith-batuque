@@ -142,7 +142,7 @@ function renderLesson(){
   const qz=ZM.el('div',{class:'qz'});qz.append(ZM.el('h2',{text:'Teste rápido',style:'font-size:20px'}));const ans={};
   les.quiz.forEach((q,k)=>{const fs=ZM.el('fieldset');fs.append(ZM.el('legend',{text:q.p}));const ord=ZM.shuffle(q.o.map((_,j)=>j));ord.forEach(j=>{const o=q.o[j];const lb=ZM.el('label');const r=ZM.el('input',{type:'radio',name:'q'+k});
     lb.dataset.j=j;r.addEventListener('change',()=>{ans[k]=j;[...fs.querySelectorAll('label')].forEach(x=>x.className=+x.dataset.j===j?(j===q.c?'ok':'no'):'');upd()});if(done(cur.id,les.id)&&j===q.c){r.checked=true;ans[k]=j;lb.className='ok'}lb.append(r,ZM.el('span',{text:o}));fs.append(lb)});qz.append(fs)});
-  w.append(qz);
+  if(les.quiz.length)w.append(qz);
   const fin=ZM.el('div',{class:'fin'}),bt=ZM.el('button',{class:'btn pri'}),msg=ZM.el('span',{class:'note'});
   const nx=cur.licoes[i+1];
   fin.append(bt,msg);if(i>0)fin.append(ZM.el('a',{class:'btn',href:'#'+cur.id+'/'+cur.licoes[i-1].id,text:'← Anterior'}));if(nx)fin.append(ZM.el('a',{class:'btn',href:'#'+cur.id+'/'+nx.id,text:'Próxima →'}));

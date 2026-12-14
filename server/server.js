@@ -156,13 +156,13 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'contrabaixo', 'outros'];
 
 /* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
 let TRILHAS = [];
 function loadTrilhas() { try { TRILHAS = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'trilhas.json'), 'utf8')).trilhas.map(t => ({ id: t.id, nome: t.nome, instrumento: t.instrumento, licoes: t.licoes.map(l => l.id) })); } catch (e) { TRILHAS = []; } }
 loadTrilhas();
-const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria' };
+const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria', contrabaixo: 'Exercícios de contrabaixo', bracob: 'Notas no braço (contrabaixo)' };
 function ativ(uid) { const a = db.atividades[uid] = db.atividades[uid] || {}; a.licoes = a.licoes || {}; a.treinos = a.treinos || {}; a.certificados = a.certificados || {}; return a; }
 function trilhaResumo(uid) {
   const a = db.atividades[uid] || {}, L = a.licoes || {};
@@ -273,7 +273,7 @@ const MODULOS = {
   guitarra: { nome: 'Guitarra', paginas: ['/guitarra.html', '/penta.html'], trilhas: ['guitarra-violonista'], inst: ['Guitarra'] },
   bateria: { nome: 'Bateria', paginas: ['/bateria-escola.html'], trilhas: ['bateria-iniciante'], inst: ['Bateria'] },
   teclado: { nome: 'Teclado', paginas: [], trilhas: ['teclado-iniciante'], inst: ['Teclado'] },
-  contrabaixo: { nome: 'Contrabaixo', paginas: [], trilhas: [], inst: ['Contrabaixo'] },
+  contrabaixo: { nome: 'Contrabaixo', paginas: ['/contrabaixo.html'], trilhas: ['contrabaixo-iniciante'], inst: ['Contrabaixo', 'Baixo'] },
   canto: { nome: 'Canto', paginas: [], trilhas: [], inst: ['Canto'] }
 };
 const turmasDoAluno = uid => db.turmas.filter(t => (t.alunos || []).includes(uid));

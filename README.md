@@ -15,6 +15,7 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `/afinador.html` | Afinador, encontre a nota e precisão rítmica pelo microfone |
 | `/ouvido.html` | Percepção musical e leitura de partitura |
 | `/violao-escola.html` | Escola de violão: acordes, batidas, dedilhado, melodias, exercícios, mapa do braço |
+| `/contrabaixo.html` | Escola de contrabaixo (4 cordas): fundamentos, escalas, arpejos, grooves, baixo no louvor, walking bass, slap e tapping, exercícios e mapa do braço |
 | `/bateria-escola.html` | Escola de bateria: rudimentos, grooves, viradas, exercícios e leitura, com bateria animada |
 | `/guitarra.html` | Escola de guitarra: tablaturas, base, solo, exercícios e mapa do braço |
 | `/violao-ritmos.html` | 14 ritmos de violão do guia com braço animado e a gravação original |

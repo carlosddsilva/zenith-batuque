@@ -1,5 +1,22 @@
 # Changelog
 
+## v3.8.0 — Escola de contrabaixo
+- Nova **Escola de contrabaixo** (4 cordas, Mi Lá Ré Sol, 20 casas) com 46 aulas do iniciante ao avançado, todas com tablatura que toca, braço animado e metas de andamento:
+  - Fundamentos (7): cordas soltas com i/m, figuras rítmicas, abafar, notas naturais, um dedo por casa, oitava, tônica e quinta.
+  - Escalas (8): maior em Dó e Sol, menor natural, pentatônicas, blues, maior em duas oitavas, dórico e mixolídio.
+  - Arpejos (4): tríades, arpejos na progressão, tétrades (7M, m7, 7, m7♭5), duas oitavas.
+  - Grooves e estilos (10): rock/louvor, balada, oitavas, hino 4/4, valsa 3/4, marcha 2/4, samba, baião, gospel, funk.
+  - Baixo no louvor (4): base G–D–Em–C, baixo descendo (D/F♯), dinâmica verso/refrão, preenchimentos.
+  - Walking bass (3): 1-3-5 + aproximação, blues de 12 compassos em Fá, ii–V–I.
+  - Técnicas avançadas (5): ligados, notas fantasmas, slap (T/P), slap com fantasma e hammer, tapping.
+  - Exercícios (5) e Mapa do braço com escalas, arpejos e modos, e teste de notas.
+- Timbres de baixo: dedos, palheta e slap.
+- Trilha **Contrabaixo do zero** (12 lições com checklist e teste).
+- O módulo Contrabaixo das turmas passa a liberar/bloquear a escola e a trilha de contrabaixo.
+- Afinador abre direto no contrabaixo pelo link "Afinar o baixo".
+- O motor das escolas de cordas agora aceita qualquer número de cordas e afinação; guitarra e violão continuam iguais.
+- Cache do app v30.
+
 ## v3.7.0 — Leitor de PDF na Biblioteca
 - PDFs abrem dentro da própria página da Biblioteca, com todas as páginas em sequência e sempre a partir da página 1 (antes abriam em outra aba, às vezes no meio do arquivo).
 - As páginas se ajustam à largura da tela (celular, tablet e computador) e só são desenhadas quando chegam perto da tela, para não pesar em PDFs grandes.
