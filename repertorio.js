@@ -52,7 +52,8 @@ function viewSong(p,m,tom,lid,li){if(!m){p.append(ZM.el('p',{text:'Música não 
   const n=semis(m.tom,tom),flat=flatFor(tom),lst=lid?DB.listas.find(x=>x.id===lid):null;
   const nav=ZM.el('div',{class:'row'});nav.append(ZM.el('a',{class:'btn',href:lst?'#l='+lst.id:'#',text:'← '+(lst?lst.nome:'Repertório')}));
   if(lst){const prv=lst.itens[li-1],nxt=lst.itens[li+1];if(prv)nav.append(ZM.el('a',{class:'btn',href:`#m=${prv.musica}&t=${encodeURIComponent(prv.tom||'')}&l=${lst.id}&i=${li-1}`,text:'‹ Anterior'}));if(nxt)nav.append(ZM.el('a',{class:'btn pri',href:`#m=${nxt.musica}&t=${encodeURIComponent(nxt.tom||'')}&l=${lst.id}&i=${li+1}`,text:'Próxima ›'}));nav.append(ZM.el('span',{class:'note',text:'Música '+(li+1)+' de '+lst.itens.length}))}
-  if(DB.pode)nav.append(ZM.el('a',{class:'btn',href:'#editar='+m.id,text:'Editar'}));p.append(nav);
+  if(DB.pode){nav.append(ZM.el('a',{class:'btn',href:'#editar='+m.id,text:'Editar'}));if(DB.listas.length){const sl=ZM.el('select',{class:'addsel','aria-label':'Adicionar a uma lista'});sl.append(ZM.el('option',{value:'',text:'+ Adicionar a uma lista…'}));DB.listas.forEach(x=>sl.append(ZM.el('option',{value:x.id,text:x.nome+(x.itens.some(i=>i.musica===m.id)?' ✓':'')})));
+    sl.addEventListener('change',async()=>{const x=DB.listas.find(y=>y.id===sl.value);if(!x)return;sl.disabled=true;try{await addToList(x,m,tom);sl.replaceWith(ZM.el('span',{class:'note',text:'✓ Adicionada à lista "'+x.nome+'" no tom '+tom}))}catch(e){alert(e.message);sl.disabled=false}});nav.append(sl)}}p.append(nav);
   p.append(ZM.el('h1',{text:m.titulo}),ZM.el('div',{class:'meta'},...[m.autor,'Tom original: '+m.tom,m.bpm+' BPM',m.compasso,(ESTILOS.find(e=>e[0]===m.estilo)||[,''])[1]].filter(Boolean).map(t=>ZM.el('span',{text:t}))));
   const c=ZM.el('div',{class:'ctl'}),ts=ZM.el('select',{id:'tom','aria-label':'Tom'});(mi?TONSm:TONS).forEach(t=>ts.append(ZM.el('option',{value:t,text:t})));ts.value=tom;
   const go=t=>{location.hash=`m=${m.id}&t=${encodeURIComponent(t)}`+(lst?`&l=${lst.id}&i=${li}`:'')};ts.addEventListener('change',()=>go(ts.value));
@@ -71,10 +72,15 @@ const sv=()=>{try{localStorage.setItem('zm-rp-fs',FS)}catch(e){}};
 function toggleScroll(){if(scrollT)return stopScroll();const b=$('#rol');b.textContent='■ Parar rolagem';let acc=0;scrollT=setInterval(()=>{acc+=FS/40;if(acc>=1){scrollBy(0,Math.floor(acc));acc%=1}const cw=$('#cw');if(document.fullscreenElement&&cw)cw.scrollTop+=1},40)}
 function stopScroll(){clearInterval(scrollT);scrollT=null;const b=$('#rol');if(b)b.textContent='▼ Rolar sozinho'}
 
+async function addToList(l,m,tom){const b={nome:l.nome,data:l.data,obs:l.obs,itens:l.itens.concat([{musica:m.id,tom:tom||m.tom}])};await api('/api/admin/listas/'+l.id,'PUT',b);await reload()}
 function viewList(p,l){if(!l){p.append(ZM.el('p',{text:'Lista não encontrada.'}),ZM.el('a',{class:'btn',href:'#listas',text:'Voltar'}));return}
   const nav=ZM.el('div',{class:'row'},ZM.el('a',{class:'btn',href:'#listas',text:'← Listas'}));if(DB.pode)nav.append(ZM.el('a',{class:'btn',href:'#editlista='+l.id,text:'Editar lista'}));p.append(nav);
   p.append(ZM.el('h1',{text:l.nome}),ZM.el('p',{class:'lead',text:(l.data?fmtD(l.data)+' · ':'')+l.itens.length+' música(s)'+(l.por?' · por '+l.por:'')}));if(l.obs)p.append(ZM.el('p',{class:'note',text:l.obs}));
   const ol=ZM.el('ol',{class:'lst'});l.itens.forEach((it,i)=>{const m=DB.musicas.find(x=>x.id===it.musica);if(!m)return;const li=ZM.el('li');const a=ZM.el('a',{href:`#m=${m.id}&t=${encodeURIComponent(it.tom||m.tom)}&l=${l.id}&i=${i}`});a.append(ZM.el('b',{text:m.titulo}),ZM.el('span',{text:' · Tom '+(it.tom||m.tom)+(it.obs?' · '+it.obs:'')}));li.append(a);ol.append(li)});p.append(ol);
+  if(!l.itens.length)p.append(ZM.el('p',{class:'note',text:'Esta lista ainda não tem músicas.'}));
+  if(DB.pode){const ad=ZM.el('div',{class:'row'});if(!DB.musicas.length)ad.append(ZM.el('p',{class:'note',text:'Cadastre primeiro as músicas no repertório ("+ Nova música") e depois adicione aqui.'}),ZM.el('a',{class:'btn',href:'#editar',text:'+ Nova música'}));
+    else{const sel=ZM.el('select',{id:'laddv',class:'addsel','aria-label':'Adicionar música à lista'});sel.append(ZM.el('option',{value:'',text:'+ Adicionar música à lista…'}));DB.musicas.slice().sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt')).forEach(m=>sel.append(ZM.el('option',{value:m.id,text:m.titulo+' ('+m.tom+')'+(l.itens.some(i=>i.musica===m.id)?' ✓':'')})));
+      sel.addEventListener('change',async()=>{const m=DB.musicas.find(y=>y.id===sel.value);if(!m)return;sel.disabled=true;try{await addToList(l,m);location.hash='l='+l.id;route()}catch(e){alert(e.message);sel.disabled=false}});ad.append(sel,ZM.el('a',{class:'btn',href:'#editlista='+l.id,text:'Mudar ordem e tons'}))}p.append(ad)}
   if(l.itens.length)p.append(ZM.el('a',{class:'btn pri',href:`#m=${l.itens[0].musica}&t=${encodeURIComponent(l.itens[0].tom||'')}&l=${l.id}&i=0`,text:'▶ Começar pela primeira música'}))}
 
 function editSong(p,m){if(!DB.pode){p.append(ZM.el('p',{text:'Somente professores e coordenação podem editar.'}));return}m=m||{};

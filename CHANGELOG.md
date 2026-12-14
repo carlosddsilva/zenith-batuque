@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.2.3 — Repertório: adicionar músicas em listas já criadas
+- Na página da lista, novo campo **"+ Adicionar música à lista"**, que salva na hora (antes era preciso entrar em "Editar lista").
+- Na página de cada música, **"+ Adicionar a uma lista"**, já no tom escolhido. Músicas que já estão na lista aparecem com ✓.
+- Se ainda não houver músicas cadastradas, a lista avisa e mostra o botão "+ Nova música".
+
 ## v5.2.2 — Correção na Escola de canto
 - **Parar** agora corta o som na hora no Aquecimento, nas Escalas e na Segunda voz (antes as notas já agendadas continuavam tocando).
 - Tocar em **Começar** de novo não sobrepõe mais dois exercícios: o anterior é encerrado antes. Escalas e Segunda voz ganharam o botão Parar.
