@@ -756,6 +756,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { name: mk.app + (mk.igreja ? ' — ' + mk.igreja : ' — academia de música'), short_name: mk.app, start_url: './', display: 'standalone', background_color: '#111113', theme_color: mk.cor, lang: 'pt-BR',
         icons: mk.logo ? [{ src: '/marca/logo?v=' + mk.v, sizes: 'any', type: (/^data:([^;]+)/.exec(db.config.logo) || [])[1] || 'image/png', purpose: 'any' }, { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }] : [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] });
     }
+    if (p === '/privacidade' || p === '/termos' || p === '/legal.css') return serveFile(req, res, path.join(HERE, p === '/legal.css' ? 'legal.css' : p.slice(1) + '.html'), p === '/legal.css' ? '/legal.css' : p + '.html');
     if (p === '/login' || p === '/login.html') return serveFile(req, res, path.join(HERE, 'login.html'), '/login.html');
     if (p === '/admin' || p === '/admin.html') {
       if (!u) return send(res, 302, '', { Location: '/login?next=/admin' });

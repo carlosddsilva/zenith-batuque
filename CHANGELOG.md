@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.2.1 — Páginas públicas de privacidade e termos
+- Novas páginas `/privacidade` e `/termos`, abertas sem login (exigidas pelo Google para publicar o app do backup no Google Drive).
+
 ## v5.2.0 — Backup automático na nuvem
 - Painel › Backup › **Backup automático na nuvem**: o servidor envia sozinho o backup completo (dados + Biblioteca + gravações) para **Google Drive**, **Dropbox**, **OneDrive**, qualquer armazenamento **S3** (Backblaze B2, Cloudflare R2, Wasabi, Amazon S3, iDrive e2, MinIO) ou **WebDAV** (Nextcloud, ownCloud, Koofr).
 - Frequência **diária** (de madrugada) ou **semanal**; escolha quantas cópias manter (4, 8, 12 ou 30); as mais antigas são apagadas sozinhas.
