@@ -32,7 +32,19 @@
 .tab .cur{fill:var(--yel);opacity:.45}
 .neckw{overflow-x:auto;border-radius:14px;background:#1a1411}
 .neck{display:block;min-width:800px;width:100%;height:auto}
-.neck .pos{fill:#e8e2d2;opacity:.22}.neck .now circle{fill:var(--red);stroke:#fff;stroke-width:2}.neck .now text{fill:#fff;font:900 12px Archivo,sans-serif}
+.neck .pos{fill:#e8e2d2;opacity:.22}
+.neckbox{position:relative}
+.strlab{position:absolute;left:0;top:0;bottom:0;width:46px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,#120d0a 70%,transparent);border-radius:14px 0 0 14px}
+.strlab.on{opacity:1}.strlab span{position:absolute;left:6px;height:22px;display:flex;align-items:center;gap:3px;font:900 14px Archivo,sans-serif;color:#ffd27a}.strlab small{font:700 9px Archivo,sans-serif;color:#a8977c}
+.neck .fing{opacity:0;pointer-events:none}.neck .fing circle{fill:var(--red);stroke:#fff;stroke-width:2.5}.neck .fing text{fill:#fff;font:900 13px Archivo,sans-serif;transform:translateY(3.5px)}
+.neck .fing .nm{fill:#ffd27a;font:900 11px Archivo,sans-serif;transform:translateY(-15px);paint-order:stroke;stroke:#120d0a;stroke-width:3px}
+.neck .fing.hit circle{animation:zmHit .35s ease-out}@keyframes zmHit{0%{r:19;stroke-width:5}100%{r:15;stroke-width:2.5}}
+.neck .nxt{fill:none;stroke:#ffd27a;stroke-width:2;stroke-dasharray:4 3;opacity:.85}
+.neck .trail{fill:var(--red);opacity:.35;animation:zmTrail .9s ease-out forwards}@keyframes zmTrail{to{opacity:0;r:4}}
+.neck .str.vib{animation:zmVib .28s linear;stroke:#ffe9b0}@keyframes zmVib{0%,100%{transform:translateY(0)}20%{transform:translateY(1.4px)}40%{transform:translateY(-1.4px)}60%{transform:translateY(.9px)}80%{transform:translateY(-.6px)}}
+.neck .win{fill:rgba(255,210,122,.10);stroke:#ffd27a;stroke-width:1.5;stroke-dasharray:6 4}
+.neck .mp.out{opacity:.28}
+@media(prefers-reduced-motion:reduce){.neck .fing{transition:none!important}.neck .fing.hit circle,.neck .str.vib,.neck .trail{animation:none}}
 .neck .mp circle{stroke:#fff;stroke-width:1.5}.neck .mp text{font:800 11px Archivo,sans-serif;fill:#151515}
 .neck .hz{fill:transparent;cursor:pointer}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 14px;font-size:13px;color:var(--mut)}

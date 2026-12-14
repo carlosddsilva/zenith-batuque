@@ -52,7 +52,7 @@ const CFG={key:'bx',doInst:'do contrabaixo',treino:'contrabaixo',treinoMapa:'bra
    ['Mão esquerda','Um dedo por casa: dedo 1 numa casa, 2 na seguinte, 3 e 4 nas próximas. Aperte logo atrás do traste, com o polegar atrás do braço.'],
    ['Abafar é tocar','Corda que não está tocando fica abafada: a mão esquerda encosta de leve e o polegar direito segura as graves. Baixo limpo vale mais que baixo rápido.'],
    ['Os níveis','Nível 1 e 2: iniciante. Nível 3: intermediário. Nível 4 e 5: avançado. Em cada aula, ligue o metrônomo e suba o andamento só quando tocar sem erro.']],
-  botoes:[['#f-soltas','Começar pelas cordas soltas'],['afinador.html#baixo','Afinar o baixo'],['trilha.html#contrabaixo-iniciante','Seguir a trilha'],['#mapa','Mapa do braço']]}};
+  botoes:[['#f-soltas','Começar pelas cordas soltas'],['#p-pos1','Pentatônica e frases'],['afinador.html#baixo','Afinar o baixo'],['trilha.html#contrabaixo-iniciante','Seguir a trilha'],['#mapa','Mapa do braço']]}};
 
 /* ---------- ajudantes para escrever as linhas de baixo ---------- */
 const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
@@ -217,6 +217,60 @@ const ITEMS=[
   dicas:['O preenchimento termina sempre na tônica do próximo acorde, no tempo 1.','Menos é mais: um preenchimento a cada 4 ou 8 compassos.'],
   tab:prog([['G','q:0 q:0 q:0 q:0'],['C','q:0 q:0 q:0 q:0'],['G','q:0 q:0 q:0 q:0'],['D','q:0 e:7 e:9 e:12 e:9 e:7 e:4']])},
 
+/* ================= FRASES E PENTATÔNICA ================= */
+ {cat:'frases',id:'p-pos1',nome:'Pentatônica de Lá — 1ª posição (casa 5)',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'A posição mais usada: duas notas por corda, da casa 5 à 8. A tônica (Lá) está na 4ª corda, casa 5, e na 2ª corda, casa 7.',
+  dicas:['Dedo 1 na casa 5 e dedo 4 na casa 8, sem mudar a mão.','No Mapa do braço, escolha Pentatônica menor, Lá, posição 1, e toque "Tocar a posição" para ver e ouvir.'],
+  tab:bars(updown(['4/5','4/8','3/5','3/7','2/5','2/7','1/5','1/7'].map((n,i)=>n)).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'frases',id:'p-pos2',nome:'Pentatônica de Lá — 2ª posição (casa 7)',nivel:2,bpm:70,meta:120,timbre:'baixo',
+  desc:'Começa no Dó (4ª corda, casa 8). Liga a 1ª posição à 3ª.',
+  dicas:['Repare que as notas são as mesmas da 1ª posição, só em outro lugar.','Fale o nome das notas: Dó Ré Mi Sol Lá.'],
+  tab:bars(updown(['4/8','4/10','3/7','3/10','2/7','2/10','1/7','1/9']).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'frases',id:'p-pos3',nome:'Pentatônica de Lá — 3ª posição (casa 10)',nivel:3,bpm:70,meta:120,timbre:'baixo',
+  desc:'Começa no Ré (4ª corda, casa 10). A tônica Lá aparece na 3ª corda, casa 12.',
+  dicas:['Use dedo 1 na casa 10 e dedo 3 na casa 12.','Ligue com a 2ª posição usando um slide na 4ª corda.'],
+  tab:bars(updown(['4/10','4/12','3/10','3/12','2/10','2/12','1/9','1/12']).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'frases',id:'p-pos4',nome:'Pentatônica de Lá — 4ª posição (casa 12)',nivel:3,bpm:70,meta:120,timbre:'baixo',
+  desc:'Começa no Mi (4ª corda, casa 12): é a 1ª posição da corda solta, uma oitava acima.',
+  dicas:['Compare com as cordas soltas: casa 12 = corda solta, uma oitava acima.','Mantenha o polegar atrás do braço, mesmo nas casas altas.'],
+  tab:bars(updown(['4/12','4/15','3/12','3/15','2/12','2/14','1/12','1/14']).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'frases',id:'p-pos5',nome:'Pentatônica de Lá — 5ª posição (casa 3)',nivel:3,bpm:70,meta:120,timbre:'baixo',
+  desc:'Começa no Sol (4ª corda, casa 3) e fecha o ciclo: depois dela vem de novo a 1ª posição.',
+  dicas:['Agora você conhece as 5 posições: o braço inteiro.','Toque as 5 em sequência: 5ª, 1ª, 2ª, 3ª, 4ª.'],
+  tab:bars(updown(['4/3','4/5','3/3','3/5','2/2','2/5','1/2','1/5']).map((n,i)=>'e:'+n+(i%2?'@m':'@i')))},
+ {cat:'frases',id:'p-braco',nome:'Ligando as posições pelo braço',nivel:4,bpm:70,meta:110,timbre:'baixo',
+  desc:'Três notas por corda, subindo na diagonal da casa 5 até a 17 com slides. Assim você sai de uma posição e entra na outra sem parar.',
+  dicas:['O slide (/) leva o dedo 1 para a nova posição.','Olhe para a próxima tônica antes de deslizar.'],
+  tab:bars(updown(['4/5','4/8','4/10S','3/7','3/10','3/12S','2/10','2/12','2/14S','1/12','1/14','1/17S']).map(n=>'e:'+n))},
+ {cat:'frases',id:'p-motivo',nome:'Motivo: uma ideia de 3 notas',nivel:2,bpm:72,meta:110,timbre:'baixo',
+  desc:'Uma frase nasce de uma ideia pequena. Aqui o motivo Lá–Dó–Ré é repetido com o mesmo ritmo, subindo um degrau da pentatônica a cada compasso, até chegar na tônica.',
+  dicas:['Cante o motivo antes de tocar.','Depois crie o seu: escolha 3 notas e um ritmo, e repita subindo.'],
+  tab:`e:4/5 e:4/8 q:3/5 h:r | e:4/8 e:3/5 q:3/7 h:r | e:3/5 e:3/7 q:2/5 h:r | e:3/7 e:2/5 q:2/7 h:r`},
+ {cat:'frases',id:'p-pergunta',nome:'Pergunta e resposta',nivel:2,bpm:72,meta:110,timbre:'baixo',
+  desc:'A pergunta termina numa nota "em aberto" (o Mi, quinta de Lá). A resposta começa igual e termina na tônica (Lá), fechando a frase.',
+  dicas:['Ouça a diferença: terminar no Mi pede continuação, terminar no Lá conclui.','Na banda, use pergunta e resposta para conversar com o violão ou a voz.'],
+  tab:`e:4/5 e:4/8 e:3/5 e:3/7 q:2/5 q:r | e:2/5 e:2/7 e:2/5 e:3/7 h:3/7 | e:4/5 e:4/8 e:3/5 e:3/7 q:2/5 q:r | e:2/7 e:2/5 e:3/7 e:3/5 h:4/5`},
+ {cat:'frases',id:'p-seq3',nome:'Sequência em grupos de 3 (tercinas)',nivel:3,bpm:60,meta:100,timbre:'baixo',
+  desc:'Na 1ª posição, toque 3 notas, volte uma e toque mais 3: 1-2-3, 2-3-4, 3-4-5… em tercinas. Cria frases que sobem e descem com cara de solo.',
+  dicas:['Conte "1-e-a, 2-e-a": três notas por tempo.','A primeira nota de cada grupo um pouco mais forte.'],
+  tab:(()=>{const N=['4/5','4/8','3/5','3/7','2/5','2/7','1/5','1/7'],up=[],dn=[];for(let i=0;i<6;i++)up.push(N[i],N[i+1],N[i+2]);const R=N.slice().reverse();for(let i=0;i<6;i++)dn.push(R[i],R[i+1],R[i+2]);const t=up.concat(dn).map(n=>'et:'+n);const o=[];for(let i=0;i<t.length;i+=12)o.push(t.slice(i,i+12).join(' '));return o.join(' | ')})()},
+ {cat:'frases',id:'p-seq4',nome:'Sequência em grupos de 4',nivel:3,bpm:60,meta:110,timbre:'baixo',
+  desc:'1-2-3-4, 2-3-4-5, 3-4-5-6… Treina a mão e dá ideias prontas para preenchimentos mais longos.',
+  dicas:['Comece devagar, sem errar nenhuma nota.','Depois tente a sequência descendo.'],
+  tab:(()=>{const N=['4/5','4/8','3/5','3/7','2/5','2/7','1/5','1/7'],t=[];for(let i=0;i<5;i++)t.push(...N.slice(i,i+4));const R=N.slice().reverse();for(let i=0;i<5;i++)t.push(...R.slice(i,i+4));return bars(t.map((n,i)=>'e:'+n+(i%2?'@m':'@i')))})()},
+ {cat:'frases',id:'p-blues',nome:'Frase de blues com a ♭5',nivel:3,bpm:70,meta:110,timbre:'baixo',
+  desc:'Pentatônica de Lá com a nota de passagem Mi♭ (a "blue note"): uma frase que sobe e outra que desce até a tônica.',
+  dicas:['Toque com swing: a primeira colcheia de cada tempo um pouco mais longa.','A ♭5 é de passagem: não pare nela.'],
+  tab:`e:4/5 e:4/8 e:3/5 e:3/6 e:3/7 e:2/5 q:2/7 | e:2/7 e:2/5 e:3/7 e:3/6 e:3/5 e:4/8 q:4/5`},
+ {cat:'frases',id:'p-preench',nome:'Preenchimento com pentatônica maior (louvor)',nivel:3,bpm:72,meta:100,timbre:'baixo',
+  desc:'Três compassos de base em G – C – D e, no quarto, uma frase com a pentatônica maior de Sol que desce e chega no Sol pelo Fá♯.',
+  dicas:['A última nota (Fá♯) é a sensível: ela "puxa" para o Sol.','Na igreja, use o preenchimento só na passagem para o refrão.'],
+  tab:`q:4/3 q:4/3 q:4/3 q:4/3 | q:3/3 q:3/3 q:3/3 q:3/3 | q:3/5 q:3/5 q:3/5 q:3/5 | e:3/5 e:2/2 e:2/5 e:2/2 e:3/5 e:3/2 e:4/5 e:4/2 | w:4/3`},
+ {cat:'frases',id:'p-suavez',nome:'Agora é sua vez: groove e espaço para criar',nivel:3,bpm:76,meta:100,timbre:'baixo',met:true,
+  desc:'O app toca dois compassos de groove em Lá menor e deixa dois compassos em silêncio. Nesse espaço, crie a sua frase com a pentatônica da 1ª posição e termine no Lá.',
+  dicas:['Use as ideias das aulas anteriores: motivo, pergunta e resposta, sequência.','O metrônomo fica ligado para você não perder o tempo no silêncio.','Grave no celular e ouça depois: frase boa é frase que você consegue cantar.'],
+  tab:`e:4/5 e:4/5 e:r e:4/5 q:3/7 e:4/5 e:4/8 | e:4/5 e:4/5 e:r e:4/5 q:3/7 e:3/5 e:4/8 | w:r | w:r`},
+
 /* ================= WALKING BASS ================= */
  {cat:'walking',id:'w-intro',nome:'Walking: 1 3 5 e aproximação',nivel:4,bpm:90,meta:140,timbre:'baixo',
   desc:'Uma nota por tempo: tônica, terça, quinta e uma nota meia casa abaixo do próximo acorde. É a fórmula básica do walking bass.',
@@ -275,7 +329,7 @@ const ITEMS=[
   dicas:['Relaxe o braço; a força vem dos dedos.','Ligue "Subir 4 BPM a cada volta" quando estiver firme.'],
   tab:prog([['G','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['C','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['D','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12'],['G','s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:0 s:7 s:7 s:12 s:12 s:7 s:7 s:0 s:0']])}
 ];
-const CATS=[['intro','Primeiros passos'],['fund','Fundamentos'],['escalas','Escalas'],['arpejos','Arpejos'],['grooves','Grooves e estilos'],['louvor','Baixo no louvor'],['walking','Walking bass'],['tecnicas','Técnicas avançadas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
+const CATS=[['intro','Primeiros passos'],['fund','Fundamentos'],['escalas','Escalas'],['arpejos','Arpejos'],['grooves','Grooves e estilos'],['louvor','Baixo no louvor'],['frases','Frases e pentatônica'],['walking','Walking bass'],['tecnicas','Técnicas avançadas'],['exerc','Exercícios'],['mapa','Mapa do braço']];
 </script>
 <script src="cordas.js"></script>
 <script src="conta.js" defer></script>

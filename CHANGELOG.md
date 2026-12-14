@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.9.0 — Nomes das cordas, frases com pentatônica e braço animado
+- **Nome das cordas antes do primeiro traste** (ex.: 1ª G, 2ª D, 3ª A, 4ª E no baixo) em contrabaixo, guitarra e violão. No celular, quando o braço rola, os nomes ficam presos à esquerda.
+- **Braço animado** ao tocar uma aula: o dedo desliza até a próxima nota com o nome da nota acima dele, a corda tocada vibra, a próxima nota aparece tracejada e as notas anteriores deixam um rastro que some.
+- **Mapa do braço**: escolha a posição da escala (ex.: as 5 posições da pentatônica), veja a região destacada e toque "Tocar a posição" para ouvir e ver a escala subindo e descendo, no andamento que quiser.
+- Contrabaixo: nova parte **Frases e pentatônica** com 13 aulas: as 5 posições da pentatônica de Lá, ligando as posições pelo braço, motivo, pergunta e resposta, sequências de 3 (tercinas) e de 4, frase de blues, preenchimento com pentatônica maior no louvor e "Agora é sua vez" (groove com compassos em silêncio para o aluno criar).
+- Trilha de contrabaixo aponta para as novas aulas. Cache do app v31.
+
 ## v3.8.0 — Escola de contrabaixo
 - Nova **Escola de contrabaixo** (4 cordas, Mi Lá Ré Sol, 20 casas) com 46 aulas do iniciante ao avançado, todas com tablatura que toca, braço animado e metas de andamento:
   - Fundamentos (7): cordas soltas com i/m, figuras rítmicas, abafar, notas naturais, um dedo por casa, oitava, tônica e quinta.
