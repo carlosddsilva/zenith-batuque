@@ -15,6 +15,10 @@ Academia de música em PWA: ritmos de bateria com backing tracks, simulador de b
 | `/afinador.html` | Afinador, encontre a nota e precisão rítmica pelo microfone |
 | `/ouvido.html` | Percepção musical e leitura de partitura |
 | `/violao-escola.html` | Escola de violão: acordes, batidas, dedilhado, melodias, exercícios, mapa do braço |
+| `/teclado-escola.html` | Escola de teclado: fundamentos, acordes e inversões, levadas (hino, valsa, marcha, balada, arpejo, pop, gospel), louvor, escalas, melodias, exercícios, leitura em clave de sol e fá, mapa de acordes |
+| `/canto.html` | Escola de canto com microfone: aquecimento guiado, cante a nota, intervalos, escalas, segunda voz, extensão vocal, saúde e respiração |
+| `/repertorio.html` | Repertório da igreja: cifras com troca de tom, listas do culto/ensaio, modo apresentação (professores editam) |
+| `/banda.html` | Banda virtual: bateria, baixo, teclado e violão tocando a sequência de acordes em 10 estilos |
 | `/contrabaixo.html` | Escola de contrabaixo (4 cordas): fundamentos, escalas, arpejos, grooves, baixo no louvor, walking bass, slap e tapping, exercícios e mapa do braço |
 | `/bateria-escola.html` | Escola de bateria: rudimentos, grooves, viradas, exercícios e leitura, com bateria animada |
 | `/guitarra.html` | Escola de guitarra: tablaturas, base, solo, exercícios e mapa do braço |

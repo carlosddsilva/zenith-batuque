@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de teclado — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style>
+.kbw{overflow-x:auto;border-radius:16px;background:#1d1d24;padding:10px 8px 4px}
+.kb{display:block;width:100%;height:auto}
+.kb .w rect{fill:#fbfaf6;stroke:#1d1d24;stroke-width:1.2}.kb .b rect{fill:#1b1b1f;stroke:#000}
+.kb .k{cursor:pointer;transition:transform .06s}.kb .k.r,.kb .k.l{transform:translateY(2px)}
+.kb .w.r rect{fill:#e8453a}.kb .b.r rect{fill:#b3261e}.kb .w.l rect{fill:#5b8fe6}.kb .b.l rect{fill:#2f5fb8}
+.kb .k.nx rect{stroke:#ffcf33;stroke-width:3;stroke-dasharray:5 3}
+.kb .kn{font:800 10px Archivo,sans-serif;fill:#8a8a93}.kb .kf{font:900 13px Archivo,sans-serif;fill:#fff}
+.kb .tag rect{fill:#e8453a}.kb .tag.l rect{fill:#2f6fd6}.kb .tag text{font:900 11px Archivo,sans-serif;fill:#fff}
+.rot{display:flex;flex-wrap:wrap;gap:8px}
+.rot .bar{display:flex;gap:3px;flex:1 1 220px;max-width:100%;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 22px;position:relative;min-height:74px}
+.rot .bn{position:absolute;left:6px;top:6px;font:800 11px Archivo,sans-serif;color:var(--mut)}
+.rot .ev{min-width:0;display:grid;grid-template-rows:18px 1fr 1fr;border-radius:8px;background:var(--cell);padding:2px 4px;font-size:12px;font-weight:800;overflow:hidden}
+.rot .ev .cf{color:var(--red);font-weight:900;font-size:13px;white-space:nowrap}
+.rot .ev .hr{color:#c0392b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rot .ev .hl{color:#2f6fd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rot .ev.on{background:var(--yel);color:#151515}
+.chinfo{background:var(--cell);border-radius:14px;padding:12px 14px;font-size:16px}.chinfo b{font-size:24px}
+.fb.ok{color:var(--grn);font-weight:800}.fb.no{color:var(--red);font-weight:800}
+</style>
+<style id="zm-resp">
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Teclado</small><b>Escola de teclado</b></div>
+  <a href="trilha.html#teclado-iniciante">Trilha de teclado</a>
+  <a href="repertorio.html">Repertório</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+    <div class="its" id="its" style="margin-top:12px"></div>
+  </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script>
+/* ---------- ajudantes para escrever as aulas ---------- */
+const TREINO='teclado';
+const PCX={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const N=s=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);return (+m[3]+1)*12+PCX[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const T=m=>ZM.NL[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const hs=a=>a==='='||a==='-'?a:(Array.isArray(a)?(a.length?a.map(x=>Array.isArray(x)?T(x[0])+'@'+x[1]:T(x)).join('+'):'-'):a);
+const tk=(d,R,L,lab)=>(lab?'['+lab+'] ':'')+d+':'+((R==='-'||(Array.isArray(R)&&!R.length))&&(L==='-'||(Array.isArray(L)&&!L.length))?'r':hs(R)+'/'+hs(L));
+/* inversões fechadas de um acorde (mão direita) */
+function voices(name){const ch=ZM.parseChord(name);const pcs=[];ch.iv.forEach(x=>{const pc=(ch.root+x)%12;if(!pcs.includes(pc))pcs.push(pc)});const out=[];
+  for(let s=52;s<=72;s++){if(!pcs.includes(s%12))continue;const v=[s];for(let k=1;k<12&&v.length<Math.min(4,pcs.length);k++){const m=s+k;if(pcs.includes(m%12)&&!v.some(x=>x%12===m%12))v.push(m)}if(v.length===Math.min(4,pcs.length)&&v[v.length-1]<=79)out.push(v)}return out}
+/* condução de vozes: cada acorde escolhe a inversão mais perto do anterior */
+function lead(names,start=[60,64,67]){let prev=start;return names.map(n=>{const V=voices(n);let best=V[0],bd=1e9;for(const v of V){const c=v.reduce((a,b)=>a+b,0)/v.length,pc=prev.reduce((a,b)=>a+b,0)/prev.length,d=Math.abs(c-pc)+Math.abs(c-64)*.25;if(d<bd){bd=d;best=v}}prev=best;return best})}
+const bassOf=n=>{const ch=ZM.parseChord(n);let m=36+ch.bass;while(m<41)m+=12;while(m>52)m-=12;return m};
+const rootPc=n=>ZM.parseChord(n).root;
+/* levadas: recebe acordes (um por compasso) e devolve o texto da aula */
+function lev(st,names,o={}){const R=lead(names,o.start);return names.map((n,i)=>{const r=R[i],L=bassOf(n),l5=L+7<=52?L+7:L-5,ch=ZM.parseChord(n),third=ch.iv.includes(3)&&!ch.iv.includes(4)?3:4;
+  switch(st){
+  case 'bloco':return tk('w',r,[L],n);
+  case 'hino':return [tk('q',r,[L],n),tk('q',r,[L]),tk('q',r,[L]),tk('q',r,[L])].join(' ');
+  case 'hinoh':return [tk('h',r,[L],n),tk('h',r,[l5])].join(' ');
+  case 'valsa':return [tk('q','-',[L],n),tk('q',r,'-'),tk('q',r,'-')].join(' ');
+  case 'marcha':return [tk('e','-',[L],n),tk('e',r,'-'),tk('e','-',[l5]),tk('e',r,'-')].join(' ');
+  case 'balada':return [tk('q.',r,[L-12<36?L:L-12,L-12<36?L+12:L],n),tk('e',r,'='),tk('h',r,[L-12<36?L:L-12,L-12<36?L+12:L])].join(' ');
+  case 'arpR':{let b=60+ch.root;if(b>66)b-=12;const a=[b,b+7,b+12,b+12+third,b+12,b+7,b,b+7];return a.map((m,k)=>tk('e',[m],k?'=':[L],k?null:n)).join(' ')}
+  case 'arpL':{let b=36+ch.bass;if(b<40)b+=12;const a=[b,b+7,b+12,b+12+third,b+12,b+7,b,b+7];return a.map((m,k)=>tk('e',k?'=':r,[m],k?null:n)).join(' ')}
+  case 'pop':return [tk('q.',r,[L],n),tk('e',r,'='),tk('q','-','='),tk('q',r,'=')].join(' ');
+  case 'pop8':return [tk('e',r,[L],n),tk('e',r,'='),tk('e','-','='),tk('e',r,'='),tk('e','-',[L]),tk('e',r,'='),tk('e',r,'='),tk('e','-','=')].join(' ');
+  case 'gospel':return [tk('q.',r,[L-12<36?L:L-12,L-12<36?L+12:L],n),tk('e','-','='),tk('e',r,'='),tk('e','-','='),tk('q',r.map(x=>x),'=')].join(' ');
+  }}).join(' | ')}
+/* escala com dedilhado: notas e dedos, em colcheias, subindo e descendo */
+function scale(notes,fingers,hand='R',d='e'){const up=notes.map((n,i)=>[N(n),fingers[i]]),dn=up.slice(0,-1).reverse().map((x,i)=>[x[0],fingers.slice(0,-1).reverse()[i]]);const per=d==='q'?4:8,all=up.concat(dn);if(all.length%per)all.push(...Array(per-all.length%per).fill(null));
+  const toks=all.map(x=>x?(hand==='R'?tk(d,[x],'-'):tk(d,'-',[x])):tk(d,'-','-'));const o=[];for(let i=0;i<toks.length;i+=per)o.push(toks.slice(i,i+per).join(' '));return o.join(' | ')}
+const ord=arr=>arr.join(' | ');
+
+const INTRO={titulo:'Primeiros passos no teclado',lead:'Do Dó central aos acordes e levadas do louvor: cada aula toca sozinha, mostra no teclado as teclas de cada mão (direita em vermelho, esquerda em azul) com o número do dedo, e você pode desligar o som de uma das mãos para tocar ela você mesmo.',
+ cards:[['Ache o Dó','As teclas pretas vêm em grupos de 2 e de 3. O Dó é a tecla branca logo à esquerda do grupo de 2. O Dó do meio do teclado é o Dó central (Dó4).'],
+  ['Os dedos','Nas duas mãos: 1 = polegar, 2 = indicador, 3 = médio, 4 = anelar, 5 = mínimo. O número aparece na tecla durante a aula.'],
+  ['Postura','Sente-se na altura em que o antebraço fique reto com o teclado. Dedos curvos, como segurando uma bola, e pulso solto.'],
+  ['Mão direita e esquerda','Na igreja, a direita costuma tocar os acordes e a melodia, e a esquerda, o baixo (a nota que dá nome ao acorde, ou a nota depois da barra, como o Mi em C/E).'],
+  ['Piano ou órgão','Escolha o som em cada aula. Órgão segura a nota enquanto a tecla está apertada; piano vai sumindo. Hinos soam bem no órgão; louvor, no piano.'],
+  ['Os níveis','Nível 1 e 2: iniciante. Nível 3: intermediário. Nível 4 e 5: avançado. Suba o andamento só quando tocar sem erro.']],
+ botoes:[['#f-brancas','Começar pela primeira aula'],['#a-maiores','Primeiros acordes'],['#l-balada','Levada de louvor'],['#mapa','Mapa de acordes'],['#leitura','Leitura de partitura']]};
+
+const P1=['C','G','Am','F'],P1b=['C','G','Am','F','C','G','F','C'];
+const ITEMS=[
+/* ================= FUNDAMENTOS ================= */
+ {cat:'fund',id:'f-brancas',nome:'Teclas brancas: Dó Ré Mi Fá Sol Lá Si',nivel:1,bpm:60,meta:100,maos:'Mão direita',
+  desc:'A escala de Dó só com teclas brancas, do Dó central ao Dó de cima. Repare na passagem do polegar por baixo do dedo 3 para continuar subindo.',
+  dicas:['Fale o nome de cada nota enquanto toca.','Na descida, o dedo 3 passa por cima do polegar.'],
+  seq:scale(['C4','D4','E4','F4','G4','A4','B4','C5'],[1,2,3,1,2,3,4,5],'R','q')},
+ {cat:'fund',id:'f-5d',nome:'Cinco dedos, mão direita (Dó a Sol)',nivel:1,bpm:60,meta:110,maos:'Mão direita',
+  desc:'Cada dedo fica numa tecla: polegar no Dó, mínimo no Sol. É a posição de partida de quase todo iniciante.',
+  dicas:['Dedos curvos e relaxados.','Só o dedo que toca se mexe; os outros ficam encostados nas teclas.'],
+  seq:scale(['C4','D4','E4','F4','G4'],[1,2,3,4,5],'R','q')},
+ {cat:'fund',id:'f-5e',nome:'Cinco dedos, mão esquerda (Dó a Sol)',nivel:1,bpm:60,meta:110,maos:'Mão esquerda',
+  desc:'Mesmas notas uma oitava abaixo, agora com a mão esquerda: mínimo no Dó, polegar no Sol.',
+  dicas:['Na mão esquerda, os números ficam ao contrário: o 5 é o primeiro.','Toque devagar e com o mesmo volume em todos os dedos.'],
+  seq:scale(['C3','D3','E3','F3','G3'],[5,4,3,2,1],'L','q')},
+ {cat:'fund',id:'f-juntas',nome:'As duas mãos juntas',nivel:1,bpm:56,meta:100,maos:'Duas mãos',
+  desc:'As duas mãos na posição de cinco dedos, tocando as mesmas notas em oitavas diferentes. Treina a coordenação.',
+  dicas:['Comece devagar: as duas notas precisam soar ao mesmo tempo.','Os dedos são diferentes (direita 1, esquerda 5), mas as notas são iguais.'],
+  seq:(()=>{const R=['C4','D4','E4','F4','G4','F4','E4','D4'],L=['C3','D3','E3','F3','G3','F3','E3','D3'],fr=[1,2,3,4,5,4,3,2],fl=[5,4,3,2,1,2,3,4];const t=R.map((n,i)=>tk('q',[[N(n),fr[i]]],[[N(L[i]),fl[i]]]));return ord([t.slice(0,4).join(' '),t.slice(4).join(' '),t.slice(0,4).join(' '),tk('w',[[N('C4'),1]],[[N('C3'),5]])])})()},
+ {cat:'fund',id:'f-contrario',nome:'Movimento contrário',nivel:2,bpm:56,meta:100,maos:'Duas mãos',
+  desc:'Os polegares começam juntos no Dó central; a direita sobe e a esquerda desce ao mesmo tempo, como um espelho.',
+  dicas:['As duas mãos usam os mesmos números de dedo ao mesmo tempo.','Fica mais fácil do que parece: os dedos fazem o mesmo movimento.'],
+  seq:(()=>{const R=['C4','D4','E4','F4','G4','F4','E4','D4'],L=['C4','B3','A3','G3','F3','G3','A3','B3'],f=[1,2,3,4,5,4,3,2];const t=R.map((n,i)=>tk('q',[[N(n),f[i]]],[[N(L[i]),f[i]]]));return ord([t.slice(0,4).join(' '),t.slice(4).join(' '),t.slice(0,4).join(' '),tk('w',[[N('C4'),1]],[[N('C4'),1]])])})()},
+ {cat:'fund',id:'f-pretas',nome:'Teclas pretas: grupos de 2 e de 3',nivel:1,bpm:66,meta:110,maos:'Mão direita',
+  desc:'As cinco teclas pretas formam a escala pentatônica: qualquer combinação delas soa bem. Ótimo para perder o medo das pretas.',
+  dicas:['Use os dedos 2 e 3 no grupo de 2 e os dedos 2, 3 e 4 no grupo de 3.','Invente uma melodia só com as pretas.'],
+  seq:scale(['C#4','D#4','F#4','G#4','A#4','C#5'],[2,3,2,3,4,5],'R','q')},
+ {cat:'fund',id:'f-ritmo',nome:'Ritmo: semibreve, mínima, semínima e colcheia',nivel:1,bpm:60,meta:100,maos:'Duas mãos',
+  desc:'O acorde de Dó com 1, 2, 4 e 8 toques por compasso. Contar em voz alta é o segredo.',
+  dicas:['Conte "1 2 3 4" e, nas colcheias, "1 e 2 e 3 e 4 e".','A mão esquerda segura o Dó grave o compasso inteiro.'],
+  seq:(()=>{const c=[N('C4'),N('E4'),N('G4')],L=[N('C3')];return ord([tk('w',c,L,'C'),[tk('h',c,L,'C'),tk('h',c,'=')].join(' '),[tk('q',c,L,'C'),tk('q',c,'='),tk('q',c,'='),tk('q',c,'=')].join(' '),Array.from({length:8},(_,i)=>tk('e',c,i?'=':L,i?null:'C')).join(' ')])})()},
+
+/* ================= ACORDES ================= */
+ {cat:'acordes',id:'a-maiores',nome:'Acordes maiores: C, F e G',nivel:1,bpm:60,meta:100,maos:'Duas mãos',
+  desc:'Três teclas: a nota do acorde, pula uma, toca, pula uma, toca (1-3-5). A mão esquerda toca a nota que dá nome ao acorde.',
+  dicas:['Dedos 1, 3 e 5 na mão direita.','Repare que F e G usam inversões para a mão quase não se mover.'],
+  seq:lev('bloco',['C','F','G','C'])},
+ {cat:'acordes',id:'a-menores',nome:'Acordes menores: Am, Dm e Em',nivel:1,bpm:60,meta:100,maos:'Duas mãos',
+  desc:'No acorde menor, a nota do meio fica meia tecla abaixo. Som mais triste e suave.',
+  dicas:['Compare C (Dó Mi Sol) com Cm (Dó Mi♭ Sol): só a nota do meio muda.','Am, Dm e Em usam só teclas brancas.'],
+  seq:lev('bloco',['Am','Dm','Em','Am'])},
+ {cat:'acordes',id:'a-campo',nome:'Campo harmônico de Dó maior',nivel:2,bpm:66,meta:110,maos:'Duas mãos',
+  desc:'Os 7 acordes do tom de Dó, subindo: C Dm Em F G Am B°. Quase toda música em Dó usa só esses acordes.',
+  dicas:['Mesma forma (1-3-5) em todas as teclas brancas.','Repare quais soam maiores (C F G), menores (Dm Em Am) e o diminuto (B°).'],
+  seq:(()=>{const ns=['C','Dm','Em','F','G','Am','Bdim','C'],t=ns.map((n,i)=>{const r=ZM.parseChord(n).root,b=60+r-(r>=0&&i===7?-12:0),v=n==='Bdim'?[N('B4'),N('D5'),N('F5')]:ZM.parseChord(n).iv.map(x=>(60+r+(i===7?12:0))+x);return tk('h',v,[48+r+(i===7?0:0)],n==='Bdim'?'B°':n)});return ord([t.slice(0,2).join(' '),t.slice(2,4).join(' '),t.slice(4,6).join(' '),t.slice(6,8).join(' ')])})()},
+ {cat:'acordes',id:'a-inv',nome:'Inversões do acorde de Dó',nivel:2,bpm:60,meta:100,maos:'Mão direita',
+  desc:'As mesmas três notas em ordem diferente: fundamental (Dó Mi Sol), 1ª inversão (Mi Sol Dó) e 2ª inversão (Sol Dó Mi). As inversões fazem a mão andar pouco entre um acorde e outro.',
+  dicas:['A nota de cima de uma inversão é a de baixo da próxima, uma oitava acima.','Dedos 1-3-5 na fundamental; 1-2-5 nas inversões.'],
+  seq:ord([[tk('h',[[60,1],[64,3],[67,5]],[48],'C'),tk('h',[[64,1],[67,2],[72,5]],'=','C/1ª')].join(' '),[tk('h',[[67,1],[72,2],[76,5]],'=','C/2ª'),tk('h',[[72,1],[76,3],[79,5]],'=','C')].join(' '),[tk('h',[[67,1],[72,2],[76,5]],'=','C/2ª'),tk('h',[[64,1],[67,2],[72,5]],'=','C/1ª')].join(' '),tk('w',[[60,1],[64,3],[67,5]],[48],'C')])},
+ {cat:'acordes',id:'a-conducao',nome:'Trocar de acorde sem pular: C – F – G – C',nivel:2,bpm:66,meta:110,maos:'Duas mãos',
+  desc:'Com inversões, de C para F só dois dedos se movem, e de C para G também. É assim que o tecladista da igreja troca de acorde suave e rápido.',
+  dicas:['A nota que é igual nos dois acordes fica parada.','Observe no teclado: a mão quase não sai do lugar.'],
+  seq:lev('hinoh',['C','F','G','C','Am','F','G','C'])},
+ {cat:'acordes',id:'a-tetrades',nome:'Acordes com sétima: 7M, m7 e 7',nivel:3,bpm:60,meta:96,maos:'Duas mãos',
+  desc:'Quatro notas: o acorde mais a sétima. Cmaj7 (sonhador), Dm7 e Em7 (suaves), G7 (pede resolução) e Am7.',
+  dicas:['A sétima maior fica meia tecla abaixo da oitava; a sétima menor, uma tecla inteira abaixo.','G7 quer ir para C: ouça a tensão e a resolução.'],
+  seq:lev('bloco',['Cmaj7','Dm7','Em7','Fmaj7','G7','Am7','Dm7','G7','Cmaj7'])},
+ {cat:'acordes',id:'a-louvor',nome:'Cores do louvor: sus4, add9 (2) e 7(4)',nivel:3,bpm:64,meta:96,maos:'Duas mãos',
+  desc:'Acordes muito usados no louvor moderno: o sus4 (4) que "suspende" e volta, o add9 (2) que deixa o som aberto, e o 7(4) que prepara o refrão.',
+  dicas:['Csus4 → C: o Fá desce para o Mi.','No add9, a 9ª (Ré, em C) entra junto do acorde.'],
+  seq:ord([[tk('h',lead(['Csus4'])[0],[48],'C4'),tk('h',lead(['C'])[0],'=','C')].join(' '),tk('w',lead(['Cadd9'])[0],[48],'C2'),[tk('h',lead(['G7sus4'],[59,62,67])[0],[43],'G7(4)'),tk('h',lead(['G7'],[59,62,67])[0],'=','G7')].join(' '),tk('w',lead(['Cadd9'])[0],[48],'C2')])},
+ {cat:'acordes',id:'a-baixo',nome:'Acordes com baixo: C/E, G/B, F/A, D/F♯',nivel:3,bpm:60,meta:96,maos:'Duas mãos',
+  desc:'A nota depois da barra vai na mão esquerda. Com isso o baixo anda por graus, e a progressão fica bonita: C – G/B – Am – C/G – F – C/E – Dm – G.',
+  dicas:['A mão direita toca o acorde normal; só a esquerda muda.','Ouça a linha do baixo descendo de nota em nota.'],
+  seq:lev('hinoh',['C','G/B','Am','C/G','F','C/E','Dm','G'])},
+
+/* ================= LEVADAS ================= */
+ {cat:'levadas',id:'l-bloco',nome:'Acorde em bloco (semibreve)',nivel:1,bpm:70,meta:100,maos:'Duas mãos',
+  desc:'A levada mais simples: o acorde inteiro no tempo 1 e segurado até o fim do compasso. Usada em momentos calmos, oração e ministração.',
+  dicas:['Toque firme e segure; no órgão o som não some.','Troque de acorde exatamente no tempo 1.'],
+  seq:lev('bloco',P1b)},
+ {cat:'levadas',id:'l-hino',nome:'Hino 4/4 (semínimas)',nivel:1,bpm:80,meta:110,maos:'Duas mãos',
+  desc:'O acorde em todos os tempos, com o baixo junto, como nos hinos da Harpa. Fica ótimo no som de órgão.',
+  dicas:['Toque todas as notas com o mesmo peso.','Mude o som para Órgão e compare.'],
+  seq:lev('hino',['C','F','C','G','C','F','G','C'])},
+ {cat:'levadas',id:'l-valsa',nome:'Valsa e hino 3/4',nivel:2,bpm:96,meta:130,bpb:3,maos:'Duas mãos',
+  desc:'Baixo no tempo 1 e acorde nos tempos 2 e 3: "pum-tchá-tchá". É a levada dos hinos em 3/4.',
+  dicas:['O tempo 1 é o mais forte.','Os acordes dos tempos 2 e 3 são mais curtos e leves.'],
+  seq:lev('valsa',['C','C','G7','G7','G7','G7','C','C'])},
+ {cat:'levadas',id:'l-marcha',nome:'Marcha 2/4',nivel:2,bpm:90,meta:120,bpb:2,maos:'Duas mãos',
+  desc:'Baixo e acorde alternados: "pum-tchá, pum-tchá". A mão esquerda alterna a nota do acorde e a quinta.',
+  dicas:['Mão esquerda: tônica, depois quinta.','Mantenha o andamento firme, como uma banda de marcha.'],
+  seq:lev('marcha',['C','C','F','C','G','G','C','C'])},
+ {cat:'levadas',id:'l-balada',nome:'Balada de louvor',nivel:2,bpm:68,meta:90,maos:'Duas mãos',
+  desc:'Mão esquerda em oitava nos tempos 1 e 3; mão direita com o acorde no 1, no "e" do 2 e no 3. A levada mais usada no louvor.',
+  dicas:['Oitava na mão esquerda: dedos 5 e 1.','Use o som de piano.'],
+  seq:lev('balada',P1b)},
+ {cat:'levadas',id:'l-arpR',nome:'Arpejo na mão direita',nivel:2,bpm:70,meta:100,maos:'Duas mãos',
+  desc:'As notas do acorde uma de cada vez (1-5-8-10), em colcheias, sobre o baixo segurado. Ótimo para introduções e momentos suaves.',
+  dicas:['Mão direita aberta: polegar na tônica, dedo 5 na 10ª.','Pedal: se o teclado tiver, segure o pedal durante o compasso.'],
+  seq:lev('arpR',P1)},
+ {cat:'levadas',id:'l-arpL',nome:'Arpejo na mão esquerda',nivel:3,bpm:70,meta:100,maos:'Duas mãos',
+  desc:'Agora a esquerda faz o arpejo (1-5-8-10) e a direita segura o acorde. É a base do piano em baladas e hinos lentos.',
+  dicas:['A esquerda abre bastante: dedo 5 na tônica, polegar na oitava.','Comece só com a mão esquerda (desligue o som da direita).'],
+  seq:lev('arpL',P1)},
+ {cat:'levadas',id:'l-pop',nome:'Pop sincopado',nivel:3,bpm:84,meta:110,maos:'Duas mãos',
+  desc:'O acorde antecipado: toque no 1, no "e" do 2 (puxado) e no 4. Dá movimento para músicas mais animadas.',
+  dicas:['A segunda batida vem antes do tempo 3: conte "1 . e 2 e 3 4".','A mão esquerda segura o baixo o compasso todo.'],
+  seq:lev('pop',P1b)},
+ {cat:'levadas',id:'l-pop8',nome:'Colcheias com respiro (rock/louvor)',nivel:3,bpm:92,meta:120,maos:'Duas mãos',
+  desc:'Acordes curtos em colcheias, com espaços. Fica muito bem junto com a bateria.',
+  dicas:['Toque curto (staccato): solte a tecla logo.','Os espaços são tão importantes quanto as notas.'],
+  seq:lev('pop8',P1b)},
+ {cat:'levadas',id:'l-gospel',nome:'Gospel com acorde de passagem',nivel:4,bpm:72,meta:92,maos:'Duas mãos',
+  desc:'C – C7 – F – Fm – C/G – A7 – Dm7 – G7: o C7 leva ao F, o Fm dá a cor gospel e o A7 leva ao Dm. É o "molho" do piano gospel.',
+  dicas:['Fm depois de F: só a nota do meio desce meia tecla.','Toque o C7 e o A7 com mais força: eles levam para o próximo acorde.'],
+  seq:lev('gospel',['C','C7','F','Fm','C/G','A7','Dm7','G7'])},
+
+/* ================= LOUVOR ================= */
+ {cat:'louvor',id:'p-sol',nome:'Progressão I – V – vi – IV em Sol (G D Em C)',nivel:2,bpm:70,meta:96,maos:'Duas mãos',
+  desc:'A sequência mais comum do louvor, no tom de Sol. Com ela você acompanha centenas de músicas.',
+  dicas:['Sol maior tem um Fá♯ (tecla preta).','Toque em bloco primeiro; depois troque para a levada de balada.'],
+  seq:lev('balada',['G','D','Em','C','G','D','C','G'])},
+ {cat:'louvor',id:'p-re',nome:'A mesma progressão em Ré (D A Bm G)',nivel:3,bpm:70,meta:96,maos:'Duas mãos',
+  desc:'Ré maior é um tom muito usado para vozes masculinas. Repare no Fá♯ e no Dó♯.',
+  dicas:['Bm usa duas teclas pretas? Não: Si, Ré, Fá♯ (uma só).','Fale o nome dos acordes em voz alta.'],
+  seq:lev('balada',['D','A','Bm','G','D','A','G','D'])},
+ {cat:'louvor',id:'p-desce',nome:'Baixo descendo: C – G/B – Am – Am/G – F – C/E – Dm – G',nivel:3,bpm:68,meta:90,maos:'Duas mãos',
+  desc:'A mão esquerda desce de nota em nota (Dó Si Lá Sol Fá Mi Ré) enquanto a direita segue os acordes. É marca registrada do louvor congregacional.',
+  dicas:['Primeiro toque só a mão esquerda.','Depois junte com a direita em bloco.'],
+  seq:lev('balada',['C','G/B','Am','Am/G','F','C/E','Dm','G'])},
+ {cat:'louvor',id:'p-cadencia',nome:'Introdução e final: IV – V – I e ii – V – I',nivel:2,bpm:66,meta:90,maos:'Duas mãos',
+  desc:'Para começar e terminar a música: F – G – C (IV–V–I) e Dm7 – G7 – C (ii–V–I), terminando num acorde longo.',
+  dicas:['O último acorde é longo: deixe soar.','Use para introduzir qualquer música em Dó.'],
+  seq:ord([lev('hinoh',['F','G']),tk('w',lead(['C'])[0],[48],'C'),lev('hinoh',['Dm7','G7']),tk('w',lead(['Cmaj7'])[0],[48],'C7M')])},
+ {cat:'louvor',id:'p-modula',nome:'Subir meio tom no último refrão (Dó → Ré♭)',nivel:4,bpm:70,meta:90,maos:'Duas mãos',
+  desc:'Antes do último refrão, um acorde de passagem (A♭7, o "V" do novo tom) leva a música meio tom acima. Muito usado para crescer no final.',
+  dicas:['O acorde de passagem dura só um compasso.','Avise a banda: todos mudam de tom juntos.'],
+  seq:lev('balada',['C','G','F','G','Ab7','Db','Ab','Db'])},
+
+/* ================= ESCALAS ================= */
+ {cat:'escalas',id:'e-do',nome:'Escala de Dó maior (duas mãos)',nivel:2,bpm:60,meta:110,maos:'Duas mãos',
+  desc:'Direita: 1 2 3, polegar por baixo, 1 2 3 4 5. Esquerda: 5 4 3 2 1, dedo 3 por cima, 3 2 1. Primeiro cada mão, depois juntas.',
+  dicas:['A passagem do polegar deve ser lisa, sem "buraco" no som.','Desligue o som de uma das mãos e toque ela você.'],
+  seq:(()=>{const R=['C4','D4','E4','F4','G4','A4','B4','C5'],L=['C3','D3','E3','F3','G3','A3','B3','C4'],fr=[1,2,3,1,2,3,4,5],fl=[5,4,3,2,1,3,2,1];const up=R.map((n,i)=>tk('e',[[N(n),fr[i]]],[[N(L[i]),fl[i]]])),dn=R.slice(0,-1).reverse().map((n,i)=>tk('e',[[N(n),fr.slice(0,-1).reverse()[i]]],[[N(L.slice(0,-1).reverse()[i]),fl.slice(0,-1).reverse()[i]]]));return ord([up.join(' '),dn.join(' ')+' '+tk('e','-','-')])})()},
+ {cat:'escalas',id:'e-sol',nome:'Escala de Sol maior (com Fá♯)',nivel:2,bpm:60,meta:110,maos:'Mão direita',
+  desc:'Mesmo dedilhado da escala de Dó, começando no Sol. A sétima nota é Fá♯ (tecla preta).',
+  dicas:['O dedo 4 cai no Fá♯.','Ouça: a escala soa igual à de Dó, só que mais aguda.'],
+  seq:scale(['G4','A4','B4','C5','D5','E5','F#5','G5'],[1,2,3,1,2,3,4,5])},
+ {cat:'escalas',id:'e-fa',nome:'Escala de Fá maior (com Si♭)',nivel:3,bpm:60,meta:110,maos:'Mão direita',
+  desc:'Fá maior tem o Si♭. Na mão direita o dedilhado muda: 1 2 3 4, polegar, 1 2 3 4.',
+  dicas:['O dedo 4 toca o Si♭; o polegar passa depois dele.','Toque devagar até o dedilhado ficar automático.'],
+  seq:scale(['F4','G4','A4','Bb4','C5','D5','E5','F5'],[1,2,3,4,1,2,3,4])},
+ {cat:'escalas',id:'e-la',nome:'Lá menor natural e harmônica',nivel:3,bpm:60,meta:100,maos:'Mão direita',
+  desc:'Lá menor natural usa só teclas brancas. Na harmônica, o Sol vira Sol♯: é o som "oriental" usado em muitos corinhos.',
+  dicas:['Mesmo dedilhado da escala de Dó.','Compare as duas: só uma nota muda.'],
+  seq:scale(['A3','B3','C4','D4','E4','F4','G4','A4'],[1,2,3,1,2,3,4,5])+' | '+scale(['A3','B3','C4','D4','E4','F4','G#4','A4'],[1,2,3,1,2,3,4,5])},
+ {cat:'escalas',id:'e-penta',nome:'Pentatônica menor de Lá (para enfeites)',nivel:3,bpm:70,meta:110,maos:'Mão direita',
+  desc:'Lá Dó Ré Mi Sol: cinco notas que servem para enfeites e respostas entre as frases do cantor.',
+  dicas:['Nenhuma nota soa "errada" sobre Am e C.','Invente uma resposta curta de 4 notas.'],
+  seq:scale(['A4','C5','D5','E5','G5','A5'],[1,2,3,4,1,2])},
+ {cat:'escalas',id:'e-arp',nome:'Arpejos de C, F e G em duas oitavas',nivel:4,bpm:60,meta:100,maos:'Mão direita',
+  desc:'As notas do acorde subindo duas oitavas e descendo. Abre a mão e prepara para os arpejos das levadas.',
+  dicas:['Dedilhado: 1 2 3, polegar, 1 2 3 5.','O polegar passa por baixo depois do dedo 3.'],
+  seq:['C','F','G'].map(c=>{const r=60+rootPc(c);const ns=[0,4,7,12,16,19,24].map(x=>r-(r>64?12:0)+x);const f=[1,2,3,1,2,3,5];const up=ns.map((m,i)=>tk('e',[[m,f[i]]],i?'=':[48+rootPc(c)-(rootPc(c)>4?12:0)],i?null:c)),dn=ns.slice(0,-1).reverse().map((m,i)=>tk('e',[[m,f.slice(0,-1).reverse()[i]]],'='));return ord([up.concat([dn[0]]).join(' '),dn.slice(1).join(' ')+' '+tk('q.','-','-')])}).join(' | ')},
+
+/* ================= MELODIAS ================= */
+ {cat:'melodias',id:'m-brilha',nome:'Brilha, brilha, estrelinha',nivel:1,bpm:80,meta:110,maos:'Duas mãos',
+  desc:'Melodia tradicional na posição de cinco dedos (com a mão aberta até o Lá). A esquerda toca uma nota grave por compasso.',
+  dicas:['Toque primeiro só a melodia (desligue a mão esquerda).','Dó Dó Sol Sol Lá Lá Sol…'],
+  seq:(()=>{const M=[['C4','C4','G4','G4'],['A4','A4','G4'],['F4','F4','E4','E4'],['D4','D4','C4'],['G4','G4','F4','F4'],['E4','E4','D4'],['G4','G4','F4','F4'],['E4','E4','D4'],['C4','C4','G4','G4'],['A4','A4','G4'],['F4','F4','E4','E4'],['D4','D4','C4']],H=['C','F','F','G','C','G','C','G','C','F','F','C'],Lb={C:'C3',F:'F3',G:'G2'};const fg={C4:1,D4:2,E4:3,F4:4,G4:5,A4:5};
+   return ord(M.map((b,i)=>b.map((n,k)=>tk(b.length===3&&k===2?'h':'q',[[N(n),fg[n]]],k?'=':[N(Lb[H[i]])],k?null:H[i])).join(' ')))})()},
+ {cat:'melodias',id:'m-ode',nome:'Ode à Alegria (Beethoven)',nivel:2,bpm:84,meta:110,maos:'Duas mãos',
+  desc:'O famoso tema da 9ª Sinfonia, em Dó, com acompanhamento simples na mão esquerda.',
+  dicas:['Mão direita na posição de cinco dedos (Dó a Sol).','Na última frase, a nota pontuada é mais longa.'],
+  seq:(()=>{const fg={C4:1,D4:2,E4:3,F4:4,G4:5};const B=[[['E4','q'],['E4','q'],['F4','q'],['G4','q']],[['G4','q'],['F4','q'],['E4','q'],['D4','q']],[['C4','q'],['C4','q'],['D4','q'],['E4','q']],[['E4','q.'],['D4','e'],['D4','h']],[['E4','q'],['E4','q'],['F4','q'],['G4','q']],[['G4','q'],['F4','q'],['E4','q'],['D4','q']],[['C4','q'],['C4','q'],['D4','q'],['E4','q']],[['D4','q.'],['C4','e'],['C4','h']]],H=['C','G','C','G','C','G','C','C'],L={C:[N('C3'),N('G3')],G:[N('G2'),N('D3')]};
+   return ord(B.map((b,i)=>b.map(([n,d],k)=>tk(d,[[N(n),fg[n]]],k?'=':L[H[i]],k?null:H[i])).join(' ')))})()},
+ {cat:'melodias',id:'m-graca',nome:'Graça Excelsa (Amazing Grace) — 3/4',nivel:3,bpm:80,meta:100,bpb:3,maos:'Duas mãos',
+  desc:'Melodia tradicional de 1829, cantada no Brasil como "Graça Excelsa". Melodia na direita, baixo e acorde na esquerda.',
+  dicas:['Começa com uma nota "de pegada" no tempo 3.','Toque a melodia um pouco mais forte que o acompanhamento.'],
+  seq:(()=>{const B=[[['r','h'],['G4','q']],[['C5','h'],['E5','e'],['C5','e']],[['E5','h'],['D5','q']],[['C5','h'],['A4','q']],[['G4','h'],['G4','q']],[['C5','h'],['E5','e'],['C5','e']],[['E5','h'],['D5','q']],[['G5','h.']],[['G5','h.']]],H=[null,'C','C','F','C','C','C','G','G'],L={C:[N('C3'),N('G3')],F:[N('F2'),N('C3')],G:[N('G2'),N('D3')]};
+   return ord(B.map((b,i)=>b.map(([n,d],k)=>n==='r'?tk(d,'-','-'):tk(d,[N(n)],k||!H[i]?'=':L[H[i]],k?null:H[i])).join(' ')))})()},
+ {cat:'melodias',id:'m-parabens',nome:'Parabéns a você — 3/4',nivel:2,bpm:90,meta:120,bpb:3,maos:'Duas mãos',
+  desc:'Para os aniversariantes da igreja! Melodia na direita e acorde simples na esquerda.',
+  dicas:['A primeira nota (Sol) é curtinha: "pa-ra".','O ponto mais agudo é o Sol do alto no 5º compasso.'],
+  seq:(()=>{const B=[[['r','h'],['G4','e.'],['G4','s']],[['A4','q'],['G4','q'],['C5','q']],[['B4','h'],['G4','e.'],['G4','s']],[['A4','q'],['G4','q'],['D5','q']],[['C5','h'],['G4','e.'],['G4','s']],[['G5','q'],['E5','q'],['C5','q']],[['B4','q'],['A4','q'],['F5','e.'],['F5','s']],[['E5','q'],['C5','q'],['D5','q']],[['C5','h.']]],H=[null,'C','G7','G7','C','C7','F','C','C'],L={C:[N('C3'),N('G3')],G7:[N('G2'),N('F3')],C7:[N('C3'),N('Bb3')],F:[N('F2'),N('C3')]};
+   return ord(B.map((b,i)=>b.map(([n,d],k)=>n==='r'?tk(d,'-','-'):tk(d,[N(n)],k||!H[i]?'=':L[H[i]],k?null:H[i])).join(' ')))})()},
+
+/* ================= EXERCÍCIOS ================= */
+ {cat:'exerc',id:'x-hanon',nome:'Hanon nº 1 (independência dos dedos)',nivel:2,bpm:60,meta:108,maos:'Duas mãos',
+  desc:'O exercício mais famoso para piano (Hanon, 1873): o mesmo desenho de 8 notas subindo um grau por vez, com as duas mãos em oitavas.',
+  dicas:['Levante bem os dedos e toque com a ponta.','Direita: 1 2 3 4 5 4 3 2. Esquerda: 5 4 3 2 1 2 3 4.'],
+  seq:(()=>{const W=['C','D','E','F','G','A','B'],idx=(n,o)=>N(W[n%7]+(o+Math.floor(n/7)));const pat=[0,2,3,4,5,4,3,2],fr=[1,2,3,4,5,4,3,2],fl=[5,4,3,2,1,2,3,4];const bars=[];for(let s=0;s<6;s++)bars.push(pat.map((p,i)=>tk('s',[[idx(s+p,4),fr[i]]],[[idx(s+p,3),fl[i]]])).join(' ')+' '+pat.map((p,i)=>tk('s',[[idx(s+1+p,4),fr[i]]],[[idx(s+1+p,3),fl[i]]])).join(' '));return ord(bars.filter((_,i)=>i%2===0).concat([tk('w',[[N('C5'),1]],[[N('C4'),5]])]))})()},
+ {cat:'exerc',id:'x-indep',nome:'Mão esquerda em semínimas, direita em colcheias',nivel:2,bpm:66,meta:110,maos:'Duas mãos',
+  desc:'Cada mão com um ritmo diferente: a esquerda marca o tempo e a direita toca o dobro. Base para tocar e cantar ao mesmo tempo.',
+  dicas:['A esquerda é o "relógio": não pode acelerar.','Comece só com a esquerda, depois junte.'],
+  seq:['C','Am','F','G'].map(c=>{const r=lead([c])[0];const L=bassOf(c);return Array.from({length:8},(_,i)=>tk('e',[r[i%r.length]],i%2?'=':[i%4===2?(L+7<=52?L+7:L-5):L],i?null:c)).join(' ')}).join(' | ')},
+ {cat:'exerc',id:'x-rapida',nome:'Troca rápida de acordes',nivel:2,bpm:70,meta:130,maos:'Duas mãos',
+  desc:'C – F – G – C, um acorde por tempo, com inversões. Treina a troca sem atraso, que é o mais difícil para quem começa.',
+  dicas:['Olhe o próximo acorde antes de chegar nele.','Quando acertar 3 vezes seguidas, suba o andamento.'],
+  seq:(()=>{const ns=['C','F','G','C'],R=lead(ns);return ord([0,1,2,3].map(()=>ns.map((n,i)=>tk('q',R[i],[bassOf(n)],n)).join(' ')))})()},
+ {cat:'exerc',id:'x-oitavas',nome:'Oitavas na mão esquerda',nivel:3,bpm:70,meta:110,maos:'Mão esquerda',
+  desc:'Dedos 5 e 1 abertos numa oitava, tocando o baixo de cada acorde em colcheias. Dá peso e firmeza no louvor.',
+  dicas:['Pulso solto; o movimento vem do braço.','Mantenha a mão no formato de oitava ao mudar de nota.'],
+  seq:['C','G','Am','F'].map(c=>{let L=bassOf(c);if(L>47)L-=12;return Array.from({length:8},(_,i)=>tk('e','-',[[L,5],[L+12,1]],i?null:c)).join(' ')}).join(' | ')}
+];
+const CATS=[['intro','Primeiros passos'],['fund','Fundamentos'],['acordes','Acordes'],['levadas','Levadas'],['louvor','Teclado no louvor'],['escalas','Escalas e arpejos'],['melodias','Melodias'],['exerc','Exercícios'],['leitura','Leitura de partitura'],['mapa','Mapa de acordes']];
+</script>
+<script src="teclado.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

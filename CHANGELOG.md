@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.0.0 — Teclado, canto, repertório e banda virtual
+- **Escola de teclado** (44 aulas): fundamentos (cinco dedos, mãos juntas, movimento contrário, teclas pretas, ritmo), acordes (maiores, menores, campo harmônico, inversões, condução, tétrades, sus4/add9/7(4), acordes com baixo), levadas (bloco, hino, valsa, marcha, balada, arpejo nas duas mãos, pop, gospel), teclado no louvor (I–V–vi–IV em Sol e Ré, baixo descendo, introdução e final, modulação), escalas e arpejos, melodias (Brilha brilha, Ode à Alegria, Graça Excelsa, Parabéns), exercícios (Hanon, independência, troca rápida, oitavas). Teclado animado com mão direita/esquerda, dedos e próxima nota; roteiro que acompanha; som de piano ou órgão; som de cada mão liga/desliga. Leitura em clave de sol e de fá (teste) e mapa de acordes e escalas.
+- **Escola de canto** com o microfone: gráfico em tempo real da voz sobre as notas-alvo, aquecimento guiado (6 exercícios subindo meio tom), cante a nota, intervalos, escalas, segunda voz em terças, teste de extensão vocal com sugestão do tipo de voz, saúde vocal e respiração 4-4-8.
+- **Repertório e cifras**: professores e coordenação cadastram músicas colando a cifra (acordes acima da letra ou entre colchetes); qualquer aluno abre, troca o tom (com sugestão de capotraste), aumenta a letra, rola sozinho e apresenta em tela cheia; acordes da música com desenho do violão e notas do teclado. **Listas do culto/ensaio** com o tom de cada música e navegação anterior/próxima.
+- **Banda virtual**: bateria, baixo, teclado e violão tocam a sequência de acordes (de uma música do repertório ou digitada) em 10 estilos — balada, pop, rock, hino, valsa, marcha, samba, baião, gospel e louvor 6/8 — com troca de tom, volume por instrumento e "Eu toco…" para desligar o seu.
+- Turmas: os módulos Teclado e Canto passam a liberar/bloquear as novas escolas. Repertório e banda são para todos.
+- Biblioteca comum: leitura e transposição de qualquer cifra, montagem de acordes no piano e detector de altura ajustável para voz. Backup inclui músicas e listas. Cache do app v34.
+
 ## v3.9.2 — Afinador mais preciso e estável
 - Nova detecção de altura no afinador: janela que cobre pelo menos 2 ciclos da nota (antes era curta demais para o Mi grave do baixo e do violão) e refino em resolução total.
 - O ataque da palhetada é descartado; o resultado é a média de 0,6 s de leituras, sem as que fogem da curva (oitava errada, ruído).

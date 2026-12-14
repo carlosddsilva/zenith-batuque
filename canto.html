@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escola de canto — Zenith Music</title>
+<meta name="theme-color" content="#e23b2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap">
+<link rel="stylesheet" href="escola.css">
+<link rel="stylesheet" href="cordas.css">
+<style>
+.tracew{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:6px}
+.trace{display:block;width:100%;height:280px}
+.lvlw{height:6px;border-radius:3px;background:var(--cell);overflow:hidden}.lvlw div{height:100%;width:0;background:var(--grn);transition:width .08s}
+.big{font-size:20px;font-weight:800}
+.meter{position:relative;height:34px;border-radius:17px;background:linear-gradient(90deg,#f3c9c4,#f6e7b0 35%,#cdeedd 45%,#cdeedd 55%,#f6e7b0 65%,#f3c9c4)}
+.meter .mz{position:absolute;left:50%;top:4px;bottom:4px;width:2px;background:var(--grn)}
+.meter .mn{position:absolute;left:50%;top:3px;width:14px;height:28px;margin-left:-7px;border-radius:7px;background:var(--ink);transition:left .12s}
+.hold{height:12px;border-radius:6px;background:var(--cell);overflow:hidden}.hold div{height:100%;width:0;background:var(--grn);transition:width .1s}
+.breath{display:grid;place-items:center;height:260px;position:relative}
+.breath .bc{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#ffd27a,#e23b2e);opacity:.85;transform:scale(.75)}
+.breath .bt{position:absolute;font-size:22px;font-weight:900;color:#151515;text-align:center;max-width:220px}
+.fb.ok{color:var(--grn);font-weight:800}.fb.no{color:var(--red);font-weight:800}
+</style>
+
+<style id="zm-resp">
+:root{--maxw:1240px}
+@media(min-width:1600px){:root{--maxw:1440px}}
+@media(min-width:2000px){:root{--maxw:1640px}}
+@media(min-width:2400px){:root{--maxw:1880px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}
+input,select,textarea{min-width:0}
+h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
+@media(max-width:600px){.bar{gap:8px!important;padding:8px 12px!important}.bar>a{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="index.html">← Zenith Music</a>
+  <div class="brand"><small>Academia › Canto</small><b>Escola de canto</b></div>
+  <a href="afinador.html">Afinador</a>
+  <a href="repertorio.html">Repertório</a>
+</header>
+<main class="lay">
+  <aside class="card side">
+    <div class="modes" role="tablist" id="cats"></div>
+      </aside>
+  <section class="card pl" id="pl"><p class="note">Carregando…</p></section>
+</main>
+<script src="escola.js"></script>
+<script src="canto.js"></script>
+<script src="conta.js" defer></script>
+</body>
+</html>

@@ -72,7 +72,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
   loadTasks();
 
   /* ---- tempo de estudo: conta enquanto a página está aberta e o aluno está tocando ou mexendo ---- */
-  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':/biblioteca/.test(path)?'biblioteca':/violao-ritmos|violao-escola/.test(path)?'violao':/guitarra/.test(path)?'guitarra':/bateria-escola/.test(path)?'bateria':/contrabaixo/.test(path)?'contrabaixo':'ritmos';
+  const path=location.pathname,area=/harpa/.test(path)?'harpa':/campo/.test(path)?'campo':/penta/.test(path)?'penta':/trilha|certificado/.test(path)?'trilha':/afinador/.test(path)?'afinador':/ouvido/.test(path)?'ouvido':/biblioteca/.test(path)?'biblioteca':/violao-ritmos|violao-escola/.test(path)?'violao':/guitarra/.test(path)?'guitarra':/bateria-escola/.test(path)?'bateria':/contrabaixo/.test(path)?'contrabaixo':/teclado-escola/.test(path)?'teclado':/canto/.test(path)?'canto':/repertorio/.test(path)?'repertorio':/banda/.test(path)?'banda':'ritmos';
   let acc=0,last=Date.now(),act=Date.now();
   for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>act=Date.now(),{passive:true});
   setInterval(()=>{
@@ -94,7 +94,7 @@ dialog.zm-d::backdrop{background:rgba(0,0,0,.45)}
 .zm-pb{height:12px;background:#ecebe5;border-radius:6px;overflow:hidden}.zm-pb i{display:block;height:100%;background:#1f9d6b}
 .zm-h{font-size:15px;font-weight:800;margin:4px 0 0}.zm-li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid #eee;padding:6px 0}.zm-li a{color:#151515;font-weight:800}`;document.head.append(css2);
   const fm=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
-  const TN={afinador:'Afinador',notas:'Encontre a nota',ritmo:'Precisão rítmica',intervalos:'Intervalos',acordes:'Tipos de acorde',graus:'Graus da escala',melodia:'Repita a melodia',leitura:'Leitura de notas',leiturarit:'Leitura rítmica',guitarra:'Exercícios de guitarra',braco:'Notas no braço (guitarra)',violao:'Exercícios de violão',bracov:'Notas no braço (violão)',bateria:'Exercícios de bateria',leiturabat:'Leitura de bateria',contrabaixo:'Exercícios de contrabaixo',bracob:'Notas no braço (contrabaixo)'};
+  const TN={afinador:'Afinador',notas:'Encontre a nota',ritmo:'Precisão rítmica',intervalos:'Intervalos',acordes:'Tipos de acorde',graus:'Graus da escala',melodia:'Repita a melodia',leitura:'Leitura de notas',leiturarit:'Leitura rítmica',guitarra:'Exercícios de guitarra',braco:'Notas no braço (guitarra)',violao:'Exercícios de violão',bracov:'Notas no braço (violão)',bateria:'Exercícios de bateria',leiturabat:'Leitura de bateria',contrabaixo:'Exercícios de contrabaixo',teclado:'Exercícios de teclado',leiturat:'Leitura no teclado',canto:'Exercícios de canto',cantoint:'Intervalos cantados',banda:'Tocar com a banda virtual',bracob:'Notas no braço (contrabaixo)'};
   nm.addEventListener('click',async()=>{
     const box=pd.querySelector('#zmP');box.innerHTML='<p class="zm-empty">Carregando…</p>';pd.showModal();
     let a;try{const r=await fetch('/api/atividades');a=await r.json()}catch(e){box.innerHTML='<p class="zm-empty">Sem conexão agora.</p>';return}

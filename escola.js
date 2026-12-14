@@ -55,8 +55,8 @@ ZM.click = (t, forte) => {
   ZM.ac(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = forte ? 1600 : 1000; o.connect(g); g.connect(out);
   g.gain.setValueAtTime(forte ? .9 : .55, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(t); o.stop(t + .06);
 };
-ZM.drum = (peca, t) => {
-  ZM.ac(); const g = ac.createGain(); g.connect(out);
+ZM.drum = (peca, t, dest, vel = 1) => {
+  ZM.ac(); const g0 = ac.createGain(); g0.gain.value = vel; g0.connect(dest || out); const g = ac.createGain(); g.connect(g0);
   if (peca === 'tom') { const o = ac.createOscillator(); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(110, t + .2); o.connect(g); g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.start(t); o.stop(t + .45); return; }
   if (peca === 'prato') { const L = 1.2, b = ac.createBuffer(1, ac.sampleRate * L, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5000; s.connect(f); f.connect(g); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + L); s.start(t); return; }
   if (peca === 'bumbo') { const o = ac.createOscillator(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); o.connect(g); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.start(t); o.stop(t + .4); return; }
@@ -64,7 +64,7 @@ ZM.drum = (peca, t) => {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = peca === 'caixa' ? 'bandpass' : 'highpass'; f.frequency.value = peca === 'caixa' ? 1800 : 7000;
   s.connect(f); f.connect(g); g.gain.setValueAtTime(peca === 'caixa' ? .8 : .35, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.start(t);
-  if (peca === 'caixa') { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 190; o.connect(og); og.connect(out); og.gain.setValueAtTime(.4, t); og.gain.exponentialRampToValueAtTime(.001, t + .1); o.start(t); o.stop(t + .12); }
+  if (peca === 'caixa') { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 190; o.connect(og); og.connect(g0); og.gain.setValueAtTime(.4, t); og.gain.exponentialRampToValueAtTime(.001, t + .1); o.start(t); o.stop(t + .12); }
 };
 /* converte o horário de um toque na tela para o relógio do áudio */
 ZM.eventTime = ev => {
@@ -72,6 +72,66 @@ ZM.eventTime = ev => {
   if (ac.getOutputTimestamp) { const ts = ac.getOutputTimestamp(); if (ts.performanceTime) return ts.contextTime + ((ev && ev.timeStamp ? ev.timeStamp : performance.now()) - ts.performanceTime) / 1000; }
   return ac.currentTime;
 };
+
+/* ---------- harmonia: ler, transpor e montar acordes a partir da cifra ---------- */
+const PCN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+ZM.pcOf = n => { const m = /^([A-G])([#b♯♭]?)/.exec(n || ''); if (!m) return -1; return (PCN[m[1]] + (m[2] === '#' || m[2] === '♯' ? 1 : m[2] === 'b' || m[2] === '♭' ? -1 : 0) + 12) % 12; };
+/* lê a cifra: devolve {root, iv (intervalos), bass, q (qualidade), name} ou null */
+ZM.parseChord = name => {
+  const m = /^([A-G][#b♯♭]?)([^/\s]*)(?:\/([A-G][#b♯♭]?))?$/.exec((name || '').trim()); if (!m) return null;
+  const root = ZM.pcOf(m[1]); let q = m[2].replace(/[()]/g, '').replace('M7', 'maj7').replace('7M', 'maj7').replace('°', 'dim').replace('ø', 'm7b5').replace('+', 'aug');
+  let iv;
+  const minor = /^m(?!aj)/.test(q), base = minor ? [0, 3, 7] : [0, 4, 7];
+  if (/^dim7?/.test(q)) iv = q.startsWith('dim7') ? [0, 3, 6, 9] : [0, 3, 6];
+  else if (/^aug/.test(q)) iv = [0, 4, 8];
+  else if (/m7b5|m7\(?b5/.test(q)) iv = [0, 3, 6, 10];
+  else iv = base.slice();
+  if (/sus4|^4$|^7?sus$|^74|^7\(?4/.test(q.replace(/^m/, ''))) iv = [0, 5, 7].concat(iv.filter(x => x > 7));
+  if (/sus2/.test(q)) iv = [0, 2, 7];
+  if (/maj7/.test(q)) iv.push(11); else if (/7/.test(q) && !/dim7|m7b5/.test(q)) iv.push(10);
+  if (/^m?(9|11|13)/.test(q) && !iv.includes(10) && !iv.includes(11)) iv.push(10);
+  if (/6/.test(q) && !/b6/.test(q)) iv.push(9);
+  if (/9|add9|2(?!.*sus)/.test(q.replace('sus2', ''))) iv.push(14);
+  if (/11/.test(q)) iv.push(17);
+  if (/b5/.test(q) && !/m7b5/.test(q)) iv = iv.map(x => x === 7 ? 6 : x);
+  if (/#5|5#/.test(q)) iv = iv.map(x => x === 7 ? 8 : x);
+  iv = [...new Set(iv)].sort((a, b) => a - b);
+  return { root, iv, bass: m[3] ? ZM.pcOf(m[3]) : root, q, name: name.trim() };
+};
+/* transpõe a cifra n semitons; flat = usar bemóis */
+ZM.transpose = (name, n, flat) => {
+  const sh = r => { const pc = (ZM.pcOf(r) + n + 120) % 12; return (flat ? NF : NL)[pc]; };
+  return String(name).replace(/^([A-G][#b♯♭]?)/, r => sh(r)).replace(/\/([A-G][#b♯♭]?)/, (x, r) => '/' + sh(r));
+};
+/* tons que costumam ser escritos com bemol */
+ZM.usaBemol = tom => ['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm', 'Ebm'].includes(tom);
+/* notas do acorde no piano: mão direita perto de `centro`, mão esquerda com o baixo */
+ZM.voicing = (ch, centro = 64, inv) => {
+  if (typeof ch === 'string') ch = ZM.parseChord(ch); if (!ch) return { R: [], L: [] };
+  const pcs = ch.iv.filter(x => x < 12).map(x => (ch.root + x) % 12).concat(ch.iv.filter(x => x >= 12).map(x => (ch.root + x) % 12));
+  let best = null;
+  for (let s = centro - 8; s <= centro + 4; s++) { if (!pcs.includes(((s % 12) + 12) % 12)) continue;
+    const R = [s]; for (let k = 1; k < 12 && R.length < Math.min(4, pcs.length); k++) { const m = s + k; if (pcs.includes(m % 12) && !R.some(x => x % 12 === m % 12)) R.push(m); }
+    const avg = R.reduce((a, b) => a + b, 0) / R.length, sc = Math.abs(avg - centro) + (R.length < Math.min(3, pcs.length) ? 50 : 0);
+    if (!best || sc < best[0]) best = [sc, R]; }
+  let L = 36 + ch.bass; if (L > 47) L -= 12;
+  return { R: best ? best[1] : [], L: [L], bass: L };
+};
+/* acorde de violão em notas (para a banda virtual): usa o desenho conhecido ou monta um em posição aberta */
+ZM.guitarVoicing = ch => { if (typeof ch === 'string') ch = ZM.parseChord(ch); if (!ch) return [];
+  const nm = ZM.NL[ch.root] + (ch.iv.includes(3) && !ch.iv.includes(4) ? 'm' : '') + (ch.iv.includes(10) ? '7' : '');
+  if (ZM.ACORDES[nm] && ch.bass === ch.root) return ZM.chordMidis(nm);
+  const v = ZM.voicing(ch, 58); return [40 + ((ch.bass - 4 + 12) % 12)].concat(v.R); };
+
+/* reconhece cifras escritas no texto e extrai a ordem dos acordes de uma música */
+ZM.CH_RE = /^[A-G][#b]?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+|-)*(?:\d{1,2})?(?:M|maj|sus\d?|add\d{1,2}|\d{1,2}|\([#b+\-]?\d{1,2}(?:[,/][#b+\-]?\d{1,2})*\)|[#b+\-]\d{1,2})*(?:\/[A-G][#b]?)?$/;
+ZM.isChord = t => ZM.CH_RE.test(t) && !!ZM.parseChord(t.replace(/[()]/g, '').replace(/M(?=$|\d|\/)/, 'maj'));
+ZM.cifraAcordes = cifra => { const out = []; for (const l of String(cifra || '').split('\n')) {
+    if (/^\s*\[[^\]]+\]\s*$/.test(l) && !ZM.isChord(l.trim().slice(1, -1))) continue;
+    const br = [...l.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]).filter(ZM.isChord);
+    if (br.length) { out.push(...br); continue; }
+    const t = l.trim().split(/\s+/).filter(Boolean); if (t.length && t.every(x => ZM.isChord(x) || /^[|%x\-–/.]+$/.test(x)) && t.some(ZM.isChord)) out.push(...t.filter(ZM.isChord)); }
+  return out.filter((c, i) => i === 0 || c !== out[i - 1]); };
 
 /* ---------- acordes de violão ---------- */
 /* casas da 6ª (Mi grave) para a 1ª corda; -1 = não tocar; dedos 0 = solta */
@@ -163,7 +223,7 @@ ZM.pitch = (buf, sr, fmin = 60, fmax = 1300) => {
 };
 /* detecção de altura de precisão para o afinador: reduz a taxa de amostragem (mais rápido e
    janela que cobre pelo menos 2 ciclos mesmo no Mi grave do baixo), YIN com limiar mais rígido */
-ZM.pitchHQ = (buf, sr, fmin = 60, fmax = 1400) => {
+ZM.pitchHQ = (buf, sr, fmin = 60, fmax = 1400, thr = .12) => {
   let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / buf.length);
   if (rms < .006) return { f: 0, rms, conf: 0 };
   const D = fmin < 50 ? 4 : 2, n = Math.floor(buf.length / D), x = new Float32Array(n);
@@ -173,8 +233,8 @@ ZM.pitchHQ = (buf, sr, fmin = 60, fmax = 1400) => {
   const d = new Float32Array(tMax + 2); let run = 0; d[0] = 1;
   for (let t = 1; t <= tMax + 1; t++) { let s = 0; for (let i = 0; i < W; i++) { const v = x[i] - x[i + t]; s += v * v; } run += s; d[t] = run ? s * t / run : 1; }
   let tau = -1;
-  for (let t = tMin; t <= tMax; t++) if (d[t] < .12) { while (t + 1 <= tMax && d[t + 1] < d[t]) t++; tau = t; break; }
-  if (tau < 0) return { f: 0, rms, conf: 0 };
+  for (let t = tMin; t <= tMax; t++) if (d[t] < thr) { while (t + 1 <= tMax && d[t + 1] < d[t]) t++; tau = t; break; }
+  if (tau < 0) { if (thr < .2) return { f: 0, rms, conf: 0 }; let mi = 1; for (let t = tMin; t <= tMax; t++) if (d[t] < mi) { mi = d[t]; tau = t; } if (mi > thr + .12) return { f: 0, rms, conf: 0 }; }
   const conf = 1 - d[tau];
   /* refino na resolução original: diferença bruta (sem normalizar) em volta do período achado */
   const T0 = tau * D, W0 = Math.min(buf.length - T0 - D - 3, W * D), lo = Math.max(2, T0 - D - 1), hi = T0 + D + 1, e = {};

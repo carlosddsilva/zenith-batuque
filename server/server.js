@@ -22,6 +22,8 @@ for (const k of ['progress', 'practice', 'taskDone', 'atividades', 'config']) if
 if (!Array.isArray(db.tasks)) db.tasks = [];
 if (!db.midia || !Array.isArray(db.midia.colecoes)) db.midia = { colecoes: [], itens: [] };
 if (!Array.isArray(db.turmas)) db.turmas = [];
+if (!Array.isArray(db.musicas)) db.musicas = [];
+if (!Array.isArray(db.listas)) db.listas = [];
 let saveTimer = null;
 function save() {
   if (saveTimer) return;
@@ -102,7 +104,7 @@ function newSession(req, res, u) {
 const BKDIR = path.join(DATA, 'backups');
 fs.mkdirSync(BKDIR, { recursive: true });
 const KEEP = 30;
-function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config, midia: db.midia, turmas: db.turmas }; }
+function snapshot(motivo) { return { app: 'zenith-batuque', versao: 2, criado: new Date().toISOString(), motivo, users: db.users, progress: db.progress, practice: db.practice, tasks: db.tasks, taskDone: db.taskDone, atividades: db.atividades, config: db.config, midia: db.midia, turmas: db.turmas, musicas: db.musicas, listas: db.listas }; }
 function writeBackup(motivo) {
   const stamp = new Date(Date.now() - 4 * 3600e3).toISOString().replace(/[:T.]/g, '-').slice(0, 23);
   const name = 'backup-' + stamp + '-' + motivo + '.json';
@@ -148,7 +150,7 @@ function restoreUsers(arr, modo, extra) {
     db.users = arr.map(pick); add = db.users.length;
     const ids = new Set(db.users.map(u => u.id));
     db.sessions = db.sessions.filter(x => ids.has(x.uid));
-    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; if (extra.midia && Array.isArray(extra.midia.colecoes)) db.midia = extra.midia; if (Array.isArray(extra.turmas)) db.turmas = extra.turmas.filter(t => t && t.id); }
+    if (extra && extra.progress) { db.progress = extra.progress || {}; db.practice = extra.practice || {}; db.tasks = Array.isArray(extra.tasks) ? extra.tasks : []; db.taskDone = extra.taskDone || {}; db.atividades = extra.atividades || {}; if (extra.config && typeof extra.config === 'object') db.config = extra.config; if (extra.midia && Array.isArray(extra.midia.colecoes)) db.midia = extra.midia; if (Array.isArray(extra.turmas)) db.turmas = extra.turmas.filter(t => t && t.id); if (Array.isArray(extra.musicas)) db.musicas = extra.musicas.filter(t => t && t.id); if (Array.isArray(extra.listas)) db.listas = extra.listas.filter(t => t && t.id); }
   }
   save(); flushSync();
   return add;
@@ -156,13 +158,13 @@ function restoreUsers(arr, modo, extra) {
 
 /* ---------------- progresso, prática e tarefas ---------------- */
 const daysAgo = n => new Date(Date.now() - 4 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
-const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'contrabaixo', 'outros'];
+const AREAS = ['ritmos', 'harpa', 'campo', 'penta', 'trilha', 'afinador', 'ouvido', 'biblioteca', 'violao', 'guitarra', 'bateria', 'contrabaixo', 'teclado', 'canto', 'repertorio', 'banda', 'outros'];
 
 /* trilhas: lidas do trilhas.json público (a lista de lições define quando sai o certificado) */
 let TRILHAS = [];
 function loadTrilhas() { try { TRILHAS = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'trilhas.json'), 'utf8')).trilhas.map(t => ({ id: t.id, nome: t.nome, instrumento: t.instrumento, licoes: t.licoes.map(l => l.id) })); } catch (e) { TRILHAS = []; } }
 loadTrilhas();
-const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria', contrabaixo: 'Exercícios de contrabaixo', bracob: 'Notas no braço (contrabaixo)' };
+const TREINOS = { afinador: 'Afinador', notas: 'Encontre a nota', ritmo: 'Precisão rítmica', intervalos: 'Intervalos', acordes: 'Tipos de acorde', graus: 'Graus da escala', melodia: 'Repita a melodia', leitura: 'Leitura de notas', leiturarit: 'Leitura rítmica', guitarra: 'Exercícios de guitarra', braco: 'Notas no braço (guitarra)', violao: 'Exercícios de violão', bracov: 'Notas no braço (violão)', bateria: 'Exercícios de bateria', leiturabat: 'Leitura de bateria', contrabaixo: 'Exercícios de contrabaixo', teclado: 'Exercícios de teclado', leiturat: 'Leitura no teclado', canto: 'Exercícios de canto', cantoint: 'Intervalos cantados', banda: 'Tocar com a banda virtual', bracob: 'Notas no braço (contrabaixo)' };
 function ativ(uid) { const a = db.atividades[uid] = db.atividades[uid] || {}; a.licoes = a.licoes || {}; a.treinos = a.treinos || {}; a.certificados = a.certificados || {}; return a; }
 function trilhaResumo(uid) {
   const a = db.atividades[uid] || {}, L = a.licoes || {};
@@ -267,14 +269,33 @@ async function serveFile(req, res, file, rel) {
   fs.createReadStream(file).pipe(res);
 }
 
+/* ---------------- repertório: músicas com cifra e listas do culto/ensaio ---------------- */
+const ESTILOS = ['balada', 'pop', 'rock', 'hino', 'valsa', 'marcha', 'samba', 'baiao', 'gospel', 'seis8'];
+const TOM_RE = /^[A-G][#b]?m?$/;
+function cleanMusica(b, old = {}, u) {
+  const g = (k, n, d = '') => clean(b[k] ?? old[k] ?? d, n);
+  const tom = String(b.tom ?? old.tom ?? 'C').trim();
+  return { id: old.id || crypto.randomUUID(), titulo: g('titulo', 120), autor: g('autor', 120), tom: TOM_RE.test(tom) ? tom : 'C',
+    bpm: Math.max(30, Math.min(240, +(b.bpm ?? old.bpm) || 72)), compasso: ['4/4', '3/4', '2/4', '6/8'].includes(b.compasso) ? b.compasso : (old.compasso || '4/4'),
+    estilo: ESTILOS.includes(b.estilo) ? b.estilo : (old.estilo || 'balada'),
+    cifra: String(b.cifra ?? old.cifra ?? '').replace(/\r/g, '').slice(0, 30000), sequencia: g('sequencia', 3000), tags: g('tags', 200), link: g('link', 300), obs: g('obs', 1000),
+    criado: old.criado || new Date().toISOString(), atualizado: new Date().toISOString(), por: old.por || (u && u.nome) || '' };
+}
+function cleanLista(b, old = {}, u) {
+  const itens = (Array.isArray(b.itens) ? b.itens : old.itens || []).filter(i => i && db.musicas.some(m => m.id === i.musica)).slice(0, 60)
+    .map(i => ({ musica: i.musica, tom: TOM_RE.test(String(i.tom || '')) ? i.tom : '', obs: clean(i.obs || '', 200) }));
+  return { id: old.id || crypto.randomUUID(), nome: clean(b.nome ?? old.nome ?? '', 120), data: /^\d{4}-\d{2}-\d{2}$/.test(b.data || '') ? b.data : (old.data || ''), itens, obs: clean(b.obs ?? old.obs ?? '', 1000),
+    criado: old.criado || new Date().toISOString(), por: old.por || (u && u.nome) || '' };
+}
+
 /* ---------------- turmas e módulos por instrumento ---------------- */
 const MODULOS = {
   violao: { nome: 'Violão', paginas: ['/violao-escola.html', '/violao-ritmos.html'], trilhas: ['violao-iniciante'], inst: ['Violão'] },
   guitarra: { nome: 'Guitarra', paginas: ['/guitarra.html', '/penta.html'], trilhas: ['guitarra-violonista'], inst: ['Guitarra'] },
   bateria: { nome: 'Bateria', paginas: ['/bateria-escola.html'], trilhas: ['bateria-iniciante'], inst: ['Bateria'] },
-  teclado: { nome: 'Teclado', paginas: [], trilhas: ['teclado-iniciante'], inst: ['Teclado'] },
+  teclado: { nome: 'Teclado', paginas: ['/teclado-escola.html'], trilhas: ['teclado-iniciante'], inst: ['Teclado', 'Piano'] },
   contrabaixo: { nome: 'Contrabaixo', paginas: ['/contrabaixo.html'], trilhas: ['contrabaixo-iniciante'], inst: ['Contrabaixo', 'Baixo'] },
-  canto: { nome: 'Canto', paginas: [], trilhas: [], inst: ['Canto'] }
+  canto: { nome: 'Canto', paginas: ['/canto.html'], trilhas: [], inst: ['Canto', 'Voz'] }
 };
 const turmasDoAluno = uid => db.turmas.filter(t => (t.alunos || []).includes(uid));
 function modsOf(u) {
@@ -480,6 +501,7 @@ async function api(req, res, p, u) {
     const code = sha(alvo.id + t.id + data).slice(0, 10).toUpperCase();
     return send(res, 200, { nome: alvo.nome, trilha: t.nome, instrumento: t.instrumento, licoes: t.licoes.length, data, codigo: code, ...marca() });
   }
+  if (p === '/api/repertorio' && m === 'GET') return send(res, 200, { musicas: db.musicas.slice().sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR')), listas: db.listas.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '')), pode: u.papel !== 'aluno' });
   if (p === '/api/tarefas' && m === 'GET') {
     return send(res, 200, tasksFor(u.id).map(t => ({ id: t.id, titulo: t.titulo, desc: t.desc, link: t.link, prazo: t.prazo, criado: t.criado, feita: (db.taskDone[t.id] || {})[u.id] || null })).sort((a, b) => (a.feita ? 1 : 0) - (b.feita ? 1 : 0) || (a.prazo || '9').localeCompare(b.prazo || '9')));
   }
@@ -507,6 +529,17 @@ async function api(req, res, p, u) {
     if (isProf(u) && (u.instrumentos || []).length && !u.instrumentos.includes(t.instrumento)) return send(res, 403, { erro: 'Você só pode criar turmas dos seus instrumentos.' });
     db.turmas.push(t); save(); return send(res, 200, turmaOut(t));
   }
+  /* repertório (professores e coordenação) */
+  if (p === '/api/admin/musicas' && m === 'POST') { const b = await readJson(req), x = cleanMusica(b, {}, u); if (!x.titulo) return send(res, 400, { erro: 'Dê um título para a música.' }); db.musicas.push(x); save(); return send(res, 200, x); }
+  const mus = /^\/api\/admin\/musicas\/([\w-]+)$/.exec(p);
+  if (mus) { const i = db.musicas.findIndex(x => x.id === mus[1]); if (i < 0) return send(res, 404, { erro: 'Música não encontrada.' });
+    if (m === 'PUT') { const x = cleanMusica(await readJson(req), db.musicas[i], u); if (!x.titulo) return send(res, 400, { erro: 'Dê um título para a música.' }); db.musicas[i] = x; save(); return send(res, 200, x); }
+    if (m === 'DELETE') { const id = db.musicas[i].id; db.musicas.splice(i, 1); for (const l of db.listas) l.itens = l.itens.filter(it => it.musica !== id); save(); return send(res, 200, { ok: true }); } }
+  if (p === '/api/admin/listas' && m === 'POST') { const b = await readJson(req), x = cleanLista(b, {}, u); if (!x.nome) return send(res, 400, { erro: 'Dê um nome para a lista.' }); db.listas.push(x); save(); return send(res, 200, x); }
+  const lis = /^\/api\/admin\/listas\/([\w-]+)$/.exec(p);
+  if (lis) { const i = db.listas.findIndex(x => x.id === lis[1]); if (i < 0) return send(res, 404, { erro: 'Lista não encontrada.' });
+    if (m === 'PUT') { const x = cleanLista(await readJson(req), db.listas[i], u); if (!x.nome) return send(res, 400, { erro: 'Dê um nome para a lista.' }); db.listas[i] = x; save(); return send(res, 200, x); }
+    if (m === 'DELETE') { db.listas.splice(i, 1); save(); return send(res, 200, { ok: true }); } }
   const tm = /^\/api\/admin\/turmas\/([\w-]+)(\/alunos(?:\/([\w-]+))?)?$/.exec(p);
   if (tm) {
     const i = db.turmas.findIndex(t => t.id === tm[1]); if (i < 0) return send(res, 404, { erro: 'Turma não encontrada.' });
