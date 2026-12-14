@@ -126,5 +126,5 @@ module.exports = function (C) {
     return false;
   }
   for (const f of fs.readdirSync(DATA)) if (f.startsWith('.restaurar-')) fs.rm(path.join(DATA, f), () => {});
-  return { api, status, _writeZip: writeZip, _readZip: readZip };
+  return { api, status, gerar, _writeZip: writeZip, _readZip: readZip };
 };

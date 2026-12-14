@@ -81,4 +81,5 @@ Ver `CHANGELOG.md`. Cada versão publicada recebe uma tag `vX.Y.Z`.
 
 - Painel › Backup › **Baixar backup completo (.zip)**: dados + Biblioteca + gravações. Baixe toda semana e guarde fora do servidor.
 - Opcional: defina `BACKUP_DIR` (ex.: `/backup`, montado em outro disco ou pasta sincronizada) para o servidor gravar sozinho um backup completo por semana (mantém os 4 últimos).
+- **Backup automático na nuvem** (Painel › Backup): Google Drive, Dropbox, OneDrive, S3 (Backblaze B2, R2, Wasabi, Amazon) ou WebDAV (Nextcloud, Koofr). O passo a passo de cada um está na tela. O endereço de retorno é `https://SEU-DOMINIO/api/nuvem/retorno`; se aparecer errado na tela (por causa do proxy), defina `PUBLIC_URL=https://music.zenithsolution.app`. O envio cria um arquivo temporário do tamanho do backup no volume `/data`, então deixe esse espaço livre.
 - Para recuperar: suba o app vazio, crie um administrador provisório e use **Restaurar backup completo**.

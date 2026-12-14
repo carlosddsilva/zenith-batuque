@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.2.0 — Backup automático na nuvem
+- Painel › Backup › **Backup automático na nuvem**: o servidor envia sozinho o backup completo (dados + Biblioteca + gravações) para **Google Drive**, **Dropbox**, **OneDrive**, qualquer armazenamento **S3** (Backblaze B2, Cloudflare R2, Wasabi, Amazon S3, iDrive e2, MinIO) ou **WebDAV** (Nextcloud, ownCloud, Koofr).
+- Frequência **diária** (de madrugada) ou **semanal**; escolha quantas cópias manter (4, 8, 12 ou 30); as mais antigas são apagadas sozinhas.
+- Passo a passo de configuração de cada provedor na própria tela, com o endereço de retorno pronto para copiar. Google, Dropbox e OneDrive conectam com um clique depois de criado o app; o sistema só enxerga a própria pasta de backups.
+- Botões **Testar conexão** (mostra a conta e o espaço livre) e **Enviar backup agora**, com barra de progresso. Envio em partes, retomável, para arquivos grandes.
+- Se um envio falhar, a coordenação recebe aviso no celular e o servidor tenta de novo em 6 horas; o erro aparece no painel.
+- As senhas e chaves da nuvem ficam num arquivo separado no servidor (`nuvem.json`), legível só pelo app, e **não** entram nos backups.
+
 ## v5.1.0 — Backup completo (dados + arquivos)
 - Novo **backup completo em .zip** no painel (aba Backup): cadastros, progresso, turmas, repertório, aulas, **arquivos da Biblioteca** e **gravações dos alunos** num único arquivo. Gerado em fluxo (sem ocupar memória) e no formato ZIP64, que aceita bibliotecas com mais de 4 GB; abre em qualquer programa de ZIP.
 - **Restaurar backup completo**: envio em partes com barra de progresso; "Substituir tudo" (para recuperar o servidor) ou "Mesclar" (só traz o que falta). Antes de restaurar, o servidor guarda uma cópia dos dados atuais.

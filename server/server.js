@@ -428,6 +428,7 @@ async function api(req, res, p, u) {
   // ---- logado ----
   if (!u) return send(res, 401, { erro: 'Faça login.' });
   { const r = await FB.api(req, res, p, m, u); if (r !== false) return; }
+  { const r = await NV.api(req, res, p, m, u); if (r !== false) return; }
   { const r = await EXT.api(req, res, p, m, u); if (r !== false) return; }
   if (p === '/api/me' && m === 'GET') return send(res, 200, { nome: u.nome, login: u.login, papel: u.papel, trocarSenha: !!u.trocarSenha, validade: u.validade || '', modulos: modsOf(u), bloqueios: bloqueios(u), instrumentos: u.instrumentos || [],
     turmas: (u.papel === 'aluno' ? turmasDoAluno(u.id) : isProf(u) ? profTurmas(u) : []).map(t => { const pr = db.users.find(z => z.id === t.professor); return { id: t.id, nome: t.nome, instrumento: t.instrumento, horario: t.horario || '', professor: pr ? pr.nome : '' }; }) });
@@ -784,6 +785,7 @@ const server = http.createServer(async (req, res) => {
 });
 const FB = require('./fullbackup.js')({ db, save, send, DATA, snapshot, validUsers, restoreUsers, today });
 const EXT = require('./ext.js')({ db, save, send, readJson, clean, isProf, profAlunos, profTurmas, DATA, today, daysAgo, streak, tasksFor, trilhaResumo, taskAlvo, sha, marca });
+const NV = require('./nuvem.js')({ db, save, send, readJson, DATA, gerarZip: ws => FB.gerar(ws), aviso: msg => EXT.push(db.users.filter(z => z.papel === 'admin').map(z => z.id), msg) });
 server.requestTimeout = 0; server.headersTimeout = 120000;
 server.listen(PORT, () => { console.log('Zenith Music ouvindo na porta ' + PORT + ' · dados em ' + DATA); ensureSetupCode(); try { dailyBackup(); } catch (e) { console.error(e); } });
 setInterval(() => { try { dailyBackup(); } catch (e) { console.error(e); } }, 3600e3);

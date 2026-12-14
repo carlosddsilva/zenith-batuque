@@ -89,6 +89,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .tk ul{margin:6px 0 0;padding-left:18px;columns:2}
 .fbk{display:grid;gap:8px;border:2px solid var(--grn);border-radius:16px;padding:14px;margin-bottom:12px}.fbk h3{margin:0}.fbk.alerta{border-color:var(--red);background:#fdeceb}
 .pbar{height:10px;border-radius:5px;background:var(--cell);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--grn);transition:width .3s}
+.nvred{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--cell);border-radius:10px;padding:8px 10px;font-size:14px}.nvred code{word-break:break-all;font-weight:700}
+#nvBox details{font-size:14px}#nvBox summary{cursor:pointer;font-weight:800}#nvBox ol{display:grid;gap:4px;padding-left:20px}
+.g4 input{width:100%}
+.nvchk{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;align-self:end;padding:10px 0}.nvchk input{width:auto!important;flex:none}
 .bkalert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fdeceb;border:2px solid var(--red);border-radius:14px;padding:10px 14px;font-weight:700}
 .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.g4 label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .g4 input,.g4 select,#avT{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -214,6 +218,19 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
       <div id="fbkSt" class="note"></div>
       <div class="tools"><a class="pri lnk" id="fbkDl" href="/api/admin/backup-completo" download>⬇ Baixar backup completo (.zip)</a><button class="sec" id="fbkUp">Restaurar backup completo…</button><input type="file" id="fbkFile" accept=".zip,application/zip" hidden></div>
       <div id="fbkProg" hidden><div class="pbar"><i id="fbkBar"></i></div><small id="fbkTx"></small></div>
+    </div>
+    <div class="fbk" id="nvBox">
+      <h3>Backup automático na nuvem</h3>
+      <p class="note" style="margin:0">O servidor envia sozinho o backup completo para a sua nuvem e apaga as cópias antigas. Se der algum problema, a coordenação recebe um aviso.</p>
+      <div id="nvMsg" class="note"></div>
+      <div class="g4"><label>Provedor<select id="nvP"><option value="">Nenhum</option><option value="google">Google Drive</option><option value="dropbox">Dropbox</option><option value="onedrive">OneDrive</option><option value="s3">S3 (Backblaze B2, Cloudflare R2, Wasabi, Amazon S3…)</option><option value="webdav">WebDAV (Nextcloud, ownCloud, Koofr…)</option></select></label>
+        <label>Frequência<select id="nvF"><option value="semanal">Uma vez por semana</option><option value="diario">Todo dia (de madrugada)</option></select></label>
+        <label>Manter na nuvem<select id="nvK"><option value="4">4 cópias</option><option value="8">8 cópias</option><option value="12">12 cópias</option><option value="30">30 cópias</option></select></label>
+        <label class="nvchk"><input type="checkbox" id="nvA"> Envio automático ligado</label></div>
+      <div id="nvForm"></div>
+      <div class="tools"><button class="pri" id="nvSave">Salvar</button><button class="sec" id="nvCon" hidden>Conectar</button><button class="sec" id="nvTest">Testar conexão</button><button class="sec" id="nvGo">Enviar backup agora</button><button class="sec" id="nvOff">Desconectar</button></div>
+      <div id="nvProg" hidden><div class="pbar"><i id="nvBar"></i></div><small id="nvTx"></small></div>
+      <div id="nvSt" class="note"></div>
     </div>
     <h3>Só os dados (sem arquivos)</h3>
     <p class="note">O servidor guarda uma cópia automática por dia (as últimas 30). Baixe um backup de vez em quando e guarde fora do servidor. Senhas ficam salvas de forma criptografada.</p>
@@ -535,6 +552,7 @@ $('#fCol').addEventListener('submit',async e=>{e.preventDefault();const b={nome:
 
 /* ---- papéis ---- */
 function applyRole(md){const prof=md.papel==='professor';
+  if(!prof&&/nuvem=/.test(location.search))setTimeout(()=>{const t=document.querySelector('#tabs [data-t="backup"]');if(t)t.click()},50);
   if(!prof&&!document.getElementById('bkAlert'))loadFbk().then(r=>{if(r.dias===null||r.dias>7){const b=document.createElement('div');b.id='bkAlert';b.className='bkalert';b.innerHTML='<span></span><button class="pri">Ir para o backup</button>';b.querySelector('span').textContent=r.dias===null?'Você ainda não baixou nenhum backup completo (com as gravações e a Biblioteca).':'Faz '+r.dias+' dias que você não baixa um backup completo.';b.querySelector('button').addEventListener('click',()=>{document.querySelector('#tabs [data-t="backup"]').click();b.remove()});const k=document.querySelector('#tabs');k.parentNode.insertBefore(b,k)}});
   for(const t of ['biblioteca','igreja','backup'])$('#tabs [data-t="'+t+'"]').hidden=prof;
   $('#semTurmaW').hidden=prof;$('#semTurmaW').style.setProperty('display',prof?'none':'flex','important');$('#semTurma').value=md.semTurma||'tudo';
@@ -689,7 +707,37 @@ $('#fbkFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.v
         const r=await fetch('/api/admin/backup-completo/restaurar?up='+up+'&pos='+pos+'&modo='+modo+(fim?'&fim=1':''),{method:'PUT',body:f.slice(pos,end),credentials:'same-origin'});const j=await r.json().catch(()=>({}));
         if(r.status===409&&j.pos!==undefined){pos=j.pos;continue}if(!r.ok)throw new Error(j.erro||'Falha no envio');if(fim){$('#fbkTx').textContent='Restaurado: '+j.cadastros+' cadastros e '+j.arquivos+' arquivos.';if(!j.voceContinua){alert('Restaurado. Seu login não está no backup: entre com um administrador do backup.');location.href='/login'}else{load();loadBk();loadFbk()}break}pos=j.pos}
     }catch(x){$('#fbkTx').textContent='Erro: '+x.message}})});
-async function loadBk(){loadFbk();
+/* ---- backup na nuvem ---- */
+let NV=null,nvT=null;
+const NVHELP={
+ google:['Google Drive',['Acesse <b>console.cloud.google.com</b> e crie um projeto (ex.: "Zenith Music Backup").','Em <b>APIs e serviços › Biblioteca</b>, ative a <b>Google Drive API</b>.','Em <b>Tela de consentimento OAuth</b> (Google Auth Platform): tipo <b>Externo</b>, preencha o nome do app e o seu e-mail. Em <b>Público</b>, clique em <b>Publicar app</b> (status "Em produção") — senão a conexão expira em 7 dias.','Em <b>Credenciais › Criar credenciais › ID do cliente OAuth</b>, tipo <b>Aplicativo da Web</b>. Em <b>URIs de redirecionamento autorizados</b> cole o endereço abaixo.','Copie o <b>ID do cliente</b> e a <b>Chave secreta</b> para cá, salve e toque em <b>Conectar</b>. Se o Google mostrar "app não verificado", clique em <b>Avançado › Acessar</b> (o app é seu).','O app só enxerga os arquivos que ele mesmo criou, na pasta "Zenith Music - Backups".'],'ID do cliente','Chave secreta do cliente'],
+ dropbox:['Dropbox',['Acesse <b>dropbox.com/developers/apps</b> › <b>Create app</b> › <b>Scoped access</b> › <b>App folder</b> e dê um nome.','Na aba <b>Permissions</b>, marque <b>files.content.write</b>, <b>files.content.read</b> e <b>files.metadata.read</b> e clique em <b>Submit</b>.','Na aba <b>Settings</b>, em <b>Redirect URIs</b>, adicione o endereço abaixo.','Copie o <b>App key</b> e o <b>App secret</b> para cá, salve e toque em <b>Conectar</b>.','Os backups ficam em Aplicativos › (nome do app) › backups.'],'App key','App secret'],
+ onedrive:['OneDrive',['Acesse <b>portal.azure.com</b> › <b>Registros de aplicativo</b> › <b>Novo registro</b>.','Em tipos de conta, escolha <b>contas em qualquer diretório organizacional e contas pessoais da Microsoft</b>. Em URI de redirecionamento, escolha <b>Web</b> e cole o endereço abaixo.','Em <b>Certificados e segredos › Novo segredo do cliente</b>, copie o <b>Valor</b>.','Copie também o <b>ID do aplicativo (cliente)</b>. Cole os dois aqui, salve e toque em <b>Conectar</b>.','Os backups ficam em Aplicativos › (nome do app) › backups.'],'ID do aplicativo (cliente)','Valor do segredo do cliente'],
+ s3:['S3',['Crie um <b>bucket privado</b> no seu provedor e uma <b>chave de acesso</b> com permissão de ler, gravar e apagar nesse bucket.','<b>Backblaze B2</b>: endereço https://s3.SUA-REGIAO.backblazeb2.com (aparece nos detalhes do bucket), região ex. us-east-005, chave = keyID e applicationKey.','<b>Cloudflare R2</b>: endereço https://ID-DA-CONTA.r2.cloudflarestorage.com, região <b>auto</b>.','<b>Wasabi</b>: https://s3.SUA-REGIAO.wasabisys.com · <b>Amazon S3</b>: https://s3.SUA-REGIAO.amazonaws.com · <b>iDrive e2</b>: o endereço do painel.']],
+ webdav:['WebDAV',['<b>Nextcloud/ownCloud</b>: endereço https://SEU-SERVIDOR/remote.php/dav/files/SEU-USUARIO/Zenith-Backups/ — crie uma <b>senha de app</b> em Configurações › Segurança.','<b>Koofr</b>: https://app.koofr.net/dav/Koofr/Zenith-Backups/ com uma senha de app.','A pasta é criada sozinha se não existir.']]};
+function nvField(id,lab,val,type,ph){const l=document.createElement('label');l.textContent=lab;const i=document.createElement('input');i.id=id;i.type=type||'text';i.value=val||'';if(ph)i.placeholder=ph;i.autocomplete='off';l.append(i);return l}
+function nvDraw(){const p=$('#nvP').value,f=$('#nvForm');f.innerHTML='';$('#nvCon').hidden=!['google','dropbox','onedrive'].includes(p);['nvTest','nvGo','nvOff'].forEach(id=>$('#'+id).hidden=!p);if(!p)return;const H=NVHELP[p],c=NV.cfg[p];
+  const d=document.createElement('details');d.open=!(c.conectado||c.temSegredo);d.innerHTML='<summary>Como configurar o '+H[0]+'</summary><ol></ol>';H[1].forEach(x=>{const li=document.createElement('li');li.innerHTML=x;d.querySelector('ol').append(li)});f.append(d);
+  if(['google','dropbox','onedrive'].includes(p)){const rd=document.createElement('div');rd.className='nvred';rd.innerHTML='<span>Endereço de retorno (redirect URI):</span><code></code><button type="button" class="sec">Copiar</button>';rd.querySelector('code').textContent=NV.redirect;rd.querySelector('button').addEventListener('click',()=>navigator.clipboard.writeText(NV.redirect).then(()=>rd.querySelector('button').textContent='Copiado ✓'));f.append(rd);
+    const g=document.createElement('div');g.className='g4';g.append(nvField('nvId',H[2],c.clientId),nvField('nvSec',H[3]+(c.temSegredo?' (já salvo — deixe vazio para manter)':''),'','password'));f.append(g);
+    const ce=document.createElement('p');ce.className='note';ce.innerHTML=c.conectado?'<b style="color:var(--grn)">✓ Conta conectada.</b> Use "Testar conexão" para conferir.':'Ainda não conectado.';f.append(ce)}
+  else if(p==='s3'){const g=document.createElement('div');g.className='g4';g.append(nvField('nvEnd','Endereço (endpoint)',c.endpoint,'url','https://s3.us-east-005.backblazeb2.com'),nvField('nvReg','Região',c.region,'text','us-east-005 ou auto'),nvField('nvBk','Bucket',c.bucket),nvField('nvAk','Chave de acesso (key ID)',c.accessKey),nvField('nvSk','Chave secreta'+(c.temSegredo?' (já salva — deixe vazio para manter)':''),'','password'),nvField('nvPre','Pasta dentro do bucket',c.prefixo));f.append(g)}
+  else{const g=document.createElement('div');g.className='g4';g.append(nvField('nvUrl','Endereço da pasta WebDAV',c.url,'url','https://…/remote.php/dav/files/usuario/Zenith-Backups/'),nvField('nvUs','Usuário',c.usuario),nvField('nvPw','Senha de app'+(c.temSegredo?' (já salva — deixe vazio para manter)':''),'','password'));f.append(g)}}
+function nvStatus(){const s=NV.status||{};$('#nvProg').hidden=!s.rodando;if(s.rodando){$('#nvBar').style.width=(s.progresso||0)+'%';$('#nvTx').textContent=(s.fase||'')+' '+(s.progresso?s.progresso+'%':'')}
+  const mb=x=>x>1e9?(x/1e9).toFixed(1).replace('.',',')+' GB':Math.max(1,Math.round(x/1e6))+' MB';$('#nvSt').textContent=(s.ultimo?'Último envio: '+fmtT(s.ultimo)+' · '+(s.arquivo||'')+(s.tamanho?' ('+mb(s.tamanho)+')':'')+(s.apagados?' · '+s.apagados+' cópia(s) antiga(s) apagada(s)':''):'Nenhum envio ainda.')+(s.ok===false&&s.erro?' · ÚLTIMA TENTATIVA FALHOU ('+fmtT(s.falhou)+'): '+s.erro:'');
+  $('#nvBox').classList.toggle('alerta',s.ok===false);clearTimeout(nvT);if(s.rodando)nvT=setTimeout(async()=>{NV=await api('/api/admin/nuvem');nvStatus()},2000)}
+async function loadNv(){try{NV=await api('/api/admin/nuvem')}catch(e){return}$('#nvP').value=NV.provedor;$('#nvF').value=NV.freq||'semanal';{const k=String(NV.manter||8);if(![...$('#nvK').options].some(o=>o.value===k))$('#nvK').add(new Option(k+' cópias',k));$('#nvK').value=k}$('#nvA').checked=NV.ativo;nvDraw();nvStatus();
+  const q=new URLSearchParams(location.search);if(q.get('nuvem')){$('#nvMsg').textContent=q.get('msg')||'';$('#nvMsg').style.color=q.get('nuvem')==='ok'?'var(--grn)':'var(--red)';history.replaceState(null,'','/admin#backup')}}
+$('#nvP').addEventListener('change',nvDraw);
+const nvBody=()=>{const p=$('#nvP').value,b={provedor:p,freq:$('#nvF').value,manter:+$('#nvK').value,ativo:$('#nvA').checked,cfg:{}},v=id=>{const e=$('#'+id);return e?e.value:undefined};
+  if(['google','dropbox','onedrive'].includes(p))b.cfg[p]={clientId:v('nvId'),clientSecret:v('nvSec')};if(p==='s3')b.cfg.s3={endpoint:v('nvEnd'),region:v('nvReg'),bucket:v('nvBk'),accessKey:v('nvAk'),secretKey:v('nvSk'),prefixo:v('nvPre')};if(p==='webdav')b.cfg.webdav={url:v('nvUrl'),usuario:v('nvUs'),senha:v('nvPw')};return b};
+const nvSay=(t,ok)=>{$('#nvMsg').textContent=t;$('#nvMsg').style.color=ok?'var(--grn)':'var(--red)'};
+$('#nvSave').addEventListener('click',async()=>{try{NV=await api('/api/admin/nuvem','PUT',nvBody());nvDraw();nvStatus();nvSay('Configuração salva.',true)}catch(e){nvSay(e.message)}});
+$('#nvCon').addEventListener('click',async()=>{try{NV=await api('/api/admin/nuvem','PUT',nvBody());const r=await api('/api/admin/nuvem/conectar','POST',{provedor:$('#nvP').value});location.href=r.url}catch(e){nvSay(e.message)}});
+$('#nvTest').addEventListener('click',async()=>{nvSay('Testando…',true);try{await api('/api/admin/nuvem','PUT',nvBody());const r=await api('/api/admin/nuvem/testar','POST',{});nvSay('✓ '+r.msg,true)}catch(e){nvSay('✗ '+e.message)}});
+$('#nvGo').addEventListener('click',async()=>{try{await api('/api/admin/nuvem','PUT',nvBody());await api('/api/admin/nuvem/enviar','POST',{});nvSay('Envio iniciado. Pode continuar usando o painel.',true);NV=await api('/api/admin/nuvem');nvStatus()}catch(e){nvSay(e.message)}});
+$('#nvOff').addEventListener('click',()=>confirm2('Desconectar a nuvem?','O envio automático para. Os backups que já estão na nuvem continuam lá.',async()=>{NV=await api('/api/admin/nuvem/desconectar','POST',{provedor:$('#nvP').value});nvDraw();nvSay('Desconectado.',true)}));
+async function loadBk(){loadFbk();loadNv();
   const l=await api('/api/admin/backups'),tb=$('#bkList');tb.innerHTML='';
   if(!l.length){tb.innerHTML='<tr><td colspan="4" class="empty">Nenhuma cópia ainda. A primeira automática é criada hoje.</td></tr>';return}
   for(const b of l){const tr=document.createElement('tr');tr.innerHTML='<td><b></b><small></small></td><td></td><td></td><td><div class="acts"></div></td>';
