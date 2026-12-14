@@ -61,7 +61,7 @@ function viewSong(p,m,tom,lid,li){if(!m){p.append(ZM.el('p',{text:'Música não 
   c.append(ZM.el('label',{class:'lbl'},'Tom ',ts),ZM.el('button',{class:'btn',text:'−½',title:'Meio tom abaixo',onclick:()=>step(-1)}),ZM.el('button',{class:'btn',text:'+½',title:'Meio tom acima',onclick:()=>step(1)}),
     ZM.el('button',{class:'btn',text:'A−',onclick:()=>{FS=Math.max(12,FS-2);sv();$('.cifra').style.fontSize=FS+'px'}}),ZM.el('button',{class:'btn',text:'A+',onclick:()=>{FS=Math.min(40,FS+2);sv();$('.cifra').style.fontSize=FS+'px'}}),
     ZM.el('button',{class:'btn',id:'rol',text:'▼ Rolar sozinho',onclick:toggleScroll}),ZM.el('button',{class:'btn',text:'⛶ Apresentar',onclick:()=>{const w=$('#cw');(w.requestFullscreen||w.webkitRequestFullscreen||(()=>{})).call(w)}}),
-    ZM.el('a',{class:'btn pri',href:`banda.html#m=${m.id}&t=${encodeURIComponent(tom)}`,text:'🥁 Tocar com a banda'}));p.append(c);
+    (m.sequencia||ZM.cifraAcordes(m.cifra).length?ZM.el('a',{class:'btn pri',href:`banda.html#m=${m.id}&t=${encodeURIComponent(tom)}`,text:'🥁 Tocar com a banda'}):ZM.el('span',{class:'note',text:'Banda virtual: esta música ainda não tem acordes. Toque em Editar e preencha a cifra ou a sequência.'})));p.append(c);
   const cp=capo(tom);if(cp)p.append(ZM.el('p',{class:'note',text:`Violão: com capotraste na ${cp.c}ª casa, toque com os desenhos do tom de ${cp.t}.`}));
   if(m.link)p.append(ZM.el('p',{class:'note'},'Referência: ',ZM.el('a',{href:m.link,target:'_blank',rel:'noopener',text:m.link})));
   const B=render(m.cifra,n,flat),cw=ZM.el('div',{class:'cw',id:'cw'});cw.append(ZM.el('h2',{class:'pt',text:m.titulo+' — '+tom}),blocksEl(B));p.append(cw);

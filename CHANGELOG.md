@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.2.4 — Banda virtual lê mais formatos de cifra
+- A banda agora reconhece acordes em linhas com rótulo de parte (`[Intro] A9 E/G#`, `Refrão: C G/B Am`, `Solo - Em C`) e com marca de repetição (`(2x)`, `x3`), comuns em cifras copiadas da internet.
+- Música sem acordes: a página da música avisa no lugar do botão "Tocar com a banda", e o Play da banda mostra o que preencher em vez de não fazer nada.
+
 ## v5.2.3 — Repertório: adicionar músicas em listas já criadas
 - Na página da lista, novo campo **"+ Adicionar música à lista"**, que salva na hora (antes era preciso entrar em "Editar lista").
 - Na página de cada música, **"+ Adicionar a uma lista"**, já no tom escolhido. Músicas que já estão na lista aparecem com ✓.

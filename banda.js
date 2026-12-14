@@ -61,7 +61,7 @@ function sched(bar,t,st){const E=EST[st],sp=spb/E.sub,nst=E.bpb*E.sub;const chor
   /* violão: batida com as cordas defasadas */
   for(const [s,dir,len] of E.G){const v=ZM.guitarVoicing(chordAt(s));const ns=dir==='d'?v:v.slice().reverse().slice(0,4);ns.forEach((m,i)=>ZM.tone(m,t+s*sp+i*.011,len*sp*.95,'violao',dir==='d'?.5:.35,G.vio))}}
 
-function play(){if(!seq.length)return;const ac=ZM.ac();gains();const st=$('#est').value,E=EST[st];playing=true;$('#pb').innerHTML=IC.stop;spb=60/(+$('#bpm').value||E.bpm);
+function play(){if(!seq.length){const v=$('#vazio');v.hidden=false;v.style.color='var(--red,#c0392b)';v.style.fontWeight='700';v.scrollIntoView({block:'center',behavior:'smooth'});return}const ac=ZM.ac();gains();const st=$('#est').value,E=EST[st];playing=true;$('#pb').innerHTML=IC.stop;spb=60/(+$('#bpm').value||E.bpm);
   const bl=E.bpb*spb,cnt=E.bpb;T0=ac.currentTime+.15+cnt*spb*(st==='seis8'?1:1);for(let k=0;k<cnt;k++)ZM.click(T0-(cnt-k)*spb,k===0);
   let next=0;timer=setInterval(()=>{const now=ac.currentTime;while(T0+next*bl<now+.25){const i=next%seq.length;if(next>=seq.length&&!$('#loop').checked){setTimeout(stop,(T0+next*bl-now)*1000+300);clearInterval(timer);break}
       sched(seq[i],T0+next*bl,st);if(i===0&&$('#crash').checked)ZM.drum('prato',T0+next*bl,G.bat,.7);next++}},25);
@@ -96,7 +96,7 @@ async function init(){const p=$('#pl');
   eu.addEventListener('change',()=>{for(const [k] of PART){const box=[...mix.children][PART.findIndex(x=>x[0]===k)];const cb=box.querySelector('input[type=checkbox]');cb.checked=k!==eu.value;cb.dispatchEvent(new Event('change'))}});
   p.append(ZM.el('h3',{text:'Instrumentos',style:'font-size:17px'}),ZM.el('div',{class:'row'},eu,ZM.el('span',{class:'note',text:'Escolha o seu instrumento para desligá-lo e tocar junto.'})),mix);
   const disp=ZM.el('div',{class:'disp'},ZM.el('div',{class:'now',id:'now',text:'–'}),ZM.el('div',{class:'nxt',id:'nxt'}),ZM.el('div',{class:'beat',id:'beat',text:'Parado'}),ZM.el('div',{class:'note',id:'tomv'}));p.append(disp);
-  p.append(ZM.el('div',{class:'grade',id:'grade'}),ZM.el('p',{class:'note',id:'vazio',text:'Nenhum acorde encontrado. Digite a sequência acima ou escolha uma música com cifra.',hidden:true}));
+  p.append(ZM.el('div',{class:'grade',id:'grade'}),ZM.el('p',{class:'note',id:'vazio',text:'Nenhum acorde encontrado nesta música. No repertório, abra a música, toque em Editar e preencha a cifra (com os acordes) ou o campo "Sequência para a banda virtual", por exemplo: | G | D | Em | C |. Ou escolha "Digitar acordes" acima.',hidden:true}));
   src.addEventListener('change',()=>{man.hidden=src.value!=='manual';trs.value=0;delete est.dataset.user;delete bpm.dataset.user;rebuild()});
   est.addEventListener('change',()=>{est.dataset.user=1;bpm.value=EST[est.value].bpm;if(playing){stop();play()}});bpm.addEventListener('change',()=>{bpm.dataset.user=1;bpm.value=Math.max(40,Math.min(200,+bpm.value||72));if(playing){stop();play()}});
   trs.addEventListener('change',rebuild);ta.addEventListener('input',()=>{try{localStorage.setItem('zm-bd-seq',ta.value)}catch(e){}rebuild()});

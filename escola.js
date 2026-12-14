@@ -133,7 +133,9 @@ ZM.cifraAcordes = cifra => { const out = []; for (const l of String(cifra || '')
     if (/^\s*\[[^\]]+\]\s*$/.test(l) && !ZM.isChord(l.trim().slice(1, -1))) continue;
     const br = [...l.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]).filter(ZM.isChord);
     if (br.length) { out.push(...br); continue; }
-    const t = l.trim().split(/\s+/).filter(Boolean); if (t.length && t.every(x => ZM.isChord(x) || /^[|%x\-–/.]+$/.test(x)) && t.some(ZM.isChord)) out.push(...t.filter(ZM.isChord)); }
+    /* tira rótulos de parte ("[Intro]", "Refrão:", "Solo -") e marcas de repetição ("(2x)", "x3") antes de ler os acordes */
+    let ln = l.replace(/^\s*\[[^\]]*\]\s*/, m => ZM.isChord(m.trim().slice(1, -1)) ? m : ' ').replace(/^\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ]{1,24}\s*[:\-–]\s+/, m => ZM.isChord(m.replace(/[:\-–\s]/g, '')) ? m : ' ').replace(/\(?\b[x×]?\d{1,2}\s?[x×]\)?|\(?\b[x×]\d{1,2}\b\)?/gi, ' ');
+    const t = ln.trim().split(/\s+/).filter(Boolean); if (t.length && t.every(x => ZM.isChord(x) || /^[|%x\-–/.]+$/.test(x)) && t.some(ZM.isChord)) out.push(...t.filter(ZM.isChord)); }
   return out.filter((c, i) => i === 0 || c !== out[i - 1]); };
 
 /* ---------- acordes de violão ---------- */
