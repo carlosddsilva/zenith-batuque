@@ -8,21 +8,35 @@ const ESTILOS=[['balada','Balada / louvor'],['pop','Pop'],['rock','Rock'],['hino
 let DB={musicas:[],listas:[],pode:false},FS=+(localStorage.getItem('zm-rp-fs')||18),scrollT=null;
 const CH_RE=/^[A-G][#b]?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+|-)*(?:\d{1,2})?(?:M|maj|sus\d?|add\d{1,2}|\d{1,2}|\([#b+\-]?\d{1,2}(?:[,/][#b+\-]?\d{1,2})*\)|[#b+\-]\d{1,2})*(?:\/[A-G][#b]?)?$/;
 const isChord=t=>CH_RE.test(t)&&!!ZM.parseChord(t.replace(/[()]/g,'').replace(/M(?=7)/,'maj'));
-const isChordLine=l=>{const t=l.trim().split(/\s+/).filter(Boolean);return t.length>0&&t.every(x=>isChord(x)||/^[|%x\-–/.]+$/.test(x))&&t.some(isChord)};
+const isChordLine=l=>{const t=l.trim().split(/\s+/).filter(Boolean);return t.length>0&&t.every(x=>isChord(x)||/^[|%x\-–/.()]+$/.test(x)||/^\(?\d?x\)?$/i.test(x)||isChord(x.replace(/^\(+/,'').replace(/\)+$/,'')))&&t.some(x=>isChord(x)||isChord(x.replace(/^\(+/,'').replace(/\)+$/,'')))};
+const isTab=l=>/^\s*[A-Ga-g][#b]?\s*\|[-0-9hpbr\/\\~x|() ]{6,}/.test(l);
 const semis=(a,b)=>((ZM.pcOf(b)-ZM.pcOf(a))%12+12)%12;
 const tr=(c,n,flat)=>n?c.replace(/[A-G][#b]?/g,(r,i,s)=>i===0||s[i-1]==='/'?(flat?ZM.NF:ZM.NL)[(ZM.pcOf(r)+n+120)%12]:r):c;
 const flatFor=tom=>ZM.usaBemol(tom)||/b/.test(tom);
 /* cifra em blocos: {tipo:'sec'|'par'|'txt', acordes, letra} já transpostos */
-function render(cifra,n,flat){const out=[];const L=(cifra||'').split('\n');
+function render(cifra,n,flat){const out=[];const L=ZM.normCifra(cifra).split('\n');
+  /* transpõe uma linha de acordes mantendo as colunas (parênteses soltos ficam como estão) */
+  const trLine=l=>{let s='',col=0;l.replace(/(\s*)(\S+)/g,(x,sp,tok)=>{col+=sp.length;const a=(tok.match(/^\(+/)||[''])[0],z=(tok.match(/\)+$/)||[''])[0],core=tok.slice(a.length,tok.length-z.length);const c=isChord(tok)?tr(tok,n,flat):isChord(core)?a+tr(core,n,flat)+z:tok;if(s.length>col)s+=' ';else s+=' '.repeat(col-s.length);s+=c;col+=tok.length;return x});return s};
   for(let i=0;i<L.length;i++){let l=L[i];if(/^\{.*\}$/.test(l.trim()))continue;
+    /* tablatura: junta as linhas (e os acordes escritos em cima) num bloco que rola de lado, sem quebrar */
+    {let k=i;if(isChordLine(l)){k=i+1;while(k<L.length&&!L[k].trim())k++}if(k<L.length&&isTab(L[k])&&(k===i||isChordLine(l))){const ls=[];if(k!==i)ls.push(l);let j=k;while(j<L.length&&(isTab(L[j])||(L[j].trim()&&isChordLine(L[j])&&j+1<L.length&&isTab(L[j+1]))))ls.push(L[j++]);out.push({tipo:'tab',t:ls.join('\n'),n});i=j-1;continue}}
+    /* "[Intro] D  D4  D" : título da parte + acordes */
+    {const m=/^\s*\[([^\]]+)\]\s+(\S.*)$/.exec(l);if(m&&!isChord(m[1])&&isChordLine(m[2])){out.push({tipo:'sec',t:m[1]});out.push({tipo:'par',a:trLine(m[2].trim()),l:''});continue}}
     const sec=/^\s*\[([^\]]+)\]\s*$/.exec(l);if(sec&&!isChord(sec[1])){out.push({tipo:'sec',t:sec[1]});continue}
     if(/\[[^\]]+\]/.test(l)){/* formato [G]letra */let ac='',le='';const re=/\[([^\]]+)\]/g;let last=0,m;while((m=re.exec(l))){le+=l.slice(last,m.index);const c=tr(m[1],n,flat);if(ac.length>le.length)le+=' '.repeat(ac.length-le.length);ac+=' '.repeat(Math.max(0,le.length-ac.length))+c+' ';last=re.lastIndex}le+=l.slice(last);out.push({tipo:'par',a:ac.trimEnd(),l:le});continue}
-    if(isChordLine(l)){/* linha de acordes acima da letra: troca mantendo a coluna */let s='',col=0;l.replace(/(\s*)(\S+)/g,(x,sp,tok)=>{col+=sp.length;const c=isChord(tok)?tr(tok,n,flat):tok;if(s.length>col)s+=' ';else s+=' '.repeat(col-s.length);s+=c;col+=tok.length;return x});
+    if(isChordLine(l)){/* linha de acordes acima da letra: troca mantendo a coluna */const s=trLine(l);
       const nx=L[i+1];if(nx!==undefined&&nx.trim()&&!isChordLine(nx)&&!/\[[^\]]+\]/.test(nx)&&!/^\s*\[[^\]]+\]\s*$/.test(nx)){out.push({tipo:'par',a:s,l:nx});i++}else out.push({tipo:'par',a:s,l:''});continue}
     out.push({tipo:'txt',t:l})}
   return out}
 function chordsOf(cifra){const s=[];for(const b of render(cifra,0,false))if(b.tipo==='par')for(const t of b.a.split(/\s+/))if(isChord(t)&&!s.includes(t))s.push(t);return s}
-function blocksEl(B){const w=ZM.el('div',{class:'cifra',style:'font-size:'+FS+'px'});for(const b of B){if(b.tipo==='sec')w.append(ZM.el('div',{class:'sec',text:b.t}));else if(b.tipo==='par'){const d=ZM.el('div',{class:'par'});d.append(ZM.el('div',{class:'ac',text:b.a||' '}));if(b.l)d.append(ZM.el('div',{class:'le',text:b.l}));w.append(d)}else w.append(ZM.el('div',{class:'le',text:b.t||' '}))}return w}
+/* acorde + letra quebrando por palavra: cada acorde fica em cima da sílaba certa e a linha quebra entre as palavras, sem cortar nada */
+function parEl(a,l){const d=ZM.el('div',{class:'lw'}),ch=[];a.replace(/\S+/g,(m,k)=>{ch.push([k,m]);return m});
+  /* a palavra é a unidade: cada palavra (com os espaços depois dela) leva em cima os acordes que caem nela, na coluna certa */
+  const W=[];l.replace(/\S+\s*/g,(m,k)=>{W.push([k,k+m.length,m]);return m});if(!W.length)W.push([0,0,'']);W[0][2]=l.slice(0,W[0][0])+W[0][2];W[0][0]=0;
+  const fim=W[W.length-1][1];for(const [p,c] of ch)if(p>=fim){W.push([p,p+c.length+1,''])}
+  for(const [s0,e0,tx] of W){let row='';for(const [p,c] of ch){if(p<s0||p>=e0)continue;const off=Math.max(p-s0,row.length?row.length+1:0);row=row.padEnd(off,' ')+c}
+    const sg=ZM.el('span',{class:'sg'});sg.append(ZM.el('i',{text:row||' '}),document.createTextNode(tx||' '));d.append(sg)}return d}
+function blocksEl(B){const w=ZM.el('div',{class:'cifra',style:'font-size:'+FS+'px'});for(const b of B){if(b.tipo==='sec')w.append(ZM.el('div',{class:'sec',text:b.t}));else if(b.tipo==='tab'){const d=ZM.el('div',{class:'tabb'});d.append(ZM.el('pre',{text:b.t}));if(b.n)d.append(ZM.el('small',{class:'note',text:'Tablatura no tom original da música.'}));w.append(d)}else if(b.tipo==='par'&&b.l&&b.l.trim()){w.append(parEl(b.a||'',b.l))}else if(b.tipo==='par'){const d=ZM.el('div',{class:'par'});d.append(ZM.el('div',{class:'ac',text:b.a||' '}));if(b.l)d.append(ZM.el('div',{class:'le',text:b.l}));w.append(d)}else w.append(ZM.el('div',{class:'le',text:b.t||' '}))}return w}
 /* sugestão de capotraste para o violão */
 const CAPO_TONS=['C','G','D','A','E','Am','Em','Dm'];
 function capo(tom){const mi=/m$/.test(tom);if(CAPO_TONS.includes(tom))return null;for(let c=1;c<=7;c++)for(const t of CAPO_TONS){if(/m$/.test(t)!==mi)continue;if((ZM.pcOf(t)+c)%12===ZM.pcOf(tom))return{c,t}}return null}

@@ -131,13 +131,17 @@ ZM.CH_RE = /^[A-G][#b]?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+|-)*(?:\d{1,2})?(?
 ZM.isChord = t => ZM.CH_RE.test(t) && !!ZM.parseChord(t.replace(/[()]/g, '').replace(/M(?=$|\d|\/)/, 'maj'));
 /* limpa caracteres invisíveis e símbolos que vêm de PDF, Word ou sites (♯ ♭ º, espaços especiais) */
 ZM.normCifra = c => String(c || '').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/[\u00a0\u2000-\u200a\u202f\u3000\t]/g, ' ').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/º/g, '°').replace(/\r\n?/g, '\n');
-ZM.cifraAcordes = cifra => { const out = []; for (const l of ZM.normCifra(cifra).split('\n')) {
+ZM.cifraAcordes = cifra => { const out = [], LS = ZM.normCifra(cifra).split('\n'), TAB = x => /^\s*[A-Ga-g][#b]?\s*\|[-0-9hpbr\/\\~x|() ]{6,}/.test(x);
+  for (let li = 0; li < LS.length; li++) { const l = LS[li];
+    if (TAB(l)) continue;
+    /* acordes escritos em cima de uma tablatura repetem o que já está na linha [Solo]/[Interlúdio]: não conta duas vezes */
+    { let k = li + 1; while (k < LS.length && !LS[k].trim()) k++; if (k < LS.length && TAB(LS[k])) continue; }
     if (/^\s*\[[^\]]+\]\s*$/.test(l) && !ZM.isChord(l.trim().slice(1, -1))) continue;
     const br = [...l.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]).filter(ZM.isChord);
     if (br.length) { out.push(...br); continue; }
     /* tira rótulos de parte ("[Intro]", "Refrão:", "Solo -") e marcas de repetição ("(2x)", "x3") antes de ler os acordes */
     let ln = l.replace(/^\s*\[[^\]]*\]\s*/, m => ZM.isChord(m.trim().slice(1, -1)) ? m : ' ').replace(/^\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ]{1,24}\s*[:\-–]\s+/, m => ZM.isChord(m.replace(/[:\-–\s]/g, '')) ? m : ' ').replace(/\(?\b[x×]?\d{1,2}\s?[x×]\)?|\(?\b[x×]\d{1,2}\b\)?/gi, ' ');
-    const t = ln.trim().split(/\s+/).filter(Boolean); if (t.length && t.every(x => ZM.isChord(x) || /^[|%x\-–/.]+$/.test(x)) && t.some(ZM.isChord)) out.push(...t.filter(ZM.isChord)); }
+    const t = ln.trim().split(/\s+/).map(x => { const o = (x.match(/\(/g) || []).length, c = (x.match(/\)/g) || []).length; return o === c ? x : x.replace(/^\(+/, '').replace(/\)+$/, '') }).filter(Boolean); if (t.length && t.every(x => ZM.isChord(x) || /^[|%x\-–/.]+$/.test(x)) && t.some(ZM.isChord)) out.push(...t.filter(ZM.isChord)); }
   return out.filter((c, i) => i === 0 || c !== out[i - 1]); };
 
 /* ---------- acordes de violão ---------- */

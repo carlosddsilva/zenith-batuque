@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.2.7 — Cifras com tablatura e leitura no celular
+- **Tablatura**: as linhas da tab aparecem num bloco que rola de lado, sem quebrar; a banda virtual ignora a tab e não conta duas vezes os acordes escritos em cima dela (já estão na linha [Solo]/[Interlúdio]).
+- Linhas como `[Intro] D D4 D` e `( Em7 G D A )` viram título + acordes, trocam de tom e entram na banda.
+- **No celular**, a cifra quebra a linha entre palavras com cada acorde em cima da palavra certa: nenhum acorde fica cortado na direita e a palavra não é partida no meio.
+
 ## v5.2.6 — Cifras coladas de PDF ou sites
 - A leitura dos acordes ignora caracteres invisíveis e espaços especiais que vêm junto ao copiar de PDF, Word ou sites, e aceita ♯, ♭ e º. Ao salvar, a cifra é limpa desses caracteres.
 

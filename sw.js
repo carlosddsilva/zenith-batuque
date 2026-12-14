@@ -1,4 +1,4 @@
-const C='batuque-v40',OFF='zm-off';
+const C='batuque-v41',OFF='zm-off';
 const STATIC=['icon.svg','harpa-core.js','escola.js','escola.css','cordas.js','cordas.css','teclado.js','canto.js','repertorio.js','banda.js','provas.js','provas-page.js','gravar.js','teoria.js','infantil.js','flauta.js','pdfjs/pdf.min.mjs','pdfjs/pdf.worker.min.mjs','trilhas.json'];
 /* páginas guardadas na instalação: o app abre e as aulas funcionam mesmo sem internet */
 const PAGES=['/','index.html','harpa.html','campo.html','penta.html','trilha.html','afinador.html','ouvido.html','biblioteca.html','violao-ritmos.html','guitarra.html','violao-escola.html','bateria-escola.html','contrabaixo.html','teclado-escola.html','canto.html','repertorio.html','banda.html','provas.html','gravar.html','teoria.html','infantil.html','ministerio.html','flauta.html','cavaquinho.html','ukulele.html','conta.js'];
