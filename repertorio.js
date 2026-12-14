@@ -83,6 +83,31 @@ function viewList(p,l){if(!l){p.append(ZM.el('p',{text:'Lista não encontrada.'}
       sel.addEventListener('change',async()=>{const m=DB.musicas.find(y=>y.id===sel.value);if(!m)return;sel.disabled=true;try{await addToList(l,m);location.hash='l='+l.id;route()}catch(e){alert(e.message);sel.disabled=false}});ad.append(sel,ZM.el('a',{class:'btn',href:'#editlista='+l.id,text:'Mudar ordem e tons'}))}p.append(ad)}
   if(l.itens.length)p.append(ZM.el('a',{class:'btn pri',href:`#m=${l.itens[0].musica}&t=${encodeURIComponent(l.itens[0].tom||'')}&l=${l.id}&i=0`,text:'▶ Começar pela primeira música'}))}
 
+/* monta a sequência da banda a partir dos acordes da cifra: quanto tempo cada acorde dura, andamento e prévia */
+function seqBuilder(tx,sq,bp,compasso){const box=ZM.el('details',{class:'cw sqb'});box.append(ZM.el('summary',{text:'🥁 Montar a sequência da banda (tempo de cada acorde)'}));
+  const body=ZM.el('div');box.append(body);let itens=[],bus=null,tm=[];
+  const DUR=[[.5,'½'],[1,'1'],[2,'2'],[3,'3'],[4,'4']];
+  const gerar=()=>{const bars=[];let meio=null;for(const it of itens){let d=it.d;if(meio&&d>=.5){bars.push([meio,it.c]);meio=null;d-=.5}else if(meio){bars.push([meio]);meio=null}
+      if(d>=1){bars.push([it.c]);for(let k=1;k<Math.floor(d);k++)bars.push(['%'])}if(d%1)meio=it.c}if(meio)bars.push([meio]);
+    return bars.length?'| '+bars.map(b=>b.join(' ')).join(' | ')+' |':''};
+  const parar=()=>{tm.forEach(clearTimeout);tm=[];if(bus)bus.stop();bus=null;ouv.textContent='▶ Ouvir'};
+  const ouvir=()=>{if(bus)return parar();const bars=[];for(const b of sq.value.split('|')){const t=b.trim();if(!t)continue;if(t==='%'&&bars.length){bars.push(bars[bars.length-1]);continue}const cs=t.split(/\s+/).filter(ZM.isChord);if(cs.length)bars.push(cs)}
+    if(!bars.length)return;bus=ZM.bus();ouv.textContent='■ Parar';const bt=+String(compasso()).split('/')[0]||4,sp=60/(+bp.value||72);let t=ZM.now()+.15;
+    bars.forEach((cs,i)=>{const each=bt/cs.length;cs.forEach((c,j)=>{let v=[];try{const x=ZM.voicing(c.replace(/[()]/g,'').replace(/M(?=$|\d|\/)/,'maj'),60);v=x.R.concat(x.L)}catch(e){}const t0=t+j*each*sp;v.forEach(n=>ZM.tone(n,t0,each*sp*.95,'piano',.4,bus.d));
+        const cur=i;tm.push(setTimeout(()=>{info.textContent='Compasso '+(cur+1)+' de '+bars.length+': '+cs.join(' ')},(t0-ZM.now())*1000))});
+      for(let k=0;k<bt;k++)ZM.click(t+k*sp,k===0,bus.d);t+=bt*sp});
+    tm.push(setTimeout(()=>{parar();info.textContent='Fim da prévia.'},(t-ZM.now())*1000+200))};
+  const chips=ZM.el('div',{class:'sqchips'}),info=ZM.el('p',{class:'note'});
+  const ler=()=>{parar();const cs=ZM.cifraAcordes(tx.value);itens=cs.map(c=>({c,d:1}));draw();if(!cs.length)info.textContent='Nenhum acorde encontrado na cifra. Escreva os acordes na linha de cima da letra (ou digite a sequência direto no campo acima).'};
+  const draw=()=>{chips.innerHTML='';itens.forEach((it,i)=>{const d=ZM.el('div',{class:'sqc'});const s=ZM.el('select',{'aria-label':'Duração de '+it.c});DUR.forEach(([v,t])=>s.append(ZM.el('option',{value:v,text:t+(v===1?' compasso':' comp.')})));s.value=it.d;
+      s.addEventListener('change',()=>{it.d=+s.value;sq.value=gerar()});d.append(ZM.el('b',{text:it.c}),s,ZM.el('button',{type:'button',class:'btn',text:'✕','aria-label':'Tirar '+it.c,onclick:()=>{itens.splice(i,1);draw()}}));chips.append(d)});
+    sq.value=gerar();info.textContent=itens.length?'A sequência acima é atualizada sozinha. Toque em Ouvir para conferir o tempo.':''};
+  /* bater o andamento: toque no ritmo da música 4 vezes ou mais */
+  let taps=[];const tap=ZM.el('button',{type:'button',class:'btn',text:'👆 Bater o andamento',onclick:()=>{const n=performance.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=3){const ds=taps.slice(1).map((x,i)=>x-taps[i]);bp.value=Math.round(60000/(ds.reduce((a,b)=>a+b)/ds.length));tap.textContent='👆 '+bp.value+' BPM'}else tap.textContent='👆 continue tocando…'}});
+  const ouv=ZM.el('button',{type:'button',class:'btn pri',text:'▶ Ouvir',onclick:ouvir});
+  body.append(ZM.el('p',{class:'note',text:'1) Toque em "Ler acordes da cifra". 2) Diga quantos compassos cada acorde dura (no louvor lento costuma ser 1 ou 2; ½ = dois acordes no mesmo compasso). 3) Acerte o andamento batendo no ritmo da música e toque em Ouvir. Depois salve a música.'}),
+    ZM.el('div',{class:'row'},ZM.el('button',{type:'button',class:'btn',text:'Ler acordes da cifra',onclick:ler}),ZM.el('button',{type:'button',class:'btn',text:'Todos 1 compasso',onclick:()=>{itens.forEach(x=>x.d=1);draw()}}),ZM.el('button',{type:'button',class:'btn',text:'Todos 2 compassos',onclick:()=>{itens.forEach(x=>x.d=2);draw()}}),tap,ouv),chips,info);
+  box.addEventListener('toggle',()=>{if(!box.open)parar()});return box}
 function editSong(p,m){if(!DB.pode){p.append(ZM.el('p',{text:'Somente professores e coordenação podem editar.'}));return}m=m||{};
   p.append(ZM.el('div',{class:'row'},ZM.el('a',{class:'btn',href:m.id?'#m='+m.id:'#',text:'← Voltar'})),ZM.el('h1',{text:m.id?'Editar música':'Nova música'}));
   const f=ZM.el('form',{class:'form'});const inp=(k,lab,o={})=>{const i=ZM.el(o.tag||'input',Object.assign({id:'f_'+k},o.a||{}));i.value=m[k]??o.d??'';f.append(ZM.el('label',{},lab,i));return i};
@@ -91,7 +116,8 @@ function editSong(p,m){if(!DB.pode){p.append(ZM.el('p',{text:'Somente professore
   sel('tom','Tom original',TONS.map(t=>[t,t]).concat(TONSm.map(t=>[t,t])),'C');const bp=ZM.el('input',{id:'f_bpm',type:'number',min:30,max:240});bp.value=m.bpm||72;g.append(ZM.el('label',{},'Andamento (BPM)',bp));sel('compasso','Compasso',[['4/4','4/4'],['3/4','3/4'],['2/4','2/4'],['6/8','6/8']],'4/4');sel('estilo','Estilo (banda virtual)',ESTILOS,'balada');
   const tx=inp('cifra','Cifra',{tag:'textarea',a:{rows:16,spellcheck:false,class:'mono'}});
   f.append(ZM.el('p',{class:'note',text:'Cole a cifra como está no site ou no caderno: com os acordes na linha de cima da letra, ou entre colchetes no meio da letra, ex.: [G]Santo, [D]santo. Partes entre colchetes sozinhas na linha viram títulos: [Refrão].'}));
-  inp('sequencia','Sequência para a banda virtual (opcional)',{a:{placeholder:'| G | D | Em | C |  (um acorde por compasso; dois no mesmo compasso: | G D |)'}});
+  const sq=inp('sequencia','Sequência para a banda virtual (opcional)',{a:{placeholder:'| G | D | Em | C |  (um acorde por compasso; dois no mesmo compasso: | G D |)'}});
+  f.append(seqBuilder(tx,sq,bp,()=>$('#f_compasso').value));
   inp('link','Link de referência (YouTube, etc.)',{a:{type:'url',maxlength:300}});inp('tags','Etiquetas',{a:{placeholder:'louvor, ceia, hino, infantil…',maxlength:200}});inp('obs','Observações',{tag:'textarea',a:{rows:2,maxlength:1000}});
   const prev=ZM.el('div',{class:'cw'});const err=ZM.el('div',{class:'res no',hidden:true});
   const row=ZM.el('div',{class:'row'});row.append(ZM.el('button',{class:'btn pri',text:'Salvar'}),ZM.el('button',{type:'button',class:'btn',text:'Pré-visualizar',onclick:()=>{prev.innerHTML='';prev.append(blocksEl(render(tx.value,0,false)))}}));

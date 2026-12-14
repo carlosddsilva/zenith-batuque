@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.2.5 — Montar a sequência da banda pela cifra
+- No editor da música, **"Montar a sequência da banda"**: lê os acordes da cifra (acordes na linha de cima da letra, sem precisar de colchetes) e você escolhe quantos compassos cada um dura (½, 1, 2, 3 ou 4). A sequência é escrita sozinha.
+- **Bater o andamento**: toque no ritmo da música e o BPM é calculado.
+- **Ouvir**: prévia com piano e metrônomo para conferir o tempo antes de salvar.
+- Na banda virtual, quando a música não tem sequência montada, aparece o aviso de que o tempo é aproximado, com o link para montar.
+
 ## v5.2.4 — Banda virtual lê mais formatos de cifra
 - A banda agora reconhece acordes em linhas com rótulo de parte (`[Intro] A9 E/G#`, `Refrão: C G/B Am`, `Solo - Em C`) e com marca de repetição (`(2x)`, `x3`), comuns em cifras copiadas da internet.
 - Música sem acordes: a página da música avisa no lugar do botão "Tocar com a banda", e o Play da banda mostra o que preencher em vez de não fazer nada.
