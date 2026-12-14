@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.9.1 — Desenho da bateria
+- Bateria da página inicial: o bumbo passa a ficar na frente dos tons 1 e 2 (antes o tom 2 aparecia por cima do aro do bumbo). Cache do app v32.
+
 ## v3.9.0 — Nomes das cordas, frases com pentatônica e braço animado
 - **Nome das cordas antes do primeiro traste** (ex.: 1ª G, 2ª D, 3ª A, 4ª E no baixo) em contrabaixo, guitarra e violão. No celular, quando o braço rola, os nomes ficam presos à esquerda.
 - **Braço animado** ao tocar uma aula: o dedo desliza até a próxima nota com o nome da nota acima dele, a corda tocada vibra, a próxima nota aparece tracejada e as notas anteriores deixam um rastro que some.
