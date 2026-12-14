@@ -18,7 +18,7 @@
 .gauge .nt small{font-size:.38em;color:var(--mut);margin-inline-start:4px}
 .gauge .st{font-weight:800;font-size:18px;min-height:28px}
 .gauge .st.ok{color:var(--grn)}.gauge .st.lo,.gauge .st.hi{color:var(--err)}
-#needle{transition:transform .08s linear;transform-origin:220px 220px}
+#needle{transition:transform .16s cubic-bezier(.25,.8,.3,1);transform-origin:220px 220px}
 .strs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .strs button{width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--pan);font-weight:900;font-size:18px;display:grid;place-items:center;line-height:1}
 .strs button small{font-size:11px;font-weight:700;color:var(--mut)}
@@ -93,6 +93,7 @@ h1,h2,h3,p,li,td,th,label,a,b{overflow-wrap:break-word}
         <option value="violao">Violão / guitarra</option><option value="baixo">Contrabaixo (4 cordas)</option><option value="ukulele">Ukulele</option><option value="cavaco">Cavaquinho</option><option value="cromatico">Cromático (teclado, voz, sopro)</option>
       </select></label>
       <div><b>Cordas</b> <span class="note">— toque o círculo para ouvir a nota certa</span><div class="strs" id="aStrs" style="margin-top:8px"></div></div>
+      <label class="lbl">Resposta <select id="aResp" style="font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="estavel">Estável (mais precisa)</option><option value="normal">Normal</option><option value="rapida">Rápida</option></select></label>
       <label class="lbl">Lá de referência <input type="range" id="aA4" min="430" max="450" value="440" step="1"><span id="aA4v">440 Hz</span></label>
       <p class="note">Ponteiro no verde e o nome da corda fica verde: afinada. Se o ponteiro for para a esquerda a corda está grave (aperte a tarraxa); para a direita, aguda (afrouxe).</p>
     </div>
@@ -153,23 +154,33 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['af','nt',
 let MIC=null,micLoop=null,listeners=new Set();
 async function micOn(){
   if(MIC)return MIC;
-  try{MIC=await ZM.mic()}catch(e){alert('Não consegui usar o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.');throw e}
+  try{MIC=await ZM.mic(8192)}catch(e){alert('Não consegui usar o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.');throw e}
   for(const b of ['#aMic','#nMic'])$(b).textContent='Microfone ligado';
-  const sr=ZM.ac().sampleRate,hist=[];
-  const loop=()=>{micLoop=requestAnimationFrame(loop);MIC.an.getFloatTimeDomainData(MIC.buf);
+  const sr=ZM.ac().sampleRate;let hist=[],prevRms=0,attackUntil=0;
+  const loop=()=>{micLoop=requestAnimationFrame(loop);MIC.an.getFloatTimeDomainData(MIC.buf);const now=performance.now();
     const fmin=($('#aInst').value==='baixo'&&tab==='af')||($('#nInst').value==='baixo'&&tab==='nt')?35:60;
-    const r=ZM.pitch(MIC.buf,sr,fmin,1400);const lv=Math.min(100,r.rms*600);$('#aLvl').style.width=lv+'%';$('#nLvl').style.width=lv+'%';
-    let f=0;if(r.f){hist.push(r.f);if(hist.length>5)hist.shift();f=[...hist].sort((a,b)=>a-b)[hist.length>>1]}else hist.length=0;
+    const r=ZM.pitchHQ(MIC.buf,sr,fmin,1400);const lv=Math.min(100,r.rms*600);$('#aLvl').style.width=lv+'%';$('#nLvl').style.width=lv+'%';
+    /* nova palhetada: descarta o ataque (som ainda instável) e recomeça a média */
+    if(r.rms>prevRms*1.8&&r.rms>.02){attackUntil=now+ATK;hist=[]}prevRms=prevRms*.7+r.rms*.3;
+    if(r.f&&r.conf>.88&&now>attackUntil){hist.push({c:1200*Math.log2(r.f/440),t:now})}
+    hist=hist.filter(h=>now-h.t<WIN());
+    let f=0;if(hist.length>=3){const cs=hist.map(h=>h.c).sort((a,b)=>a-b),med=cs[cs.length>>1];
+      /* ignora leituras fora da curva (oitava errada, ruído) e faz a média do resto */
+      const ok=cs.filter(c=>Math.abs(c-med)<15);if(ok.length>=Math.max(3,cs.length*.6)){const m=ok.reduce((a,b)=>a+b,0)/ok.length;f=440*Math.pow(2,m/1200)}}
     for(const fn of listeners)fn(f,r)};
   loop();return MIC;
 }
+/* resposta do afinador: Estável (padrão), Normal ou Rápida */
+const RESP={estavel:[600,.12,120],normal:[350,.22,90],rapida:[180,.4,60]};
+let respK='estavel';try{respK=localStorage.getItem('zm-afresp')||'estavel'}catch(e){}
+const WIN=()=>RESP[respK][0],EMA=()=>RESP[respK][1];let ATK=RESP[respK][2];
 window.zmPlaying=()=>!!MIC||R.on;
 const area=()=>tab==='af'?'afinador':'afinador';
 
 /* ---------- afinador ---------- */
 const INST={violao:[40,45,50,55,59,64],baixo:[28,33,38,43],ukulele:[67,60,64,69],cavaco:[62,67,71,74],cromatico:[]};
 const NUM={violao:['6ª','5ª','4ª','3ª','2ª','1ª'],baixo:['4ª','3ª','2ª','1ª'],ukulele:['4ª','3ª','2ª','1ª'],cavaco:['4ª','3ª','2ª','1ª']};
-let aFix=-1,okHold={};
+let aFix=-1,lastBi=-1;
 (()=>{let g='';for(let c=-50;c<=50;c+=10){const a=(c/50)*70*Math.PI/180,x1=220+Math.sin(a)*165,y1=220-Math.cos(a)*165,x2=220+Math.sin(a)*(c%50?152:146),y2=220-Math.cos(a)*(c%50?152:146);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="${c?2:3}"/>`}$('#ticks').innerHTML=g})();
 function drawStrs(){const I=INST[$('#aInst').value],el=$('#aStrs');el.innerHTML='';aFix=-1;
   if(!I.length){el.innerHTML='<p class="note">No modo cromático o app mostra qualquer nota que você tocar.</p>';return}
@@ -182,18 +193,23 @@ $('#aMic').addEventListener('click',()=>micOn().catch(()=>{}));
 let lastSeen=0;
 listeners.add((f)=>{
   if(tab!=='af')return;const now=performance.now();
-  if(!f){if(now-lastSeen>1500){$('#aNote').textContent='–';$('#aSt').textContent=MIC?'Toque uma corda':'Ative o microfone e toque uma corda';$('#aSt').className='st';$('#aHz').innerHTML='&nbsp;';$('#needle').style.transform='rotate(0deg)'}return}
+  if(!f){if(now-lastSeen>1500){dispC=null;okRun=0;lastBi=-1;$('#aNote').textContent='–';$('#aSt').textContent=MIC?'Toque uma corda':'Ative o microfone e toque uma corda';$('#aSt').className='st';$('#aHz').innerHTML='&nbsp;';$('#needle').style.transform='rotate(0deg)'}return}
   lastSeen=now;const I=INST[$('#aInst').value];let tgt,mf=ZM.fm(f);
-  if(I.length){let bi=aFix;if(bi<0){let bd=1e9;I.forEach((m,i)=>{const d=Math.abs(mf-m);if(d<bd){bd=d;bi=i}})}tgt=I[bi];
-    [...$('#aStrs').children].forEach((x,j)=>{x.classList.toggle('on',j===bi);if(j===bi){const c=(mf-tgt)*100;if(Math.abs(c)<5){okHold[j]=(okHold[j]||0)+1;if(okHold[j]>8)x.classList.add('ok')}else okHold[j]=0}})}
+  if(I.length){let bi=aFix;if(bi<0){let bd=1e9;I.forEach((m,i)=>{const d=Math.abs(mf-m);if(d<bd){bd=d;bi=i}});if(lastBi>=0&&lastBi!==bi&&Math.abs(mf-I[lastBi])<Math.abs(mf-I[bi])+.6)bi=lastBi;lastBi=bi}tgt=I[bi];
+    [...$('#aStrs').children].forEach((x,j)=>x.classList.toggle('on',j===bi))}
   else tgt=Math.round(mf);
-  const c=Math.max(-50,Math.min(50,(mf-tgt)*100)),rc=(mf-tgt)*100;
+  const rc=(mf-tgt)*100;
+  /* ponteiro suave: média móvel exponencial dos cents (reinicia ao trocar de corda/nota) */
+  if(dispT!==tgt||dispC===null){dispC=rc;dispT=tgt}else dispC+=(rc-dispC)*EMA();
+  const c=Math.max(-50,Math.min(50,dispC)),ac=Math.abs(dispC);
   $('#needle').style.transform='rotate('+(c/50*70)+'deg)';
   $('#aNote').innerHTML=ZM.nome(tgt,true)+'<small>'+ZM.nome(tgt)+(Math.floor(tgt/12)-1)+'</small>';
-  $('#aHz').textContent=f.toFixed(1)+' Hz · alvo '+ZM.mf(tgt).toFixed(1)+' Hz';
-  const st=$('#aSt');if(Math.abs(rc)<5){st.textContent='Afinada ✓';st.className='st ok'}else if(Math.abs(rc)>200){st.textContent=rc<0?'Muito grave — aperte bem a tarraxa':'Muito aguda — afrouxe bem';st.className='st '+(rc<0?'lo':'hi')}else if(rc<0){st.textContent='Grave · '+Math.round(rc)+' cents — aperte um pouco';st.className='st lo'}else{st.textContent='Aguda · +'+Math.round(rc)+' cents — afrouxe um pouco';st.className='st hi'}
+  $('#aHz').textContent=f.toFixed(2)+' Hz · alvo '+ZM.mf(tgt).toFixed(2)+' Hz · '+(dispC>=0?'+':'')+dispC.toFixed(1)+' cents';
+  const st=$('#aSt');if(ac<=TOL){okRun++;st.textContent=okRun>6?'Afinada ✓':'Quase lá…';st.className='st '+(okRun>6?'ok':'')}else{okRun=0;if(ac>200){st.textContent=dispC<0?'Muito grave — aperte bem a tarraxa':'Muito aguda — afrouxe bem';st.className='st '+(dispC<0?'lo':'hi')}else if(dispC<0){st.textContent='Grave · '+Math.round(dispC)+' cents — aperte um pouco';st.className='st lo'}else{st.textContent='Aguda · +'+Math.round(dispC)+' cents — afrouxe um pouco';st.className='st hi'}}
+  [...$('#aStrs').children].forEach((x,j)=>{if(x.classList.contains('on')&&okRun>6)x.classList.add('ok')});
 });
-
+let dispC=null,dispT=null,okRun=0;const TOL=3;
+const rs=$('#aResp');if(rs){rs.value=respK;rs.addEventListener('change',()=>{respK=rs.value;ATK=RESP[respK][2];try{localStorage.setItem('zm-afresp',respK)}catch(e){}})}
 /* ---------- encontre a nota ---------- */
 const RANGE={violao:[40,76],teclado:[48,84],baixo:[28,55],voz:[48,72]};
 const N={on:false,i:0,res:[],tgt:0,hold:0,t0:0};

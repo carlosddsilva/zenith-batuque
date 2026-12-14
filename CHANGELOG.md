@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.9.2 — Afinador mais preciso e estável
+- Nova detecção de altura no afinador: janela que cobre pelo menos 2 ciclos da nota (antes era curta demais para o Mi grave do baixo e do violão) e refino em resolução total.
+- O ataque da palhetada é descartado; o resultado é a média de 0,6 s de leituras, sem as que fogem da curva (oitava errada, ruído).
+- Ponteiro com movimento suave e troca de corda só quando a nota muda de verdade.
+- "Afinada ✓" só com ±3 cents estáveis por alguns instantes; mostra os cents com uma casa decimal.
+- Nova opção **Resposta**: Estável (padrão, mais precisa), Normal ou Rápida, guardada no aparelho.
+- Em som simulado de corda, a oscilação do ponteiro caiu de ±20–30 cents para ±0,4–2 cents. Cache do app v33.
+
 ## v3.9.1 — Desenho da bateria
 - Bateria da página inicial: o bumbo passa a ficar na frente dos tons 1 e 2 (antes o tom 2 aparecia por cima do aro do bumbo). Cache do app v32.
 

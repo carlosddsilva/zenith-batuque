@@ -142,10 +142,10 @@ ZM.staffSvg = (notas, o = {}) => {
 };
 
 /* ---------- microfone ---------- */
-ZM.mic = async () => {
+ZM.mic = async (fft = 4096) => {
   ZM.ac();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 4096; src.connect(an);
+  const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = fft; src.connect(an);
   return { stream, src, an, buf: new Float32Array(an.fftSize), stop() { stream.getTracks().forEach(t => t.stop()); try { src.disconnect(); } catch (e) {} } };
 };
 /* detecção de altura (YIN) — devolve frequência em Hz ou 0 */
@@ -160,6 +160,28 @@ ZM.pitch = (buf, sr, fmin = 60, fmax = 1300) => {
   if (tau < 0) { let mi = 1, mt = -1; for (let t = Math.max(2, tMin); t <= tMax; t++) if (d[t] < mi) { mi = d[t]; mt = t; } if (mi > .3) return { f: 0, rms }; tau = mt; }
   const a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a - 2 * b + c, sh = den ? (a - c) / (2 * den) : 0;
   return { f: sr / (tau + sh), rms, conf: 1 - b };
+};
+/* detecção de altura de precisão para o afinador: reduz a taxa de amostragem (mais rápido e
+   janela que cobre pelo menos 2 ciclos mesmo no Mi grave do baixo), YIN com limiar mais rígido */
+ZM.pitchHQ = (buf, sr, fmin = 60, fmax = 1400) => {
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / buf.length);
+  if (rms < .006) return { f: 0, rms, conf: 0 };
+  const D = fmin < 50 ? 4 : 2, n = Math.floor(buf.length / D), x = new Float32Array(n);
+  for (let i = 0, k = 0; i < n; i++) { let s = 0; for (let j = 0; j < D; j++) s += buf[k++]; x[i] = s / D; }
+  const sr2 = sr / D, tMin = Math.max(2, Math.floor(sr2 / fmax)), tMax = Math.min(Math.ceil(sr2 / fmin) + 2, Math.floor(n / 3));
+  const W = Math.min(n - tMax - 1, Math.max(2 * tMax, 1024));
+  const d = new Float32Array(tMax + 2); let run = 0; d[0] = 1;
+  for (let t = 1; t <= tMax + 1; t++) { let s = 0; for (let i = 0; i < W; i++) { const v = x[i] - x[i + t]; s += v * v; } run += s; d[t] = run ? s * t / run : 1; }
+  let tau = -1;
+  for (let t = tMin; t <= tMax; t++) if (d[t] < .12) { while (t + 1 <= tMax && d[t + 1] < d[t]) t++; tau = t; break; }
+  if (tau < 0) return { f: 0, rms, conf: 0 };
+  const conf = 1 - d[tau];
+  /* refino na resolução original: diferença bruta (sem normalizar) em volta do período achado */
+  const T0 = tau * D, W0 = Math.min(buf.length - T0 - D - 3, W * D), lo = Math.max(2, T0 - D - 1), hi = T0 + D + 1, e = {};
+  for (let t = lo - 1; t <= hi + 1; t++) { let s2 = 0; for (let i = 0; i < W0; i++) { const v = buf[i] - buf[i + t]; s2 += v * v; } e[t] = s2; }
+  let bt = lo; for (let t = lo; t <= hi; t++) if (e[t] < e[bt]) bt = t;
+  const a = e[bt - 1], b = e[bt], c = e[bt + 1], den = a - 2 * b + c, sh = den > 0 ? Math.max(-.5, Math.min(.5, (a - c) / (2 * den))) : 0;
+  return { f: sr / (bt + sh), rms, conf };
 };
 /* ataques (palmas, batidas, notas) pelo microfone com precisão de amostra; cb(tempoNoRelogioDoAudio) */
 const WK = `class O extends AudioWorkletProcessor{constructor(){super();this.slow=1e-4;this.last=-1;this.port.onmessage=e=>{this.th=e.data.th||6};this.th=6}
